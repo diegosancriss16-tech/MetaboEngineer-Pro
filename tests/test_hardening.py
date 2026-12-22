@@ -37,12 +37,14 @@ class TestSolverFuncional:
 class TestVerificarResultadoCLI:
     def test_fallo_total_devuelve_codigo_5(self, capsys):
         assert cli_experto.verificar_resultado({"fitness": -1e6, "genes": ["g"]}, "ia") == 5
-        assert "TODAS las evaluaciones fallaron" in capsys.readouterr().err
+        assert "Ningun diseno conservo el crecimiento minimo" in capsys.readouterr().err
 
-    def test_sin_acoplamiento_avisa_pero_no_es_error(self, capsys):
-        assert cli_experto.verificar_resultado({"fitness": 0.0, "genes": ["g"]}, "ia") == 0
+    def test_sin_acoplamiento_avisa_y_corta_el_pipeline(self, capsys):
+        # Sin acoplamiento no hay diseno que analizar: codigo 1 (distinto de error 2-5 y de exito 0),
+        # para que main() no siga con traduccion de genes, analisis profundo ni termodinamica.
+        assert cli_experto.verificar_resultado({"fitness": 0.0, "genes": ["g"]}, "ia") == 1
         salida = capsys.readouterr().out
-        assert "WARN" in salida and "[OK]" not in salida
+        assert "WARN" in salida and "no hay diseno que analizar" in salida and "[OK]" not in salida
 
     def test_con_acoplamiento_es_ok(self, capsys):
         assert cli_experto.verificar_resultado({"fitness": 1.5, "genes": ["g"]}, "optknock") == 0

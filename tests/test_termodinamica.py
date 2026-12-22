@@ -73,3 +73,79 @@ def test_reporte_marca_intercambio_y_no_inventa_dg(modelo_textbook, monkeypatch,
     assert "Intercambio" in fila
     # Las reacciones internas que no se pueden calcular aparecen como N/D, no se omiten
     assert "N/D" in texto
+
+
+# ---------------- clasificacion de viabilidad (sin eQuilibrator real) ----------------
+import io
+from types import SimpleNamespace
+
+from rich.console import Console
+
+import modulo_termodinamica_v2 as termo
+from modulo_termodinamica_v2 import clasificar_viabilidad, es_multicompartimento
+
+
+@pytest.mark.parametrize("dg, flujo, multi, esperado", [
+    (-5.0, None, False, "SI"), (5.0, None, False, "NO"),
+    (-5.0, 2.0, False, "SI"), (5.0, 2.0, False, "NO"),
+    (5.0, -2.0, False, "SI"), (-5.0, -2.0, False, "NO"),
+    (-5.0, 0.0, False, "N/A (Flujo 0)"),
+    (0.0, 3.0, True, "N/A (multicompartimento)"),      # transporte con DG' = 0.0: antes salia "NO"
+    (44.3, 3.0, True, "N/A (multicompartimento)"),     # ATP sintasa: sin potencial de membrana
+])
+def test_clasificar_viabilidad(dg, flujo, multi, esperado):
+    assert clasificar_viabilidad(dg, flujo, multi)[0] == esperado
+
+
+def _modelo_con_transporte():
+    m = Model("mini")
+    a_c, b_c = Metabolite("a_c", compartment="c"), Metabolite("b_c", compartment="c")
+    a_e = Metabolite("a_e", compartment="e")
+    transporte = Reaction("TRANSP"); transporte.add_metabolites({a_c: -1, a_e: 1}); transporte.gene_reaction_rule = "g1"
+    interna = Reaction("INTERNA"); interna.add_metabolites({a_c: -1, b_c: 1}); interna.gene_reaction_rule = "g1"
+    m.add_reactions([transporte, interna])
+    return m
+
+
+def test_es_multicompartimento():
+    m = _modelo_con_transporte()
+    assert es_multicompartimento(m.reactions.TRANSP) and not es_multicompartimento(m.reactions.INTERNA)
+
+
+class _CCFijo:
+    """eQuilibrator falso con DG' fijos por formula."""
+    DG = {"bigg.metabolite:a = bigg.metabolite:b": -10.0, "bigg.metabolite:a = bigg.metabolite:a": 0.0}
+
+    def parse_reaction_formula(self, formula):
+        return formula
+
+    def physiological_dg_prime(self, eq):
+        return SimpleNamespace(value=SimpleNamespace(magnitude=self.DG[eq]))
+
+
+def test_tabla_no_marca_NO_a_los_transportes(monkeypatch):
+    buf = io.StringIO()
+    monkeypatch.setattr(termo, "ComponentContribution", _CCFijo)
+    monkeypatch.setattr(termo, "console", Console(file=buf, width=250))
+    termo.analizar_termodinamica_universal(_modelo_con_transporte(), ["TRANSP", "INTERNA"],
+                                           fluxes={"TRANSP": 5.0, "INTERNA": 5.0})
+    texto = buf.getvalue()
+    fila_t = next(l for l in texto.splitlines() if "TRANSP" in l)
+    fila_i = next(l for l in texto.splitlines() if "INTERNA" in l)
+    assert "N/A (multicompartimento)" in fila_t and " NO " not in fila_t
+    assert " SI " in fila_i
+    assert "alerta de cribado" in texto                      # la nota sobre el alcance del DG'
+
+
+def test_reporte_aplica_la_misma_clasificacion(monkeypatch, tmp_path):
+    import reporte_investigador as rep
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(rep, "ComponentContribution", _CCFijo)
+    monkeypatch.setattr(rep, "buscar_info_uniprot_rhea", lambda g, o="83333": (g, "n/d", "N/A"))
+    rep.generar_documento_markdown(_modelo_con_transporte(), "mini", "EX_inexistente", ["g1"], 1.0)
+    texto = next((tmp_path / "reportes").glob("REPORTE_*.md")).read_text(encoding="utf-8")
+    fila_t = next(l for l in texto.splitlines() if l.startswith("| `TRANSP`"))
+    fila_i = next(l for l in texto.splitlines() if l.startswith("| `INTERNA`"))
+    assert "N/A (multicompartimento)" in fila_t
+    assert fila_i.rstrip().endswith("| SI |")
+    assert "genes eliminados" in texto and "alerta de cribado" in texto

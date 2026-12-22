@@ -25,6 +25,9 @@ from metabo_engineer import (
     analisis_profundo,
     inyectar_ruta_heterologa
 )
+from medios import obtener_medio
+from metabo_engineer import (_anunciar_umbral, _taxon_uniprot, minimizar_diseno, construir_proveniencia,
+                             _exportar_resultado_json, crecimiento_minimo)
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -35,6 +38,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("-q", "--quimico", required=True)
     parser.add_argument("--metodo", choices=["ia", "optknock", "integral"], default="ia")
     parser.add_argument("--ambiente", choices=["aerobio", "anaerobio"], default="aerobio")
+    parser.add_argument("--medio", default=None,
+                        help="Nombre de un medio definido en medios.py (por defecto: el del modelo, si existe).")
     parser.add_argument("--generaciones", type=int, default=10)
     parser.add_argument("--poblacion", type=int, default=20)
     parser.add_argument("--mutaciones", type=int, default=4)
@@ -52,12 +57,16 @@ def metodo_ia(modelo, quimico, args):
     gen_biomasa = _detectar_gen_biomasa(modelo)
     modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
 
-    todos_los_genes = obtener_genes_no_esenciales(modelo, gen_biomasa)
+    # Pool ordenado + generador propio: el resultado depende SOLO de --seed, no del orden de los genes
+    # en el SBML ni de cuantas veces las librerias hayan consumido el generador global de random.
+    todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
+    mu_min = _anunciar_umbral(modelo, gen_biomasa)
     cache = {}
     return _evolucionar(
         todos_los_genes, args.mutaciones, args.generaciones, args.poblacion,
-        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache),
+        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
         crossover_split=3,
+        rng=random.Random(getattr(args, "seed", None)),
     )
 
 def metodo_optknock(modelo, quimico, args):
@@ -68,12 +77,22 @@ def metodo_optknock(modelo, quimico, args):
     if len(genes_candidatos) < 2:
         raise RuntimeError("Pocos genes activos.")
 
+    mu_min = _anunciar_umbral(modelo, gen_biomasa)
     cache = {}
     return _evolucionar(
         genes_candidatos, args.mutaciones, args.generaciones, args.poblacion,
-        lambda g: evaluar_acoplamiento_fva(modelo, g, quimico, gen_biomasa, _cache=cache),
+        lambda g: evaluar_acoplamiento_fva(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
         crossover_split=2,
+        rng=random.Random(getattr(args, "seed", None)),
     )
+
+def evaluador_de(metodo, modelo, quimico, gen_biomasa, mu_min):
+    """Misma funcion de fitness que uso la busqueda, con cache propio (para minimizar y re-evaluar)."""
+    cache = {}
+    if metodo == "optknock":
+        return lambda g: evaluar_acoplamiento_fva(modelo, list(g), quimico, gen_biomasa, _cache=cache, mu_min=mu_min)
+    return lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache=cache, mu_min=mu_min)
+
 
 FITNESS_FALLO_TOTAL = -1e5  # evaluar_bacteria devuelve -1e6 cuando una evaluacion falla
 
@@ -81,12 +100,13 @@ FITNESS_FALLO_TOTAL = -1e5  # evaluar_bacteria devuelve -1e6 cuando una evaluaci
 def verificar_resultado(mejor, metodo):
     """Imprime el estado del resultado y devuelve el codigo de salida (0 = hay acoplamiento)."""
     if mejor["fitness"] <= FITNESS_FALLO_TOTAL:
-        print("[ERROR] TODAS las evaluaciones fallaron (fitness = -1e6). "
-              "Revisa el modelo, el ambiente y el quimico objetivo.", file=sys.stderr)
+        print("[ERROR] Ningun diseno conservo el crecimiento minimo exigido (fitness = -1e6). "
+              "Reduce los genes a apagar o revisa el medio y el quimico objetivo.", file=sys.stderr)
         return 5
     if mejor["fitness"] <= 0:
-        print(f"\n[WARN] {metodo.upper()} termino sin encontrar acoplamiento "
-              "(fitness 0). Prueba con mas generaciones, poblacion o genes a apagar.")
+        print(f"\n[WARN] {metodo.upper()} termino sin encontrar acoplamiento (fitness 0): "
+              "no hay diseno que analizar. Prueba con mas generaciones, poblacion o genes a apagar.")
+        return 1
     else:
         print(f"\n[OK] {metodo.upper()} completado")
     return 0
@@ -110,7 +130,8 @@ def main():
 
     print(f"[INFO] Configurando ambiente: {args.ambiente.upper()}...")
     try:
-        modelo = configurar_ambiente(modelo, args.ambiente)
+        nombre_medio, medio = obtener_medio(args.modelo, args.medio)
+        modelo = configurar_ambiente(modelo, args.ambiente, medio=medio, nombre_medio=nombre_medio)
     except Exception as e:
         print(f"[ERROR] {e}", file=sys.stderr); return 2
 
@@ -138,21 +159,42 @@ def main():
     if codigo != 0:
         return codigo
 
+    gen_biomasa = _detectar_gen_biomasa(modelo)
+    mu_min = crecimiento_minimo(modelo, gen_biomasa)
+    evaluar = evaluador_de(args.metodo, modelo, args.quimico, gen_biomasa, mu_min)
+    genes_busqueda = list(mejor["genes"])
+    genes_min = minimizar_diseno(genes_busqueda, evaluar)
+    mejor = {"genes": genes_min, "fitness": evaluar(genes_min)}
+    if len(genes_min) < len(genes_busqueda):
+        pasajeros = [g for g in genes_busqueda if g not in genes_min]
+        print(f"\n[INFO] Diseno minimizado: bastan {len(genes_min)} de {len(genes_busqueda)} genes. "
+              f"Pasajeros (no aportan): {', '.join(pasajeros)}")
+
     print(f"     Fitness: {mejor['fitness']:.4f} mmol/gDW/h")
     print(f"     Genes ({len(mejor['genes'])}): {', '.join(mejor['genes'])}")
 
-    id_uniprot = get_organism_id(args.modelo)
+    id_uniprot = _taxon_uniprot(args.modelo)
     print(f"\n[INFO] Traduciendo genes (taxon={id_uniprot})...")
     for g in mejor["genes"]:
         nombre, funcion = traducir_gen_uniprot(g, id_uniprot)
         print(f"       {g:>15} | {nombre:<15} | {funcion[:50]}")
 
-    gen_biomasa = _detectar_gen_biomasa(modelo)
+    metricas = None
     try:
         print("\n[INFO] Analisis profundo + termodinamica...")
-        analisis_profundo(modelo, gen_biomasa, mejor["genes"], args.quimico)
+        metricas = analisis_profundo(modelo, gen_biomasa, mejor["genes"], args.quimico)
     except Exception as e:
         print(f"[WARN] Analisis profundo fallo: {e}")
+
+    try:
+        parametros = {"metodo": args.metodo, "generaciones": args.generaciones, "poblacion": args.poblacion, "mutaciones": args.mutaciones}
+        prov = construir_proveniencia(args.modelo, modelo, args.ambiente, nombre_medio, gen_biomasa, args.seed, parametros)
+        ruta = _exportar_resultado_json(args.modelo, args.quimico, args.metodo, mejor["genes"], mejor["fitness"], args.seed,
+                                        parametros_extra=parametros, metricas=metricas, proveniencia=prov,
+                                        genes_busqueda=genes_busqueda)
+        print(f"\n[OK] Resultado reproducible guardado: {ruta}")
+    except Exception as e:
+        print(f"[WARN] No se pudo guardar el resultado: {e}")
 
     if args.metodo == "integral":
         try:

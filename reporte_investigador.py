@@ -10,7 +10,7 @@ from datetime import datetime
 from equilibrator_api import ComponentContribution, Q_
 from rich.console import Console
 
-from modulo_termodinamica_v2 import construir_reaccion
+from modulo_termodinamica_v2 import construir_reaccion, clasificar_viabilidad, es_multicompartimento, NOTA_TERMODINAMICA
 from organismos import get_organism_id
 
 console = Console()
@@ -96,11 +96,14 @@ def generar_documento_markdown(modelo, modelo_id, quimico, mejor_genes, fitness)
             try:
                 formula = construir_reaccion(modelo, rxn_obj)
                 dg = cc.physiological_dg_prime(cc.parse_reaction_formula(formula)).value.magnitude
-                f.write(f"| `{r_id}` | {dg:.2f} | {'SI' if dg < 0 else 'NO'} |\n")
+                viable, _ = clasificar_viabilidad(dg, None, es_multicompartimento(rxn_obj))
+                f.write(f"| `{r_id}` | {dg:.2f} | {viable} |\n")
             except Exception as e:
                 logging.warning(f"No se pudo calcular DG' de {r_id}: {e}")
                 f.write(f"| `{r_id}` | N/D (compuesto no resuelto en eQuilibrator) | N/A |\n")
 
+        f.write("\n*Reacciones catalizadas por los genes eliminados (informativo: no son las que llevan flujo en el diseno). "
+                f"{NOTA_TERMODINAMICA}*\n")
         f.write("\n---\n")
         f.write("*Generado automaticamente por MetaboEngineer Pro*\n")
 

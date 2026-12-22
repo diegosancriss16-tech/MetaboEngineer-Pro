@@ -48,6 +48,34 @@ def construir_reaccion(modelo, reaccion):
     return f"{' + '.join(lado_izquierdo)} = {' + '.join(lado_derecho)}"
 
 
+def es_multicompartimento(reaccion):
+    """True si la reaccion involucra metabolitos de mas de un compartimento (transporte, bombeo de H+...)."""
+    return len(reaccion.compartments) > 1
+
+
+def clasificar_viabilidad(dg, flujo=None, multicompartimento=False):
+    """(texto, color) de la columna 'Viable'.
+
+    Reacciones entre compartimentos: DG' sin potencial de membrana ni gradientes, no interpretable (N/A) en vez
+    de un 'NO' falso (p. ej. transportes con DG' = 0.0 o la ATP sintasa).
+    """
+    if multicompartimento:
+        return "N/A (multicompartimento)", "dim"
+    if flujo is None:
+        favorable = dg < 0
+    elif abs(flujo) < 1e-6:
+        return "N/A (Flujo 0)", "dim"
+    elif flujo > 0:
+        favorable = dg < 0
+    else:                       # flujo < 0: la reaccion corre en sentido inverso
+        favorable = dg > 0
+    return ("SI", "green") if favorable else ("NO", "red")
+
+
+NOTA_TERMODINAMICA = ("DG' a pH 7.0, I = 0.1 M, 1 mM (physiological_dg_prime). 'NO' es una alerta de cribado: no incluye "
+                      "rangos de concentracion. Reacciones entre compartimentos: sin potencial de membrana, DG' no interpretable.")
+
+
 def analizar_termodinamica_universal(modelo, reacciones_ids, fluxes=None):
     """Analiza el DG' de las reacciones. Si se pasa `fluxes` (diccionario de flujos),
     tiene en cuenta el sentido de la reaccion para decidir si es viable."""
@@ -76,22 +104,8 @@ def analizar_termodinamica_universal(modelo, reacciones_ids, fluxes=None):
             eq = cc.parse_reaction_formula(formula)
             dg = cc.physiological_dg_prime(eq).value.magnitude
             
-            # FIX: Evaluar el sentido del flujo
-            if fluxes is not None and r_id in fluxes:
-                flujo = fluxes[r_id]
-                if abs(flujo) < 1e-6:
-                    viable = "N/A (Flujo 0)"
-                    color = "dim"
-                elif flujo > 0:
-                    viable = "SI" if dg < 0 else "NO"
-                    color = "green" if dg < 0 else "red"
-                else: # flujo < 0 (reaccion inversa)
-                    viable = "SI" if dg > 0 else "NO"
-                    color = "green" if dg > 0 else "red"
-            else:
-                # Fallback si no se pasan flujos
-                viable = "SI" if dg < 0 else "NO"
-                color = "green" if dg < 0 else "red"
+            flujo = fluxes[r_id] if (fluxes is not None and r_id in fluxes) else None
+            viable, color = clasificar_viabilidad(dg, flujo, es_multicompartimento(reaccion))
 
             formula_mostrar = formula[:40] + "..." if len(formula) > 40 else formula
             tabla.add_row(r_id, formula_mostrar, f"[{color}]{round(dg, 2)}[/{color}]", viable)
@@ -99,3 +113,4 @@ def analizar_termodinamica_universal(modelo, reacciones_ids, fluxes=None):
             error_msg = str(e).split('\n')[0][:30]
             tabla.add_row(r_id, formula[:20], "Error API", error_msg)
     console.print(tabla)
+    console.print(f"[dim]{NOTA_TERMODINAMICA}[/dim]")
