@@ -16,6 +16,12 @@
 
 ---
 
+> **⚠️ Resultados en revisión.** Las secciones *Validación Biológica*, *Resultados del GA* y *Comparación con KJ060*
+> se calcularon con una versión anterior del código (umbral de crecimiento absoluto, evaluación y desempates distintos).
+> Se están regenerando con la versión corregida; **hasta entonces no deben citarse**.
+> Para auditar la herramienta sobre un modelo y un producto: `python auditoria.py -m <modelo> -q <EX_producto>`.
+> Estado de los scripts de `benchmark/`: ver [`benchmark/LEEME.md`](benchmark/LEEME.md).
+
 ## 📋 Tabla de Contenidos
 
 - [Características](#-características)

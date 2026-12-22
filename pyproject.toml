@@ -47,7 +47,6 @@ py-modules = [
     "auditoria",
     "cli_experto",
     "modulo_termodinamica_v2",
-    "diagnostico",
     "reporte_investigador",
     "visualizador_universal",
 ]

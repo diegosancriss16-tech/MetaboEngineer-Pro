@@ -11,7 +11,8 @@ env/
 
 # Modelos (los descargamos con curl en CI)
 *.xml
-!modelos/_index.json
+# Indice de modelos locales: lo genera y actualiza la herramienta sola
+modelos/_index.json
 
 # Reportes (excepto los diseños clave)
 reportes/*.json
