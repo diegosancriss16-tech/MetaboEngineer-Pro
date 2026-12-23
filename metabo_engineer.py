@@ -231,6 +231,24 @@ def crecimiento_minimo(modelo, gen_biomasa, fraccion=FRACCION_CRECIMIENTO_MIN):
     return fraccion * crecimiento_wt(modelo, gen_biomasa)
 
 
+def linea_base_wt(modelo, gen_objetivo, gen_biomasa):
+    """Produccion minima garantizada del organismo SILVESTRE (sin knockouts) a su crecimiento maximo, redondeada a 1e-6.
+
+    Si es > 0 el WT ya produce el compuesto (p. ej. fermentacion obligada): un diseno solo cuenta como mejora si
+    SUPERA esta linea base. Mismo procedimiento y redondeo que evaluar_bacteria.
+    """
+    with modelo:
+        modelo.objective = gen_biomasa
+        mu = modelo.slim_optimize(error_value=0.0)
+        if mu < UMBRAL_WT_VIABLE:
+            raise ModeloNoViableError(f"El organismo salvaje no crece (biomasa = {mu}): no hay linea base que medir.")
+        modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu * 1.0
+        modelo.objective = gen_objetivo
+        modelo.objective_direction = 'min'
+        v = modelo.slim_optimize(error_value=float("nan"))
+    return 0.0 if v != v else round(max(0.0, v), 6)
+
+
 def _anunciar_umbral(modelo, gen_biomasa):
     mu_wt = crecimiento_wt(modelo, gen_biomasa)
     mu_min = FRACCION_CRECIMIENTO_MIN * mu_wt
@@ -704,6 +722,8 @@ def analisis_profundo(modelo, gen_biomasa, genes_a_mutar, quimico):
 
             console.print(f"   -> Crecimiento del diseño: [bold]{max_bio:.4f}[/bold] h-1 ({100 * max_bio / mu_wt:.0f}% del WT, mu(WT) = {mu_wt:.4f})")
             console.print(f"   -> Fitness (Garantizado @100%): [bold cyan]{prod_g100:.4f}[/bold cyan] mmol/gDW/h")
+            base_wt = linea_base_wt(modelo, quimico, gen_biomasa)
+            console.print(f"   -> Linea base del WT: {base_wt:.4f} mmol/gDW/h | mejora sobre el WT: [bold green]{prod_g100 - base_wt:+.4f}[/bold green]")
             bal = balance_carbono(modelo, quimico, prod_g100)
             if bal["fraccion"] is not None:
                 console.print(f"   -> Carbono en producto: [bold green]{bal['producto_c']:.1f}[/bold green] C-mmol/gDW/h = "
@@ -732,7 +752,8 @@ def analisis_profundo(modelo, gen_biomasa, genes_a_mutar, quimico):
                 
             metricas = {
                 "mu_diseno": max_bio, "mu_wt": mu_wt, "fraccion_mu_wt": max_bio / mu_wt,
-                "produccion_garantizada_100": prod_g100, "produccion_minima_90": prod_g90,
+                "produccion_garantizada_100": prod_g100, "linea_base_wt": base_wt, "mejora_sobre_wt": prod_g100 - base_wt,
+                "produccion_minima_90": prod_g90,
                 "retencion_90_pct": retencion, "cota_superior_90": prod_m90,
                 "balance_carbono": {"suministro_c_mmol": bal["suministro"], "producto_c_mmol": bal["producto_c"],
                                     "fraccion_suministro": bal["fraccion"], "fuentes_c_mmol": bal["fuentes"],

@@ -134,7 +134,7 @@ class TestICN900:
     def _evaluador(self):
         import cobra
         from medios import obtener_medio
-        nombre, med = obtener_medio("iCN900")
+        nombre, med = obtener_medio("iCN900", "glucosa_definido")      # ancla de regresion (valores conocidos)
         m = me.configurar_ambiente(cobra.io.read_sbml_model(str(ICN900)), "anaerobio", medio=med, nombre_medio=nombre)
         m.reactions.EX_ac_e.bounds = (0, 1000.0)
         bio = me._detectar_gen_biomasa(m)
@@ -155,7 +155,7 @@ class TestICN900:
 
     def test_cli_de_punta_a_punta_guarda_resultado_reproducible(self, entorno_icn, monkeypatch, capsys):
         monkeypatch.setattr(sys, "argv", ["cli_experto.py", "-m", "iCN900", "-q", "EX_ac_e", "--metodo", "ia",
-                                          "--ambiente", "anaerobio", "--seed", "3"])
+                                          "--ambiente", "anaerobio", "--medio", "glucosa_definido", "--seed", "3"])
         monkeypatch.setattr(cli_experto, "traducir_gen_uniprot", lambda g, t: (g, "n/d"))
         monkeypatch.setattr(me, "analizar_termodinamica_cepa", lambda *a, **k: None)
         assert cli_experto.main() == 0

@@ -144,7 +144,7 @@ def test_cargador_dice_donde_busco(tmp_path, monkeypatch):
 def test_obtener_medio_normaliza_nombre_y_ruta():
     for entrada in ("iCN900", "iCN900.xml", "modelos/iCN900.xml", "lib\\modelos locales\\iCN900.xml"):
         nombre, limites = medios.obtener_medio(entrada)
-        assert nombre == "glucosa_definido" and limites["EX_glc__D_e"] == -10.0
+        assert nombre == "mdm" and limites == {"EX_glc__D_e": -10.0, "EX_nh4_e": -10.0}
 
 
 def test_obtener_medio_modelo_sin_definicion_usa_el_del_archivo():
@@ -185,10 +185,19 @@ class TestICN900:
         with pytest.raises(me.ModeloNoViableError, match="medios.py"):
             me.configurar_ambiente(icn, "anaerobio")
 
-    def test_con_medio_definido_crece_como_en_la_auditoria(self, icn):
-        nombre, med = medios.obtener_medio("iCN900")
-        m = me.configurar_ambiente(icn, "anaerobio", medio=med, nombre_medio=nombre)
-        assert m.slim_optimize() == pytest.approx(0.0812, abs=5e-4)
+    def test_mdm_crece_y_el_medio_legado_reproduce_la_auditoria_original(self, icn):
+        for nombre, esperado in (("mdm", 0.0621), ("glucosa_definido", 0.0812)):
+            _, med = medios.obtener_medio("iCN900", nombre)
+            m = me.configurar_ambiente(icn, "anaerobio", medio=med, nombre_medio=nombre)
+            assert m.slim_optimize() == pytest.approx(esperado, abs=5e-4), nombre
+
+    def test_mdm_los_7_aminoacidos_esenciales_ya_vienen_abiertos_en_el_sbml(self, icn):
+        """MDM (Neumann-Schaal 2015) = glucosa + Cys, Met, Pro, Leu, Ile, Val, Trp. El SBML ya los trae; solo faltan glucosa y NH4."""
+        for aa in ("cys__L", "met__L", "pro__L", "leu__L", "ile__L", "val__L", "trp__L"):
+            assert icn.reactions.get_by_id(f"EX_{aa}_e").lower_bound < 0, aa
+        _, mdm = medios.obtener_medio("iCN900", "mdm")
+        assert set(mdm) == {"EX_glc__D_e", "EX_nh4_e"}
+        assert icn.reactions.EX_glc__D_e.lower_bound == 0.0 and icn.reactions.EX_nh4_e.lower_bound == 0.0
 
     def test_hay_genes_esenciales_con_el_metodo_correcto(self, icn):
         nombre, med = medios.obtener_medio("iCN900")

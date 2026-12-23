@@ -16,6 +16,7 @@ import argparse
 import contextlib
 import io
 import json
+import math
 import os
 import statistics
 import sys
@@ -52,6 +53,17 @@ def _ejecutar(nombre, fn):
 
 def _omitido(nombre, motivo):
     return {"nombre": nombre, "estado": OMITIDO, "detalle": motivo, "segundos": 0.0, "datos": {}}
+
+
+def _wilson(k, n, z=1.96):
+    """Intervalo de confianza de Wilson (95 %) para una proporcion k/n."""
+    if n == 0:
+        return 0.0, 0.0
+    p = k / n
+    den = 1 + z * z / n
+    centro = (p + z * z / (2 * n)) / den
+    mitad = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
+    return max(0.0, centro - mitad), min(1.0, centro + mitad)
 
 
 def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
@@ -135,8 +147,12 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         ctx["prod_max_wt"] = maximo
         if maximo < TOL:
             return FALLO, f"el WT no puede producir {quimico} en este medio (maximo = 0): ningun diseno es posible", {}
-        return OK, f"{quimico}: produccion maxima del WT = {maximo:.2f} mmol/gDW/h (sin restriccion de crecimiento)", \
-            {"produccion_maxima_wt": maximo}
+        ctx["linea_base"] = me.linea_base_wt(cfg, quimico, ctx["bio"])
+        det = (f"{quimico}: produccion maxima del WT = {maximo:.2f} mmol/gDW/h; linea base del WT (garantizada sin KO) = "
+               f"{ctx['linea_base']:.4f}")
+        if ctx["linea_base"] > TOL:
+            det += " -> el WT ya produce el compuesto: un diseno solo cuenta si SUPERA esa linea base"
+        return OK, det, {"produccion_maxima_wt": maximo, "linea_base_wt": ctx["linea_base"]}
     prod_chk = registrar(_ejecutar("4. Producto alcanzable", producto) if wt_ok else _omitido("4. Producto alcanzable", "el WT no es viable"))
     prod_ok = prod_chk["estado"] == OK
 
@@ -177,16 +193,17 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         res = {g: ev([g]) for g in ctx["no_esenciales"]}
         ctx["escaneo"] = res
         viables = {g: f for g, f in res.items() if f > NO_VIABLE}
-        acoplados = {g: f for g, f in viables.items() if f > TOL}
+        base = ctx["linea_base"]
+        acoplados = {g: f for g, f in viables.items() if f > base + TOL}
         top = sorted(acoplados.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
         niveles = Counter(round(f, 4) for f in acoplados.values()).most_common(5)
-        datos = {"evaluados": len(res), "viables": len(viables), "acoplan_produccion": len(acoplados),
+        datos = {"evaluados": len(res), "viables": len(viables), "linea_base_wt": base, "superan_linea_base": len(acoplados),
                  "top10": [{"gen": g, "fitness": f} for g, f in top],
                  "niveles_mas_frecuentes": [{"fitness": v, "genes": n} for v, n in niveles]}
         if not acoplados:
-            return AVISO, f"ningun knockout unico acopla produccion ({len(res)} evaluados)", datos
+            return AVISO, f"ningun knockout unico supera la linea base del WT ({base:.4f}; {len(res)} evaluados)", datos
         return OK, (f"{len(res)} KO unicos evaluados; {len(viables)} conservan el crecimiento minimo; "
-                    f"{len(acoplados)} acoplan produccion; mejor = {top[0][1]:.4f} ({top[0][0]})"), datos
+                    f"{len(acoplados)} superan la linea base del WT ({base:.4f}); mejor = {top[0][1]:.4f} ({top[0][0]})"), datos
     if not escaneo:
         registrar(_omitido("6. Escaneo exhaustivo de KO unicos", "desactivado (--sin-escaneo)"))
     elif base_ok:
@@ -200,11 +217,13 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         with _silencio():
             mejor = metodo_ia(ctx["cfg"].copy(), quimico, args)
         ev = evaluador_de("ia", ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
-        minimos = me.minimizar_diseno(mejor["genes"], ev) if mejor["fitness"] > TOL else list(mejor["genes"])
-        fit_min = ev(minimos) if mejor["fitness"] > TOL else mejor["fitness"]
+        exito = mejor["fitness"] > ctx["linea_base"] + TOL
+        minimos = me.minimizar_diseno(mejor["genes"], ev) if exito else list(mejor["genes"])
+        fit_min = ev(minimos) if exito else mejor["fitness"]
         return {"semilla": seed, "fitness_busqueda": mejor["fitness"], "genes_busqueda": list(mejor["genes"]),
                 "genes_minimos": minimos, "fitness_minimo": fit_min,
-                "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], minimos, ctx["bio"], ctx["mu_wt"]) if fit_min > TOL else None}
+                "exito": exito, "mejora_sobre_wt": (fit_min - ctx["linea_base"]) if exito else 0.0,
+                "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], minimos, ctx["bio"], ctx["mu_wt"]) if exito else None}
 
     def busqueda():
         filas, errores = [], []
@@ -216,19 +235,23 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         ctx["filas"] = filas
         if not filas:
             return FALLO, f"todas las semillas fallaron (p. ej. {errores[0]['error'] if errores else 'sin detalle'})", {"errores": errores}
-        valores = [f["fitness_minimo"] if f["fitness_minimo"] > TOL else 0.0 for f in filas]
-        exitosas = [f for f in filas if f["fitness_minimo"] > TOL]
+        exitosas = [f for f in filas if f["exito"]]
+        valores = [f["fitness_minimo"] if f["exito"] else ctx["linea_base"] for f in filas]
         disenos = Counter(tuple(sorted(f["genes_minimos"])) for f in exitosas)
-        datos = {"semillas": semillas, "exitosas": len(exitosas), "errores": errores,
+        lo, hi = _wilson(len(exitosas), len(filas))
+        datos = {"semillas": semillas, "exitosas": len(exitosas), "tasa_exito": len(exitosas) / len(filas),
+                 "ic95_tasa_exito": [lo, hi], "linea_base_wt": ctx["linea_base"], "errores": errores,
                  "fitness_mediana": statistics.median(valores), "fitness_max": max(valores), "fitness_min": min(valores),
+                 "fitness_mediana_exitosas": statistics.median([f["fitness_minimo"] for f in exitosas]) if exitosas else None,
                  "disenos_minimos_distintos": [{"genes": list(k), "semillas": n} for k, n in disenos.most_common()],
                  "por_semilla": filas}
-        det = (f"{len(exitosas)}/{len(filas)} semillas encontraron acoplamiento; fitness mediana {datos['fitness_mediana']:.2f}, "
+        det = (f"{len(exitosas)}/{len(filas)} semillas superan la linea base del WT ({100 * datos['tasa_exito']:.0f} %, "
+               f"IC95 % {100 * lo:.0f}-{100 * hi:.0f} %); fitness mediana {datos['fitness_mediana']:.2f}, "
                f"maximo {datos['fitness_max']:.2f}; {len(disenos)} diseno(s) minimo(s) distinto(s)")
         if errores:
             return AVISO, det + f"; {len(errores)} semilla(s) con error", datos
         if not exitosas:
-            return AVISO, det + " (con este presupuesto la busqueda no halla acoplamiento)", datos
+            return AVISO, det + " (con este presupuesto la busqueda no supera al WT)", datos
         return OK, det, datos
     if base_ok:
         registrar(_ejecutar("7. Busqueda multi-semilla", busqueda))
@@ -274,7 +297,8 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
     estados = [c["estado"] for c in checks]
     veredicto = "FALLO" if FALLO in estados else ("CON AVISOS" if AVISO in estados else "OK")
     resultado = {"fecha": datetime.now().isoformat(timespec="seconds"), "modelo": modelo_id, "quimico": quimico,
-                 "ambiente": ambiente, "veredicto": veredicto, "parametros": parametros, "checks": checks}
+                 "ambiente": ambiente, "veredicto": veredicto, "parametros": parametros,
+                 "linea_base_wt": ctx.get("linea_base"), "checks": checks}
     if "cfg" in ctx and "bio" in ctx:
         try:
             resultado["proveniencia"] = me.construir_proveniencia(modelo_id, ctx["cfg"], ambiente, ctx.get("nombre_medio"),
@@ -310,10 +334,14 @@ def escribir_reporte(resultado, directorio="reportes"):
             L += [f"| {t['gen']} | {t['fitness']:.4f} |" for t in d["top10"]]
             L += ["", "Niveles de fitness mas frecuentes: " + ", ".join(f"{n['fitness']} ({n['genes']} genes)" for n in d["niveles_mas_frecuentes"]), ""]
         if c["nombre"].startswith("7.") and d.get("por_semilla"):
-            L += ["## Busqueda por semilla", "", "| Semilla | Fitness busqueda | Genes minimos | Fitness minimo | mu / mu(WT) |", "|---|---|---|---|---|"]
+            lo, hi = d["ic95_tasa_exito"]
+            L += ["## Busqueda por semilla", "",
+                  f"Tasa de exito (supera la linea base del WT = {d['linea_base_wt']:.4f}): {d['exitosas']}/{d['semillas']} = "
+                  f"{100 * d['tasa_exito']:.1f} % (IC 95 % de Wilson: {100 * lo:.1f}-{100 * hi:.1f} %).", "",
+                  "| Semilla | Fitness busqueda | Genes minimos | Fitness minimo | Mejora vs WT | mu / mu(WT) |", "|---|---|---|---|---|---|"]
             for f in d["por_semilla"]:
                 mu = "-" if f["fraccion_mu_wt"] is None else f"{f['fraccion_mu_wt']:.2f}"
-                L.append(f"| {f['semilla']} | {f['fitness_busqueda']:.4f} | {', '.join(f['genes_minimos']) or '-'} | {f['fitness_minimo']:.4f} | {mu} |")
+                L.append(f"| {f['semilla']} | {f['fitness_busqueda']:.4f} | {', '.join(f['genes_minimos']) or '-'} | {f['fitness_minimo']:.4f} | {f['mejora_sobre_wt']:+.4f} | {mu} |")
             L.append("")
     with open(base + ".md", "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")

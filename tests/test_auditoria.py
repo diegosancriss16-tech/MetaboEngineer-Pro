@@ -96,16 +96,54 @@ def test_main_devuelve_codigo_de_salida(capsys):
     assert auditoria.main(["-m", "textbook", "-q", "EX_no_existe_e", "--ambiente", "aerobio", "--semillas", "1", "--sin-escaneo"]) == 1
 
 
-@pytest.mark.skipif(not ICN900.exists(), reason="modelos/iCN900.xml no esta disponible (se copia al tmp)")
-def test_auditoria_real_sobre_icn900(monkeypatch):
+def _copiar_modelo():
     import shutil
-    Path("modelos").mkdir()
+    Path("modelos").mkdir(exist_ok=True)
     shutil.copy(Path(__file__).resolve().parent.parent / ICN900, "modelos/iCN900.xml")
-    res = auditoria.auditar("iCN900", "EX_ac_e", ambiente="anaerobio", **RAPIDO)
-    assert res["veredicto"] != "FALLO"
+
+
+@pytest.mark.skipif(not ICN900.exists(), reason="modelos/iCN900.xml no esta disponible (se copia al tmp)")
+def test_auditoria_real_icn900_medio_legado_linea_base_cero():
+    _copiar_modelo()
+    res = auditoria.auditar("iCN900", "EX_ac_e", ambiente="anaerobio", nombre_medio="glucosa_definido", **RAPIDO)
+    assert res["veredicto"] != "FALLO" and res["linea_base_wt"] == 0.0
     esen = next(c for c in res["checks"] if c["nombre"].startswith("5."))
     assert esen["estado"] == "OK" and esen["datos"]["esenciales"] == 106
     unicos = next(c for c in res["checks"] if c["nombre"].startswith("6."))
-    assert unicos["datos"]["acoplan_produccion"] == 8
+    assert unicos["datos"]["superan_linea_base"] == 8
     assert unicos["datos"]["top10"][0]["gen"] == "CD630_29540"
     assert unicos["datos"]["top10"][0]["fitness"] == pytest.approx(13.3209, abs=1e-3)
+
+
+@pytest.mark.skipif(not ICN900.exists(), reason="modelos/iCN900.xml no esta disponible (se copia al tmp)")
+def test_auditoria_real_icn900_mdm_el_wt_ya_produce_acetato():
+    """En MDM el WT produce 3.83 mmol/gDW/h de acetato de forma obligada: solo los disenos que lo SUPERAN cuentan."""
+    _copiar_modelo()
+    res = auditoria.auditar("iCN900", "EX_ac_e", ambiente="anaerobio", **RAPIDO)          # medio por defecto = MDM
+    assert res["veredicto"] != "FALLO"
+    assert res["linea_base_wt"] == pytest.approx(3.8348, abs=1e-3)
+    unicos = next(c for c in res["checks"] if c["nombre"].startswith("6."))
+    assert unicos["datos"]["viables"] == 794 and unicos["datos"]["superan_linea_base"] == 31      # no 794: la mayoria solo iguala al WT
+    assert unicos["datos"]["top10"][0]["gen"] == "CD630_29540"
+    assert unicos["datos"]["top10"][0]["fitness"] == pytest.approx(16.80, abs=1e-2)
+
+
+def test_la_linea_base_del_wt_se_descuenta_en_textbook_anaerobio():
+    res = auditoria.auditar("textbook", "EX_ac_e", ambiente="anaerobio", **RAPIDO)
+    assert res["linea_base_wt"] == pytest.approx(8.5036, abs=1e-3)               # fermentacion obligada del WT
+    unicos = next(c for c in res["checks"] if c["nombre"].startswith("6."))
+    assert unicos["datos"]["superan_linea_base"] < unicos["datos"]["viables"]      # la mayoria de KO solo iguala al WT
+    busq = next(c for c in res["checks"] if c["nombre"].startswith("7."))
+    for fila in busq["datos"]["por_semilla"]:
+        assert fila["exito"] == (fila["fitness_minimo"] > res["linea_base_wt"] + 1e-6)
+
+
+def test_intervalo_de_wilson():
+    lo, hi = auditoria._wilson(5, 10)
+    assert (lo, hi) == pytest.approx((0.2366, 0.7634), abs=1e-3)
+    lo, hi = auditoria._wilson(100, 100)
+    assert lo == pytest.approx(0.963, abs=1e-3) and hi == pytest.approx(1.0)
+    assert auditoria._wilson(0, 0) == (0.0, 0.0)
+    anchos = [auditoria._wilson(n // 2, n) for n in (10, 30, 100, 200)]
+    mitades = [(h - l) / 2 for l, h in anchos]
+    assert mitades == sorted(mitades, reverse=True)                              # mas semillas -> intervalo mas estrecho

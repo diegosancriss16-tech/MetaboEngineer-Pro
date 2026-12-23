@@ -10,21 +10,36 @@ sobrescriben los intercambios listados; el resto conserva las cotas del archivo 
 Los IDs se validan contra el modelo: un ID inexistente es un error, no se ignora.
 """
 
+_AA_ABUNDANTES = {f"EX_{a}_e": -10.0 for a in
+                  ("pro__L", "leu__L", "val__L", "ile__L", "ala__L", "ser__L", "thr__L", "gly", "cys__L", "met__L", "trp__L", "lys__L")}
+
 MEDIOS = {
     "iCN900": {
-        "defecto": "glucosa_definido",
+        "defecto": "mdm",
         "medios": {
+            "mdm": {
+                # Minimal Defined Medium (MDM) de C. difficile 630: glucosa + 7 aminoacidos esenciales (Cys, Met, Pro, Leu, Ile,
+                # Val, Trp) + vitaminas y sales (Neumann-Schaal et al. 2015, BMC Microbiol., doi:10.1186/s12866-015-0614-2).
+                # El SBML de BiGG ya trae esos 7 aminoacidos y las sales abiertos; solo faltan glucosa y amonio.
+                # ASUNCION: las tasas de captacion (10 mmol/gDW/h) no estan medidas, son un parametro de modelado.
+                "descripcion": "MDM: glucosa + amonio (10 mmol/gDW/h) + los 7 aminoacidos esenciales que ya trae el SBML.",
+                "limites": {"EX_glc__D_e": -10.0, "EX_nh4_e": -10.0},
+            },
+            "cdmm_like": {
+                # Aproximacion a CDMM (medio con casaminoacidos, mas rico). Sensibilidad, no es la composicion exacta.
+                "descripcion": "MDM + 12 aminoacidos abundantes a 10 mmol/gDW/h (aproxima un medio con casaminoacidos).",
+                "limites": {"EX_glc__D_e": -10.0, "EX_nh4_e": -10.0, **_AA_ABUNDANTES},
+            },
+            "aminoacidos": {
+                # Sin glucosa: escenario tipo Stickland. Sensibilidad.
+                "descripcion": "Solo aminoacidos (12 a 10 mmol/gDW/h) y amonio, sin glucosa.",
+                "limites": {"EX_glc__D_e": 0.0, "EX_nh4_e": -10.0, **_AA_ABUNDANTES},
+            },
             "glucosa_definido": {
-                # PROVISIONAL: reproduce mu = 0.0812 h-1 (el valor de la auditoria previa).
-                # El autor debe confirmar que sea el medio biologicamente adecuado para C. difficile.
-                # El modelo BiGG trae aminoacidos a -1 y sales a -1000, pero sin fuente de
-                # carbono (glucosa) ni nitrogeno (NH4): por eso crece 0.0 "tal cual".
-                "descripcion": "Glucosa + amonio + glicina (10 mmol/gDW/h); resto segun el SBML.",
-                "limites": {
-                    "EX_glc__D_e": -10.0,
-                    "EX_nh4_e": -10.0,
-                    "EX_gly_e": -10.0,
-                },
+                # LEGADO: NO es un medio de la literatura (anade glicina a 10 mmol/gDW/h). Se conserva como ancla de
+                # regresion: reproduce mu = 0.0812 h-1 y los resultados publicados en esta conversacion/rama.
+                "descripcion": "Legado: glucosa + amonio + glicina (10 mmol/gDW/h). No es un medio de la literatura.",
+                "limites": {"EX_glc__D_e": -10.0, "EX_nh4_e": -10.0, "EX_gly_e": -10.0},
             },
         },
     },

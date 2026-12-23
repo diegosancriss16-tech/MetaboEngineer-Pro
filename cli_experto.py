@@ -27,7 +27,7 @@ from metabo_engineer import (
 )
 from medios import obtener_medio
 from metabo_engineer import (_anunciar_umbral, _taxon_uniprot, minimizar_diseno, construir_proveniencia,
-                             _exportar_resultado_json, crecimiento_minimo)
+                             _exportar_resultado_json, crecimiento_minimo, linea_base_wt)
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -97,12 +97,16 @@ def evaluador_de(metodo, modelo, quimico, gen_biomasa, mu_min):
 FITNESS_FALLO_TOTAL = -1e5  # evaluar_bacteria devuelve -1e6 cuando una evaluacion falla
 
 
-def verificar_resultado(mejor, metodo):
+def verificar_resultado(mejor, metodo, linea_base=0.0):
     """Imprime el estado del resultado y devuelve el codigo de salida (0 = hay acoplamiento)."""
     if mejor["fitness"] <= FITNESS_FALLO_TOTAL:
         print("[ERROR] Ningun diseno conservo el crecimiento minimo exigido (fitness = -1e6). "
               "Reduce los genes a apagar o revisa el medio y el quimico objetivo.", file=sys.stderr)
         return 5
+    if linea_base > 0 and mejor["fitness"] <= linea_base + 1e-6:
+        print(f"\n[WARN] {metodo.upper()} no supera la linea base del WT ({linea_base:.4f} mmol/gDW/h; el organismo silvestre "
+              "ya produce eso): no hay diseno que analizar. Prueba con mas generaciones, poblacion o genes a apagar.")
+        return 1
     if mejor["fitness"] <= 0:
         print(f"\n[WARN] {metodo.upper()} termino sin encontrar acoplamiento (fitness 0): "
               "no hay diseno que analizar. Prueba con mas generaciones, poblacion o genes a apagar.")
@@ -155,11 +159,13 @@ def main():
     except Exception as e:
         print(f"[ERROR] {e}", file=sys.stderr); logging.error(traceback.format_exc()); return 4
 
-    codigo = verificar_resultado(mejor, args.metodo)
+    gen_biomasa = _detectar_gen_biomasa(modelo)
+    # La linea base del WT solo se define para el fitness de produccion garantizada (ia/integral).
+    linea_base = 0.0 if args.metodo == "optknock" else linea_base_wt(modelo, args.quimico, gen_biomasa)
+    codigo = verificar_resultado(mejor, args.metodo, linea_base)
     if codigo != 0:
         return codigo
 
-    gen_biomasa = _detectar_gen_biomasa(modelo)
     mu_min = crecimiento_minimo(modelo, gen_biomasa)
     evaluar = evaluador_de(args.metodo, modelo, args.quimico, gen_biomasa, mu_min)
     genes_busqueda = list(mejor["genes"])
@@ -170,7 +176,7 @@ def main():
         print(f"\n[INFO] Diseno minimizado: bastan {len(genes_min)} de {len(genes_busqueda)} genes. "
               f"Pasajeros (no aportan): {', '.join(pasajeros)}")
 
-    print(f"     Fitness: {mejor['fitness']:.4f} mmol/gDW/h")
+    print(f"     Fitness: {mejor['fitness']:.4f} mmol/gDW/h" + (f"  (linea base del WT: {linea_base:.4f})" if linea_base > 0 else ""))
     print(f"     Genes ({len(mejor['genes'])}): {', '.join(mejor['genes'])}")
 
     id_uniprot = _taxon_uniprot(args.modelo)
