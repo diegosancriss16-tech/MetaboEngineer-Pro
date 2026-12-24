@@ -46,6 +46,40 @@ MEDIOS = {
 }
 
 
+# Curaciones: cotas de reacciones que se fijan ademas del medio (p. ej. declarar irreversible una hidrolisis). Son
+# decisiones de MODELADO sobre el SBML: explicitas, opcionales (nunca se aplican solas) y registradas en cada resultado.
+CURACIONES = {
+    "iCN900": {
+        "amid_irreversible": {
+            # Motivo: en el modelo tal cual, AMID_1 (acetamidasa, EC 3.5.1.4: acetamida + H2O <=> acetato + NH4 + H) es reversible y
+            # en el WT corre AL REVES consumiendo acetato; eso hace que eliminar CD630_27370 parezca "mejorar" la produccion de
+            # acetato en cualquier medio. La sintesis de amidas a partir de acetato y amonio no es plausible fisiologicamente.
+            # PENDIENTE: verificar DG' con eQuilibrator antes de citarla como curacion definitiva.
+            "descripcion": "AMID_1 (acetamidasa) solo en sentido de hidrolisis.",
+            "reacciones": {"AMID_1": (0.0, 1000.0)},
+        },
+    },
+}
+
+
+def listar_curaciones(modelo_id):
+    entrada = CURACIONES.get(_normalizar_id(modelo_id))
+    return sorted(entrada) if entrada else []
+
+
+def obtener_curacion(modelo_id, nombre=None):
+    """Devuelve (nombre, {reaccion: (lb, ub)}). (None, None) si no se pide ninguna curacion."""
+    if not nombre:
+        return None, None
+    base = _normalizar_id(modelo_id)
+    entrada = CURACIONES.get(base)
+    if entrada is None:
+        raise ValueError(f"No hay curaciones definidas para '{base}' en medios.py (se pidio '{nombre}').")
+    if nombre not in entrada:
+        raise ValueError(f"Curacion '{nombre}' no definida para '{base}'. Disponibles: {', '.join(sorted(entrada))}.")
+    return nombre, {rid: tuple(b) for rid, b in entrada[nombre]["reacciones"].items()}
+
+
 def _normalizar_id(modelo_id):
     base = str(modelo_id or "").strip().replace("\\", "/").split("/")[-1]
     return base[:-4] if base.lower().endswith(".xml") else base

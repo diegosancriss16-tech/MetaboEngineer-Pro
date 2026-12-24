@@ -153,7 +153,24 @@ def aplicar_medio(modelo, medio):
         modelo.reactions.get_by_id(rid).lower_bound = lb
 
 
-def configurar_ambiente(modelo, ambiente, medio=None, nombre_medio=None):
+def aplicar_curacion(modelo, curacion):
+    """Fija (lb, ub) de reacciones concretas. Estricto: una reaccion inexistente o una cota invertida es un error."""
+    ids = {r.id for r in modelo.reactions}
+    faltan = [rid for rid in curacion if rid not in ids]
+    if faltan:
+        detalle = []
+        for rid in faltan:
+            sug = difflib.get_close_matches(rid, ids, n=1, cutoff=0.8)
+            detalle.append(rid + (f" (quisiste decir {sug[0]}?)" if sug else ""))
+        raise ValueError("La curacion usa reacciones que NO existen en el modelo: " + ", ".join(detalle))
+    for rid, (lb, ub) in curacion.items():
+        if lb > ub:
+            raise ValueError(f"Cotas invalidas para {rid}: lb={lb} > ub={ub}.")
+    for rid, (lb, ub) in curacion.items():
+        modelo.reactions.get_by_id(rid).bounds = (lb, ub)
+
+
+def configurar_ambiente(modelo, ambiente, medio=None, nombre_medio=None, curacion=None, nombre_curacion=None):
     """Devuelve una copia del modelo con oxigeno y medio configurados.
 
     La herramienta NO abre nutrientes por su cuenta: si el WT no crece, lanza
@@ -180,6 +197,10 @@ def configurar_ambiente(modelo, ambiente, medio=None, nombre_medio=None):
     if medio:
         aplicar_medio(modelo_amb, medio)
         console.print(f"[cyan]INFO[/cyan] Medio '{nombre_medio or 'personalizado'}' aplicado ({len(medio)} intercambios).")
+
+    if curacion:
+        aplicar_curacion(modelo_amb, curacion)
+        console.print(f"[cyan]INFO[/cyan] Curacion '{nombre_curacion or 'personalizada'}' aplicada ({len(curacion)} reacciones).")
 
     modelo_amb = _asegurar_solver_funcional(modelo_amb)
 
@@ -247,6 +268,56 @@ def linea_base_wt(modelo, gen_objetivo, gen_biomasa):
         modelo.objective_direction = 'min'
         v = modelo.slim_optimize(error_value=float("nan"))
     return 0.0 if v != v else round(max(0.0, v), 6)
+
+
+def analisis_reversibilidad(modelo, gen_objetivo, gen_biomasa, genes, mu_min=None, umbral_persistencia=0.5, tol=1e-6):
+    """Detecta disenos cuya 'mejora' se explica por quitar el flujo INVERSO de una reaccion reversible del WT.
+
+    Para cada reaccion reversible (lb < 0 < ub) que el diseno elimina, se recalcula la linea base del WT prohibiendole el
+    sentido inverso (lb = 0). Si con eso la mejora del diseno desaparece (persistencia < umbral), el efecto es un artefacto de
+    reversibilidad (p. ej. un sumidero del producto que corre al reves), no un acoplamiento real. Solo se prueba prohibir el
+    sentido inverso. Devuelve un dict serializable; `dependiente` es True si alguna reaccion explica la mejora.
+    """
+    genes = list(genes)
+    if mu_min is None:
+        mu_min = crecimiento_minimo(modelo, gen_biomasa)
+    base = linea_base_wt(modelo, gen_objetivo, gen_biomasa)
+    fit = evaluar_bacteria(modelo, genes, gen_objetivo, gen_biomasa, mu_min=mu_min)
+    mejora = fit - base
+    res = {"genes": genes, "fitness": fit, "linea_base_wt": base, "mejora": mejora, "reacciones": [], "dependiente": False}
+    if mejora <= tol:
+        return res
+    originales = {r.id: r.bounds for r in modelo.reactions}
+    with modelo:
+        for g in genes:
+            modelo.genes.get_by_id(g).knock_out()
+        desactivadas = [r.id for r in modelo.reactions if r.bounds == (0.0, 0.0) and originales[r.id] != (0.0, 0.0)]
+    with modelo:
+        modelo.objective = gen_biomasa
+        mu = modelo.slim_optimize(error_value=0.0)
+        modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu * 1.0
+        modelo.objective = gen_objetivo
+        modelo.objective_direction = 'min'
+        sol = modelo.optimize()
+        flujos = sol.fluxes if sol.status == 'optimal' else {}
+    for rid in desactivadas:
+        lb, ub = originales[rid]
+        if not (lb < 0 < ub):
+            continue
+        with modelo:
+            modelo.reactions.get_by_id(rid).lower_bound = 0.0
+            try:
+                base2 = linea_base_wt(modelo, gen_objetivo, gen_biomasa)
+            except ModeloNoViableError:
+                continue
+        mejora2 = fit - base2
+        persistencia = mejora2 / mejora
+        res["reacciones"].append({"reaccion": rid, "flujo_wt": float(flujos.get(rid, 0.0)),
+                                  "linea_base_si_irreversible": base2, "mejora_si_irreversible": mejora2,
+                                  "persistencia": persistencia})
+        if persistencia < umbral_persistencia:
+            res["dependiente"] = True
+    return res
 
 
 def _anunciar_umbral(modelo, gen_biomasa):
@@ -810,7 +881,8 @@ def _ruta_modelo_local(modelo_id):
     return None
 
 
-def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomasa, seed, parametros=None):
+def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomasa, seed, parametros=None,
+                           nombre_curacion=None, curacion=None):
     """Todo lo necesario para reproducir y citar una corrida: version, entorno, modelo (hash), medio y umbral."""
     import cobra as _cobra
     versiones = {"python": platform.python_version(), "plataforma": platform.platform(), "cobra": _cobra.__version__}
@@ -829,6 +901,8 @@ def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomas
                    "reacciones": len(modelo.reactions), "metabolitos": len(modelo.metabolites), "genes": len(modelo.genes)},
         "ambiente": ambiente,
         "medio": {"nombre": nombre_medio or "del_archivo_SBML", "efectivo": medio_efectivo(modelo)},
+        "curacion": ({"nombre": nombre_curacion or "personalizada", "reacciones": {k: list(v) for k, v in (curacion or {}).items()}}
+                     if (nombre_curacion or curacion) else None),
         "biomasa": gen_biomasa,
         "crecimiento": {"mu_wt": mu_wt, "fraccion_minima": FRACCION_CRECIMIENTO_MIN,
                         "mu_minimo_exigido": FRACCION_CRECIMIENTO_MIN * mu_wt},

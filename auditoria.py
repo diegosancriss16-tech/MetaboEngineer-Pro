@@ -28,7 +28,8 @@ from types import SimpleNamespace
 
 import metabo_engineer as me
 from cli_experto import evaluador_de, metodo_ia
-from medios import obtener_medio
+import medios as _medios
+from medios import obtener_curacion, obtener_medio
 
 OK, FALLO, OMITIDO, AVISO = "OK", "FALLO", "OMITIDO", "AVISO"
 TOL = 1e-6
@@ -66,6 +67,19 @@ def _wilson(k, n, z=1.96):
     return max(0.0, centro - mitad), min(1.0, centro + mitad)
 
 
+def _verificar_direccion(cfg, reaccion_id, flujo, cache):
+    """(DG' tal como esta escrita, veredicto del sentido de flujo). Sin eQuilibrator devuelve (None, 'sin_dato')."""
+    try:
+        import modulo_termodinamica_v2 as termo
+        if "cc" not in cache:
+            cache["cc"] = termo.crear_cc()
+        dg, _ = termo.dg_prima_reaccion(cfg, reaccion_id, cache["cc"])
+        multi = termo.es_multicompartimento(cfg.reactions.get_by_id(reaccion_id))
+        return dg, termo.clasificar_direccion(dg, flujo, multi)
+    except Exception:                                            # noqa: BLE001 - eQuilibrator es opcional
+        return None, "sin_dato"
+
+
 def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
     with modelo:
         for g in genes:
@@ -75,7 +89,7 @@ def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
 
 
 def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semillas=10, generaciones=10,
-            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None):
+            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None):
     """Ejecuta la auditoria completa y devuelve un dict con los chequeos, los datos y el veredicto.
 
     `modelo` permite inyectar un modelo ya cargado (pruebas); si es None se carga con cargar_modelo_universal.
@@ -108,11 +122,14 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     def medio_wt():
         nombre, med = obtener_medio(modelo_id, nombre_medio)
         ctx["nombre_medio"] = nombre
+        ctx["nombre_curacion"], ctx["curacion"] = obtener_curacion(modelo_id, nombre_curacion)
         with _silencio():
-            ctx["cfg"] = me.configurar_ambiente(ctx["base"], ambiente, medio=med, nombre_medio=nombre)
+            ctx["cfg"] = me.configurar_ambiente(ctx["base"], ambiente, medio=med, nombre_medio=nombre,
+                                                curacion=ctx["curacion"], nombre_curacion=ctx["nombre_curacion"])
         ctx["mu_wt"] = me.crecimiento_wt(ctx["cfg"], ctx["bio"])
         n = len(me.medio_efectivo(ctx["cfg"]))
-        return OK, f"medio '{nombre or 'del archivo SBML'}', mu(WT) = {ctx['mu_wt']:.4f} h-1, {n} intercambios con captacion", \
+        cur = f", curacion '{ctx['nombre_curacion']}'" if ctx["nombre_curacion"] else ""
+        return OK, f"medio '{nombre or 'del archivo SBML'}'{cur}, mu(WT) = {ctx['mu_wt']:.4f} h-1, {n} intercambios con captacion", \
             {"mu_wt": ctx["mu_wt"], "intercambios_con_captacion": n}
     wt_chk = registrar(_ejecutar("2. Medio y WT viable", medio_wt))
     wt_ok = wt_chk["estado"] == OK
@@ -198,6 +215,7 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         top = sorted(acoplados.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
         niveles = Counter(round(f, 4) for f in acoplados.values()).most_common(5)
         datos = {"evaluados": len(res), "viables": len(viables), "linea_base_wt": base, "superan_linea_base": len(acoplados),
+                 "superan": {g: round(f, 6) for g, f in acoplados.items()},
                  "top10": [{"gen": g, "fitness": f} for g, f in top],
                  "niveles_mas_frecuentes": [{"fitness": v, "genes": n} for v, n in niveles]}
         if not acoplados:
@@ -288,6 +306,63 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     else:
         registrar(_omitido("9. Reproducibilidad", "requiere el chequeo 7"))
 
+    # ---- 10. ¿La mejora depende del sentido de flujo de una reaccion reversible? ----
+    def reversibilidad():
+        cfg, bio = ctx["cfg"], ctx["bio"]
+        base = ctx["linea_base"]
+        disenos, vistos = [], set()
+        for g, f in sorted(ctx.get("escaneo", {}).items(), key=lambda kv: (-kv[1], kv[0])):
+            if f > base + TOL and round(f, 4) not in vistos and len(vistos) < 5:      # un gen por nivel de fitness
+                vistos.add(round(f, 4))
+                disenos.append((g,))
+        ya = set(disenos)
+        distintos = 0
+        for fila in sorted((x for x in ctx.get("filas", []) if x["exito"]), key=lambda x: -x["fitness_minimo"]):
+            clave = tuple(sorted(fila["genes_minimos"]))
+            if clave not in ya and distintos < 3:
+                ya.add(clave)
+                disenos.append(clave)
+                distintos += 1
+        if not disenos:
+            return OMITIDO, "no hay disenos que analizar", {}
+        analisis = [me.analisis_reversibilidad(cfg, quimico, bio, list(d), ctx["mu_min"]) for d in disenos]
+        cache = {}
+        for r in analisis:
+            for x in r["reacciones"]:
+                if x["persistencia"] < 0.5:                      # la mejora desaparece si no puede correr al reves
+                    x["dg_prima_escrita"], x["veredicto"] = _verificar_direccion(cfg, x["reaccion"], x["flujo_wt"], cache)
+                else:
+                    x["dg_prima_escrita"], x["veredicto"] = None, None
+            r["artefacto_probable"] = any(x["veredicto"] is not None and x["veredicto"] != "favorable" for x in r["reacciones"])
+        dependientes = [r for r in analisis if r["dependiente"]]
+        sospechosos = [r for r in analisis if r["artefacto_probable"]]
+        legitimos = [r for r in dependientes if not r["artefacto_probable"]]
+        datos = {"disenos_analizados": len(analisis), "disenos_marcados": len(sospechosos), "disenos_dependientes": len(dependientes),
+                 "analisis": analisis}
+
+        def _txt(r):
+            rx = min((x for x in r["reacciones"] if x["veredicto"] is not None), key=lambda x: x["persistencia"])
+            dg = "" if rx["dg_prima_escrita"] is None else f", DG' escrito {rx['dg_prima_escrita']:+.1f} kJ/mol"
+            return (f"{'+'.join(r['genes'])} (mejora {r['mejora']:+.2f} -> {rx['mejora_si_irreversible']:+.2f} si {rx['reaccion']} no puede "
+                    f"correr al reves; sentido del WT: {rx['veredicto']}{dg})")
+        if sospechosos:
+            nota = " Hay disenos con sentido de flujo desfavorable o sin verificar: posible artefacto de reversibilidad."
+            sin = any(x["veredicto"] == "sin_dato" for r in sospechosos for x in r["reacciones"])
+            if sin:
+                nota += " (Sin DG' para alguno: instala eQuilibrator o verifica a mano.)"
+            det = f"{len(sospechosos)} de {len(analisis)} disenos dependen del sentido de una reaccion reversible: " + "; ".join(_txt(r) for r in sospechosos) + "." + nota
+            if legitimos:
+                det += f" Ademas {len(legitimos)} dependen de un sentido termodinamicamente favorable (legitimo)."
+            return AVISO, det, datos
+        if legitimos:
+            return OK, (f"{len(analisis)} disenos analizados; {len(legitimos)} dependen del sentido de una reaccion reversible, pero ese sentido es "
+                        "termodinamicamente favorable (legitimo): " + "; ".join(_txt(r) for r in legitimos)), datos
+        return OK, f"{len(analisis)} disenos analizados: ninguno depende del sentido de flujo de una reaccion reversible", datos
+    if ctx.get("escaneo") or ctx.get("filas"):
+        registrar(_ejecutar("10. Dependencia de la reversibilidad", reversibilidad))
+    else:
+        registrar(_omitido("10. Dependencia de la reversibilidad", "requiere los chequeos 6 o 7"))
+
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
                   "mutaciones": mutaciones, "escaneo": escaneo}
     return _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
@@ -302,7 +377,8 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
     if "cfg" in ctx and "bio" in ctx:
         try:
             resultado["proveniencia"] = me.construir_proveniencia(modelo_id, ctx["cfg"], ambiente, ctx.get("nombre_medio"),
-                                                                  ctx["bio"], None, parametros)
+                                                                  ctx["bio"], None, parametros,
+                                                                  nombre_curacion=ctx.get("nombre_curacion"), curacion=ctx.get("curacion"))
         except Exception as e:                                # noqa: BLE001
             resultado["proveniencia"] = {"error": f"{type(e).__name__}: {e}"}
     return resultado
@@ -333,6 +409,19 @@ def escribir_reporte(resultado, directorio="reportes"):
             L += ["## Mejores knockouts unicos", "", "| Gen | Fitness (mmol/gDW/h) |", "|---|---|"]
             L += [f"| {t['gen']} | {t['fitness']:.4f} |" for t in d["top10"]]
             L += ["", "Niveles de fitness mas frecuentes: " + ", ".join(f"{n['fitness']} ({n['genes']} genes)" for n in d["niveles_mas_frecuentes"]), ""]
+        if c["nombre"].startswith("10.") and d.get("analisis"):
+            L += ["## Dependencia de la reversibilidad", "",
+                  "| Diseno | Mejora sobre el WT | Reaccion reversible eliminada | Flujo WT | Linea base si irreversible | Mejora si irreversible | Persistencia | DG' escrito (kJ/mol) | Sentido del WT |",
+                  "|---|---|---|---|---|---|---|---|---|"]
+            for r in d["analisis"]:
+                if not r["reacciones"]:
+                    L.append(f"| {'+'.join(r['genes'])} | {r['mejora']:+.2f} | (ninguna reversible) | - | - | - | - | - | - |")
+                for x in r["reacciones"]:
+                    dg = "-" if x.get("dg_prima_escrita") is None else f"{x['dg_prima_escrita']:+.1f}"
+                    L.append(f"| {'+'.join(r['genes'])} | {r['mejora']:+.2f} | {x['reaccion']} | {x['flujo_wt']:+.2f} | "
+                             f"{x['linea_base_si_irreversible']:.2f} | {x['mejora_si_irreversible']:+.2f} | {100 * x['persistencia']:.0f} % | "
+                             f"{dg} | {x.get('veredicto') or '-'} |")
+            L.append("")
         if c["nombre"].startswith("7.") and d.get("por_semilla"):
             lo, hi = d["ic95_tasa_exito"]
             L += ["## Busqueda por semilla", "",
@@ -350,6 +439,102 @@ def escribir_reporte(resultado, directorio="reportes"):
     return base + ".md", base + ".json"
 
 
+def _chk(res, prefijo):
+    return next((c for c in res["checks"] if c["nombre"].startswith(prefijo)), None)
+
+
+def comparar_medios(modelo_id, quimico, ambiente, nombres, progreso=None, **kw):
+    """Ejecuta la auditoria completa en cada medio de `nombres` y devuelve la lista de resultados (uno por medio)."""
+    resultados = []
+    for nombre in nombres:
+        if progreso:
+            progreso(f"\n=== Medio '{nombre}' ===")
+        res = auditar(modelo_id, quimico, ambiente, nombre, progreso=progreso, **kw)
+        res["medio"] = nombre
+        resultados.append(res)
+    return resultados
+
+
+def genes_robustos(resultados):
+    """Knockouts unicos que superan la linea base del WT en TODOS los medios: {gen: {medio: fitness}}."""
+    conjuntos, por_medio = [], {}
+    for r in resultados:
+        c6 = _chk(r, "6.")
+        if not c6 or "superan" not in c6["datos"]:
+            return {}                                          # un medio sin escaneo: no se puede afirmar nada
+        por_medio[r["medio"]] = c6["datos"]["superan"]
+        conjuntos.append(set(c6["datos"]["superan"]))
+    comunes = set.intersection(*conjuntos) if conjuntos else set()
+    return {g: {m: por_medio[m][g] for m in por_medio} for g in sorted(comunes)}
+
+
+def _resumen_medio(res):
+    c2, c5, c6, c7, c10 = _chk(res, "2."), _chk(res, "5."), _chk(res, "6."), _chk(res, "7."), _chk(res, "10.")
+    fila = {"medio": res["medio"], "veredicto": res["veredicto"], "mu_wt": c2["datos"].get("mu_wt") if c2 else None,
+            "linea_base_wt": res.get("linea_base_wt"), "esenciales": c5["datos"].get("esenciales") if c5 else None,
+            "superan_linea_base": None, "mejor_ko_unico": None, "busqueda": None,
+            "reversibilidad_marcados": (c10["datos"].get("disenos_marcados") if c10 and c10["datos"] else None),
+            "reversibilidad_analizados": (c10["datos"].get("disenos_analizados") if c10 and c10["datos"] else None)}
+    if c6 and c6["datos"].get("top10") is not None:
+        fila["superan_linea_base"] = c6["datos"]["superan_linea_base"]
+        fila["mejor_ko_unico"] = c6["datos"]["top10"][0] if c6["datos"]["top10"] else None
+    if c7 and c7["datos"].get("por_semilla"):
+        d = c7["datos"]
+        mejor = max(d["por_semilla"], key=lambda f: f["fitness_minimo"])
+        niveles = Counter(round(f["fitness_minimo"], 1) for f in d["por_semilla"] if f["exito"]).most_common(3)
+        fila["busqueda"] = {"exitosas": d["exitosas"], "semillas": d["semillas"], "ic95": d["ic95_tasa_exito"],
+                            "mejor": {"genes": mejor["genes_minimos"], "fitness": mejor["fitness_minimo"],
+                                      "fraccion_mu_wt": mejor["fraccion_mu_wt"]},
+                            "niveles_frecuentes": [{"fitness": v, "semillas": n} for v, n in niveles]}
+    return fila
+
+
+def escribir_comparacion(resultados, modelo_id, quimico, directorio="reportes"):
+    """Tabla comparativa entre medios (Markdown + JSON). Devuelve (ruta_md, ruta_json)."""
+    os.makedirs(directorio, exist_ok=True)
+    base = os.path.join(directorio, f"comparacion_medios_{modelo_id}_{quimico}_{datetime.now():%Y%m%d_%H%M%S}")
+    filas = [_resumen_medio(r) for r in resultados]
+    robustos = genes_robustos(resultados)
+    L = [f"# Comparacion de medios: {modelo_id} -> {quimico}", "",
+         f"- Fecha: {datetime.now().isoformat(timespec='seconds')} | Ambiente: {resultados[0]['ambiente']}",
+         f"- Semillas por medio: {resultados[0]['parametros'].get('semillas', '?')} | "
+         f"generaciones {resultados[0]['parametros'].get('generaciones', '?')}, poblacion {resultados[0]['parametros'].get('poblacion', '?')}",
+         "", "## Resumen por medio", "",
+         "| Medio | mu(WT) | Linea base WT | Esenciales | KO unicos > base | Mejor KO unico | Exito busqueda (IC 95 %) | Mejor diseno (busqueda) | mu/mu(WT) | Disenos que dependen de reversibilidad |",
+         "|---|---|---|---|---|---|---|---|---|---|"]
+    for f in filas:
+        b = f["busqueda"]
+        ko = f["mejor_ko_unico"]
+        L.append("| {m} | {mu} | {lb} | {es} | {sp} | {ko} | {ex} | {md} | {fr} | {rv} |".format(
+            rv="-" if f["reversibilidad_marcados"] is None else f"{f['reversibilidad_marcados']}/{f['reversibilidad_analizados']}",
+            m=f["medio"], mu="-" if f["mu_wt"] is None else f"{f['mu_wt']:.4f}",
+            lb="-" if f["linea_base_wt"] is None else f"{f['linea_base_wt']:.4f}",
+            es="-" if f["esenciales"] is None else f["esenciales"],
+            sp="-" if f["superan_linea_base"] is None else f["superan_linea_base"],
+            ko="-" if not ko else f"{ko['gen']} = {ko['fitness']:.2f}",
+            ex="-" if not b else f"{b['exitosas']}/{b['semillas']} ({100 * b['ic95'][0]:.0f}-{100 * b['ic95'][1]:.0f} %)",
+            md="-" if not b else f"{', '.join(b['mejor']['genes'])} = {b['mejor']['fitness']:.2f}",
+            fr="-" if not b or b["mejor"]["fraccion_mu_wt"] is None else f"{b['mejor']['fraccion_mu_wt']:.2f}"))
+    L += ["", "## Knockouts unicos que superan la linea base en TODOS los medios", ""]
+    if robustos:
+        medios_ = [f["medio"] for f in filas]
+        L += ["| Gen | " + " | ".join(medios_) + " |", "|---|" + "---|" * len(medios_)]
+        L += [f"| {g} | " + " | ".join(f"{v[m]:.2f}" for m in medios_) + " |" for g, v in robustos.items()]
+    else:
+        L.append("Ninguno (o algun medio se ejecuto sin escaneo de KO unicos).")
+    L += ["", "## Niveles de fitness mas frecuentes en la busqueda (semillas exitosas)", ""]
+    for f in filas:
+        if f["busqueda"]:
+            L.append(f"- **{f['medio']}**: " + ", ".join(f"{n['fitness']} ({n['semillas']} semillas)" for n in f["busqueda"]["niveles_frecuentes"]))
+    with open(base + ".md", "w", encoding="utf-8") as fh:
+        fh.write("\n".join(L) + "\n")
+    with open(base + ".json", "w", encoding="utf-8") as fh:
+        json.dump({"modelo": modelo_id, "quimico": quimico, "resumen": filas, "genes_robustos": robustos,
+                   "resultados_completos": resultados}, fh, indent=2,
+                  default=lambda o: float(o) if hasattr(o, "__float__") else str(o))
+    return base + ".md", base + ".json"
+
+
 def main(argv=None):
     warnings.filterwarnings("ignore")
     p = argparse.ArgumentParser(prog="auditoria.py", description="Auditoria de MetaboEngineer Pro sobre un modelo y un producto.")
@@ -357,6 +542,8 @@ def main(argv=None):
     p.add_argument("-q", "--quimico", required=True, help="ID del intercambio del producto, p. ej. EX_ac_e")
     p.add_argument("--ambiente", choices=["aerobio", "anaerobio"], default="anaerobio")
     p.add_argument("--medio", default=None, help="Nombre de un medio definido en medios.py")
+    p.add_argument("--curacion", default=None, help="Nombre de una curacion de reacciones definida en medios.py (opcional)")
+    p.add_argument("--medios", default=None, help="Compara varios medios: lista separada por comas o 'todos' (los de medios.py)")
     p.add_argument("--semillas", type=int, default=10)
     p.add_argument("--generaciones", type=int, default=10)
     p.add_argument("--poblacion", type=int, default=20)
@@ -364,10 +551,27 @@ def main(argv=None):
     p.add_argument("--sin-escaneo", action="store_true", help="Omite el escaneo exhaustivo de KO unicos")
     a = p.parse_args(argv)
 
+    mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
+    if a.medios:
+        disponibles = _medios.listar_medios(a.modelo)
+        nombres = disponibles if a.medios.strip().lower() == "todos" else [n.strip() for n in a.medios.split(",") if n.strip()]
+        if not disponibles or not nombres or any(n not in disponibles for n in nombres):
+            print(f"[ERROR] Medios no validos para '{a.modelo}'. Definidos en medios.py: {', '.join(disponibles) or '(ninguno)'}", file=sys.stderr)
+            return 2
+        print(f"COMPARACION DE MEDIOS: {a.modelo} -> {a.quimico} ({a.ambiente}), {len(nombres)} medios x {a.semillas} semillas")
+        resultados = comparar_medios(a.modelo, a.quimico, a.ambiente, nombres, progreso=mostrar, semillas=a.semillas,
+                                     generaciones=a.generaciones, poblacion=a.poblacion, mutaciones=a.mutaciones,
+                                     escaneo=not a.sin_escaneo, nombre_curacion=a.curacion)
+        for r in resultados:
+            escribir_reporte(r)
+        md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
+        print(f"\nVEREDICTOS: " + ", ".join(f"{r['medio']}={r['veredicto']}" for r in resultados))
+        print(f"Tabla comparativa: {md}\nDatos:            {js}")
+        return 1 if any(r["veredicto"] == "FALLO" for r in resultados) else 0
+
     print(f"AUDITORIA: {a.modelo} -> {a.quimico} ({a.ambiente}), {a.semillas} semillas\n")
-    mostrar = lambda c: print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
     res = auditar(a.modelo, a.quimico, a.ambiente, a.medio, a.semillas, a.generaciones, a.poblacion, a.mutaciones,
-                  escaneo=not a.sin_escaneo, progreso=mostrar)
+                  escaneo=not a.sin_escaneo, progreso=mostrar, nombre_curacion=a.curacion)
     md, js = escribir_reporte(res)
     print(f"\nVEREDICTO: {res['veredicto']}\nReporte: {md}\nDatos:   {js}")
     return 1 if res["veredicto"] == "FALLO" else 0

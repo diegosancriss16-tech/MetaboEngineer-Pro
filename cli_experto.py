@@ -25,7 +25,7 @@ from metabo_engineer import (
     analisis_profundo,
     inyectar_ruta_heterologa
 )
-from medios import obtener_medio
+from medios import obtener_medio, obtener_curacion
 from metabo_engineer import (_anunciar_umbral, _taxon_uniprot, minimizar_diseno, construir_proveniencia,
                              _exportar_resultado_json, crecimiento_minimo, linea_base_wt)
 
@@ -40,6 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ambiente", choices=["aerobio", "anaerobio"], default="aerobio")
     parser.add_argument("--medio", default=None,
                         help="Nombre de un medio definido en medios.py (por defecto: el del modelo, si existe).")
+    parser.add_argument("--curacion", default=None,
+                        help="Nombre de una curacion de reacciones definida en medios.py (opcional; nunca se aplica sola).")
     parser.add_argument("--generaciones", type=int, default=10)
     parser.add_argument("--poblacion", type=int, default=20)
     parser.add_argument("--mutaciones", type=int, default=4)
@@ -135,7 +137,9 @@ def main():
     print(f"[INFO] Configurando ambiente: {args.ambiente.upper()}...")
     try:
         nombre_medio, medio = obtener_medio(args.modelo, args.medio)
-        modelo = configurar_ambiente(modelo, args.ambiente, medio=medio, nombre_medio=nombre_medio)
+        nombre_curacion, curacion = obtener_curacion(args.modelo, args.curacion)
+        modelo = configurar_ambiente(modelo, args.ambiente, medio=medio, nombre_medio=nombre_medio,
+                                     curacion=curacion, nombre_curacion=nombre_curacion)
     except Exception as e:
         print(f"[ERROR] {e}", file=sys.stderr); return 2
 
@@ -194,7 +198,8 @@ def main():
 
     try:
         parametros = {"metodo": args.metodo, "generaciones": args.generaciones, "poblacion": args.poblacion, "mutaciones": args.mutaciones}
-        prov = construir_proveniencia(args.modelo, modelo, args.ambiente, nombre_medio, gen_biomasa, args.seed, parametros)
+        prov = construir_proveniencia(args.modelo, modelo, args.ambiente, nombre_medio, gen_biomasa, args.seed, parametros,
+                                      nombre_curacion=nombre_curacion, curacion=curacion)
         ruta = _exportar_resultado_json(args.modelo, args.quimico, args.metodo, mejor["genes"], mejor["fitness"], args.seed,
                                         parametros_extra=parametros, metricas=metricas, proveniencia=prov,
                                         genes_busqueda=genes_busqueda)

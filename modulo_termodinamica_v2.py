@@ -76,6 +76,42 @@ NOTA_TERMODINAMICA = ("DG' a pH 7.0, I = 0.1 M, 1 mM (physiological_dg_prime). '
                       "rangos de concentracion. Reacciones entre compartimentos: sin potencial de membrana, DG' no interpretable.")
 
 
+UMBRAL_DESFAVORABLE_KJ = 30.0   # heuristica de cribado: DG' > 30 kJ/mol en el sentido de flujo es muy dificil de compensar con concentraciones
+
+
+def crear_cc():
+    """ComponentContribution con las condiciones fisiologicas que usa todo el modulo (pH 7.0, pMg 3.0, I = 0.1 M)."""
+    cc = ComponentContribution()
+    cc.p_h, cc.p_mg, cc.ionic_strength = Q_(7.0), Q_(3.0), Q_("0.1 M")
+    return cc
+
+
+def dg_prima_reaccion(modelo, reaccion_id, cc=None):
+    """(DG' en kJ/mol de la reaccion tal como esta escrita, None) o (None, motivo) si no se puede calcular."""
+    try:
+        cc = cc or crear_cc()
+        reaccion = modelo.reactions.get_by_id(reaccion_id)
+        eq = cc.parse_reaction_formula(construir_reaccion(modelo, reaccion))
+        return float(cc.physiological_dg_prime(eq).value.magnitude), None
+    except Exception as e:                                       # noqa: BLE001
+        return None, f"{type(e).__name__}: {str(e).splitlines()[0][:60] if str(e) else ''}"
+
+
+def clasificar_direccion(dg, flujo, multicompartimento=False):
+    """Veredicto del sentido en que corre una reaccion: favorable / marginal / desfavorable / no_interpretable / sin_dato.
+
+    `dg` es el DG' de la reaccion tal como esta escrita; si el flujo es negativo corre al reves y el DG' relevante es -dg.
+    """
+    if multicompartimento:
+        return "no_interpretable"
+    if dg is None:
+        return "sin_dato"
+    dg_sentido = dg if flujo >= 0 else -dg
+    if dg_sentido < 0:
+        return "favorable"
+    return "marginal" if dg_sentido <= UMBRAL_DESFAVORABLE_KJ else "desfavorable"
+
+
 def analizar_termodinamica_universal(modelo, reacciones_ids, fluxes=None):
     """Analiza el DG' de las reacciones. Si se pasa `fluxes` (diccionario de flujos),
     tiene en cuenta el sentido de la reaccion para decidir si es viable."""

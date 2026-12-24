@@ -149,3 +149,23 @@ def test_reporte_aplica_la_misma_clasificacion(monkeypatch, tmp_path):
     assert "N/A (multicompartimento)" in fila_t
     assert fila_i.rstrip().endswith("| SI |")
     assert "genes eliminados" in texto and "alerta de cribado" in texto
+
+
+# ---------------- DG' y sentido de flujo (verificacion de artefactos de reversibilidad) ----------------
+@pytest.mark.parametrize("dg, flujo, multi, esperado", [
+    (-5.0, 2.0, False, "favorable"), (5.0, 2.0, False, "marginal"), (45.0, 2.0, False, "desfavorable"),
+    (17.88, -3.0, False, "favorable"),             # acetato quinasa escrita +17.9: corriendo al reves es favorable
+    (-60.0, -3.0, False, "desfavorable"),          # hidrolisis muy favorable corriendo al reves: sintesis implausible
+    (-5.0, -3.0, False, "marginal"),
+    (0.0, 3.0, True, "no_interpretable"), (None, 3.0, False, "sin_dato"),
+])
+def test_clasificar_direccion(dg, flujo, multi, esperado):
+    assert termo.clasificar_direccion(dg, flujo, multi) == esperado
+
+
+def test_dg_prima_reaccion_usa_eQuilibrator_y_captura_errores():
+    m = _modelo_con_transporte()
+    dg, nota = termo.dg_prima_reaccion(m, "INTERNA", _CCFijo())
+    assert dg == -10.0 and nota is None
+    dg, nota = termo.dg_prima_reaccion(m, "NO_EXISTE", _CCFijo())
+    assert dg is None and "KeyError" in nota

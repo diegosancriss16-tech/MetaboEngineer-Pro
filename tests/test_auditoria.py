@@ -14,6 +14,9 @@ RAPIDO = dict(semillas=2, generaciones=2, poblacion=6, mutaciones=2)
 @pytest.fixture(autouse=True)
 def _en_tmp(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)          # cache de esencialidad y reportes se escriben en el cwd
+    # Determinista y rapido: sin consultar eQuilibrator (haya o no haya instalado). Las pruebas que necesitan otro
+    # veredicto lo vuelven a parchear.
+    monkeypatch.setattr(auditoria, "_verificar_direccion", lambda cfg, rid, flujo, cache: (None, "sin_dato"))
 
 
 def _estados(res):
@@ -23,7 +26,7 @@ def _estados(res):
 def test_auditoria_completa_sobre_textbook():
     res = auditoria.auditar("textbook", "EX_succ_e", ambiente="aerobio", **RAPIDO)
     e = _estados(res)
-    assert len(res["checks"]) == 9
+    assert len(res["checks"]) == 10
     assert res["veredicto"] in ("OK", "CON AVISOS")
     assert e["1"] == e["2"] == e["3"] == e["4"] == e["5"] == "OK"
     assert e["9"] == "OK"                                           # reproducibilidad
@@ -39,7 +42,7 @@ def test_modelo_muerto_falla_y_omite_el_resto_sin_caerse(modelo_textbook):
     res = auditoria.auditar("muerto", "EX_succ_e", ambiente="aerobio", modelo=m, **RAPIDO)
     e = _estados(res)
     assert res["veredicto"] == "FALLO" and e["2"] == "FALLO"
-    assert all(e[k] == "OMITIDO" for k in ("4", "5", "6", "7", "8", "9"))      # sin resultados sobre un cadaver
+    assert all(e[k] == "OMITIDO" for k in ("4", "5", "6", "7", "8", "9", "10"))      # sin resultados sobre un cadaver
 
 
 def test_producto_inexistente_es_fallo_claro(modelo_textbook):
@@ -59,14 +62,14 @@ def test_detecta_el_falso_negativo_de_cero_esenciales(modelo_textbook, monkeypat
 
 
 def test_detecta_si_la_herramienta_no_protege_contra_un_modelo_muerto(modelo_textbook, monkeypatch):
-    def permisiva(modelo, ambiente, medio=None, nombre_medio=None):
+    def permisiva(modelo, ambiente, **kw):
         return modelo.copy()                                          # nunca valida el crecimiento
     original = me.configurar_ambiente
     llamadas = {"n": 0}
 
-    def intermedia(modelo, ambiente, medio=None, nombre_medio=None):
+    def intermedia(modelo, ambiente, **kw):
         llamadas["n"] += 1
-        return original(modelo, ambiente, medio=medio, nombre_medio=nombre_medio) if llamadas["n"] == 1 else permisiva(modelo, ambiente)
+        return original(modelo, ambiente, **kw) if llamadas["n"] == 1 else permisiva(modelo, ambiente)
     monkeypatch.setattr(me, "configurar_ambiente", intermedia)
     res = auditoria.auditar("textbook", "EX_succ_e", ambiente="aerobio", modelo=modelo_textbook.copy(), escaneo=False, **RAPIDO)
     chk = next(c for c in res["checks"] if c["nombre"].startswith("3."))
@@ -85,7 +88,7 @@ def test_reporte_markdown_y_json(tmp_path):
     texto = Path(md).read_text(encoding="utf-8")
     assert "Veredicto" in texto and "Chequeos" in texto and "Busqueda por semilla" in texto
     datos = json.loads(Path(js).read_text(encoding="utf-8"))
-    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 9
+    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 10
 
 
 def test_main_devuelve_codigo_de_salida(capsys):
@@ -147,3 +150,61 @@ def test_intervalo_de_wilson():
     anchos = [auditoria._wilson(n // 2, n) for n in (10, 30, 100, 200)]
     mitades = [(h - l) / 2 for l, h in anchos]
     assert mitades == sorted(mitades, reverse=True)                              # mas semillas -> intervalo mas estrecho
+
+
+# ---------------- comparacion entre medios ----------------
+def _res_falso(medio, superan, base=0.0, escaneo=True):
+    c6 = {"nombre": "6. Escaneo", "estado": "OK", "detalle": "", "segundos": 0,
+          "datos": ({"superan": superan, "superan_linea_base": len(superan), "linea_base_wt": base,
+                     "top10": [{"gen": g, "fitness": f} for g, f in sorted(superan.items(), key=lambda kv: -kv[1])[:3]]}
+                    if escaneo else {})}
+    return {"medio": medio, "veredicto": "OK", "ambiente": "anaerobio", "linea_base_wt": base,
+            "parametros": {"semillas": 2, "generaciones": 2, "poblacion": 6}, "checks": [c6]}
+
+
+def test_genes_robustos_es_la_interseccion_entre_medios():
+    r = auditoria.genes_robustos([_res_falso("a", {"g1": 5.0, "g2": 3.0, "g3": 9.0}),
+                                  _res_falso("b", {"g2": 4.0, "g3": 8.0}),
+                                  _res_falso("c", {"g3": 7.0, "g9": 1.0})])
+    assert r == {"g3": {"a": 9.0, "b": 8.0, "c": 7.0}}
+
+
+def test_genes_robustos_vacio_si_no_hay_interseccion_o_falta_el_escaneo():
+    assert auditoria.genes_robustos([_res_falso("a", {"g1": 1.0}), _res_falso("b", {"g2": 1.0})]) == {}
+    assert auditoria.genes_robustos([_res_falso("a", {"g1": 1.0}), _res_falso("b", {}, escaneo=False)]) == {}
+
+
+@pytest.fixture
+def medios_de_prueba(monkeypatch):
+    import medios
+    nuevos = dict(medios.MEDIOS)
+    nuevos["textbook"] = {"defecto": "a", "medios": {"a": {"limites": {"EX_glc__D_e": -10.0}},
+                                                     "b": {"limites": {"EX_glc__D_e": -5.0}}}}
+    monkeypatch.setattr(medios, "MEDIOS", nuevos)
+
+
+def test_comparar_medios_genera_tabla(medios_de_prueba, tmp_path):
+    res = auditoria.comparar_medios("textbook", "EX_succ_e", "aerobio", ["a", "b"], **RAPIDO)
+    assert [r["medio"] for r in res] == ["a", "b"] and all(r["veredicto"] != "FALLO" for r in res)
+    md, js = auditoria.escribir_comparacion(res, "textbook", "EX_succ_e", directorio=str(tmp_path / "c"))
+    texto = Path(md).read_text(encoding="utf-8")
+    assert "Resumen por medio" in texto and "| a |" in texto and "| b |" in texto and "TODOS los medios" in texto
+    datos = json.loads(Path(js).read_text(encoding="utf-8"))
+    assert [f["medio"] for f in datos["resumen"]] == ["a", "b"]
+    mu = {f["medio"]: f["mu_wt"] for f in datos["resumen"]}
+    assert mu["a"] > mu["b"]                                    # menos glucosa -> crece menos
+
+
+def test_main_compara_varios_medios(medios_de_prueba, capsys):
+    argv = ["-m", "textbook", "-q", "EX_succ_e", "--ambiente", "aerobio", "--medios", "todos", "--semillas", "2",
+            "--generaciones", "2", "--poblacion", "6", "--mutaciones", "2", "--sin-escaneo"]
+    assert auditoria.main(argv) == 0
+    salida = capsys.readouterr().out
+    assert "COMPARACION DE MEDIOS" in salida and "Medio 'a'" in salida and "Medio 'b'" in salida and "VEREDICTOS" in salida
+    assert next(Path("reportes").glob("comparacion_medios_textbook_EX_succ_e_*.md")).exists()
+
+
+def test_main_rechaza_medios_inexistentes(medios_de_prueba, capsys):
+    assert auditoria.main(["-m", "textbook", "-q", "EX_succ_e", "--medios", "a,no_existe"]) == 2
+    assert auditoria.main(["-m", "modelo_sin_medios", "-q", "EX_x", "--medios", "todos"]) == 2
+    assert "Definidos en medios.py" in capsys.readouterr().err
