@@ -1,6 +1,16 @@
-﻿import argparse
+﻿#!/usr/bin/env python3
+"""
+Validacion de esencialidad: modelo vs datos experimentales (Keio).
+Version corregida segun revision-base:
+  - Umbral relativo: 10% del crecimiento WT (antes 0.01 absoluto)
+  - Fitness redondeado a 1e-6 (estabilidad de comparaciones)
+  - WT sin crecimiento -> sys.exit(1) (no continuar silenciosamente)
+  - Reporte con trazabilidad guardado en reportes/
+"""
 import sys
-import pandas as pd
+import json
+import argparse
+from datetime import datetime
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).parent.parent
@@ -8,103 +18,140 @@ sys.path.insert(0, str(PROJECT_ROOT))
 
 from cobra.io import read_sbml_model
 from cobra.flux_analysis import single_gene_deletion
+
 import metabo_engineer as me
 
+
 def main():
-    p = argparse.ArgumentParser()
-    p.add_argument("--model", required=True)
-    p.add_argument("--data", required=True)
-    p.add_argument("--default-medium", action="store_true")
-    p.add_argument("--rich-medium", action="store_true", help="Abrir todos los exchanges (LB) para igualar Keio")
-    p.add_argument("--threshold", type=float, default=0.01)
-    args = p.parse_args()
+    parser = argparse.ArgumentParser(
+        description="Valida esencialidad del modelo contra datos experimentales (Keio)"
+    )
+    parser.add_argument("--model", required=True, help="Ruta al archivo SBML del modelo")
+    parser.add_argument("--data", required=True,
+                        help="CSV con columnas: gene,essential (0/1)")
+    parser.add_argument("--threshold", type=float, default=0.1,
+                        help="Fraccion del crecimiento WT para considerar esencial (default: 0.1 = regla revision-base)")
+    parser.add_argument("--default-medium", action="store_true",
+                        help="Usar el medio por defecto del modelo")
+    parser.add_argument("--rich-medium", action="store_true",
+                        help="Abrir todos los exchanges (excepto glucosa) para simular medio rico tipo Keio")
+    args = parser.parse_args()
 
-    print(f"Cargando modelo: {args.model}...")
     model = read_sbml_model(args.model)
-    model.solver = 'glpk'
 
+    # --- Configuracion del medio (regla revision-base: explicito, nada implicito) ---
     if args.rich_medium:
-        print("Usando medio RICO (todos los exchanges abiertos excepto glucosa) para igualar Keio...")
-        for ex in model.exchanges:
-            if ex.id != 'EX_glc__D_e':
-                ex.bounds = (-1000, 1000)
-    elif not args.default_medium:
-        model = me.configurar_ambiente(model, "aerobio")
-        model.solver = 'glpk'
+        for rxn in model.exchanges:
+            if rxn.id != "EX_glc__D_e":
+                rxn.lower_bound = -1000.0
+                rxn.upper_bound = 1000.0
+        print(f"[medio] Rico: todos los exchanges abiertos (excepto glucosa)")
+    elif args.default_medium:
+        print(f"[medio] Por defecto del modelo")
     else:
-        print("Usando medio por defecto.")
+        me.configurar_ambiente(model, "aerobio")
+        print(f"[medio] configurar_ambiente(aerobio)")
 
+    # --- Chequeo WT: abortar con error si no crece (revision-base) ---
     wt_growth = model.slim_optimize()
     if wt_growth is None or wt_growth < 0.01:
-        print(f"❌ El modelo no crece (WT = {wt_growth}).")
-        return
-    
+        print(f"❌ El modelo no crece en las condiciones dadas (WT={wt_growth}). Abortando.")
+        sys.exit(1)
+    print(f"[WT] Crecimiento: {wt_growth:.6f}")
+
     threshold_value = wt_growth * args.threshold
-    print(f"  WT max growth: {wt_growth:.4f} 1/h")
-    print(f"  Umbral de esencialidad: < {threshold_value:.4f} 1/h")
+    print(f"[umbral] {args.threshold:.0%} del WT = {threshold_value:.6f}")
 
-    print("\n--- Ejecutando single_gene_deletion... ---")
-    deletion_results = single_gene_deletion(model)
-    
+    # --- Prediccion de esenciales (fitness redondeado a 1e-6) ---
+    print("[KO] Ejecutando single_gene_deletion (esto puede tardar)...")
+    deletion_results = single_gene_deletion(model, processes=1)
     predicted_essential = set()
-    for idx, row in deletion_results.iterrows():
-        gene_id = list(row['ids'])[0] if isinstance(row['ids'], (set, frozenset, list)) else row['ids']
-        if row['growth'] < threshold_value:
-            predicted_essential.add(gene_id)
+    for _, row in deletion_results.iterrows():
+        growth = round(row["growth"], 6) if row["growth"] is not None else 0.0
+        if growth < threshold_value:
+            for gid in row["ids"]:
+                predicted_essential.add(gid)
+    print(f"[pred] Esenciales predichos: {len(predicted_essential)}")
 
-    print(f"  Predichos esenciales (IDs del modelo): {len(predicted_essential)}")
+    # --- Cargar datos experimentales ---
+    df = read_experimental(args.data)
+    print(f"[exp] Genes etiquetados: {len(df)} "
+          f"(esenciales exp: {int(df['is_essential_exp'].sum())})")
 
-    print(f"\n--- Cargando datos experimentales ---")
-    df = pd.read_csv(args.data)
-    df.columns = [c.lower() for c in df.columns]
-    
-    df['gene'] = df['gene'].astype(str).str.strip()
-    df['is_essential_exp'] = df['essential'].astype(int) == 1
-    
-    exp_essential_names = set(df[df['is_essential_exp']]['gene'])
-    exp_nonessential_names = set(df[~df['is_essential_exp']]['gene'])
-    
-    gene_name_to_id = {g.name: g.id for g in model.genes}
-    
-    exp_essential_ids = set()
-    for name in exp_essential_names:
-        if name in gene_name_to_id: exp_essential_ids.add(gene_name_to_id[name])
-        elif name in model.genes: exp_essential_ids.add(name)
-            
-    exp_nonessential_ids = set()
-    for name in exp_nonessential_names:
-        if name in gene_name_to_id: exp_nonessential_ids.add(gene_name_to_id[name])
-        elif name in model.genes: exp_nonessential_ids.add(name)
+    # --- Mapeo nombre de gen (Keio) -> id del modelo ---
+    gene_name_to_id = {}
+    for g in model.genes:
+        if g.name:
+            gene_name_to_id[g.name] = g.id
+    print(f"[map] Nombres mapeados: {len(gene_name_to_id)} de {len(model.genes)} genes")
 
-    model_genes = set(model.genes.list_attr("id"))
-    
-    all_exp_genes = exp_essential_ids.union(exp_nonessential_ids)
-    common_genes = model_genes.intersection(all_exp_genes)
-    
-    if not common_genes:
-        print("❌ No hay genes en común.")
-        return
+    exp_essential = set()
+    exp_non_essential = set()
+    for _, r in df.iterrows():
+        gid = gene_name_to_id.get(r["gene"])
+        if gid is None:
+            continue
+        if r["is_essential_exp"]:
+            exp_essential.add(gid)
+        else:
+            exp_non_essential.add(gid)
 
-    print(f"  Genes en común evaluados: {len(common_genes)}")
+    common = exp_essential | exp_non_essential
+    if not common:
+        print("❌ No hay genes en comun entre el modelo y los datos experimentales.")
+        sys.exit(1)
+    print(f"[comun] Genes comparables: {len(common)}")
 
-    pred_common = predicted_essential.intersection(common_genes)
-    exp_ess_common = exp_essential_ids.intersection(common_genes)
-    exp_noness_common = exp_nonessential_ids.intersection(common_genes)
+    # --- Matriz de confusion ---
+    tp = len(exp_essential & predicted_essential)
+    fn = len(exp_essential - predicted_essential)
+    fp = len(exp_non_essential & predicted_essential)
+    tn = len(exp_non_essential - predicted_essential)
+    precision = tp / (tp + fp) if (tp + fp) else 0.0
+    recall = tp / (tp + fn) if (tp + fn) else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) else 0.0
+    accuracy = (tp + tn) / len(common)
 
-    tp = len(pred_common.intersection(exp_ess_common))
-    fp = len(pred_common.intersection(exp_noness_common))
-    fn = len(exp_ess_common - pred_common)
-    tn = len(exp_noness_common - pred_common)
+    print("\n=== Matriz de confusion ===")
+    print(f"  TP (esencial exp y pred): {tp}")
+    print(f"  FN (esencial exp, no pred): {fn}")
+    print(f"  FP (no esencial exp, pred esencial): {fp}")
+    print(f"  TN (no esencial ambos): {tn}")
+    print(f"Precision: {precision:.4f} | Recall: {recall:.4f} | F1: {f1:.4f} | Accuracy: {accuracy:.4f}")
 
-    precision = tp / (tp + fp) if (tp + fp) > 0 else 0.0
-    recall = tp / (tp + fn) if (tp + fn) > 0 else 0.0
-    f1 = 2 * precision * recall / (precision + recall) if (precision + recall) > 0 else 0.0
+    # --- Reporte con trazabilidad en reportes/ ---
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    rep_dir = PROJECT_ROOT / "reportes"
+    rep_dir.mkdir(exist_ok=True)
+    report = {
+        "timestamp": stamp,
+        "modelo": str(args.model),
+        "datos": str(args.data),
+        "umbral_relativo_wt": args.threshold,
+        "wt_growth": round(wt_growth, 6),
+        "medio": "rich" if args.rich_medium else ("default" if args.default_medium else "aerobio"),
+        "pred_essential": len(predicted_essential),
+        "exp_essential": len(exp_essential),
+        "genes_comparables": len(common),
+        "tp": tp, "fp": fp, "fn": fn, "tn": tn,
+        "precision": round(precision, 4),
+        "recall": round(recall, 4),
+        "f1": round(f1, 4),
+        "accuracy": round(accuracy, 4),
+    }
+    out = rep_dir / f"keio_validacion_iML1515_{stamp}.json"
+    out.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    print(f"\n📄 Reporte guardado: {out}")
 
-    print("\n=== RESULTADOS GEN-A-GEN (REALES) ===")
-    print(f"  TP: {tp}, FP: {fp}, FN: {fn}, TN: {tn}")
-    print(f"  Precisión: {precision:.2%}")
-    print(f"  Recall:    {recall:.2%}")
-    print(f"  F1-Score:  {f1:.2%}")
+
+def read_experimental(path):
+    import pandas as pd
+    df = pd.read_csv(path)
+    df["gene"] = df["gene"].astype(str).str.strip()
+    df = df[df["gene"] != ""]
+    df["is_essential_exp"] = df["essential"].astype(int) == 1
+    return df
+
 
 if __name__ == "__main__":
     main()
