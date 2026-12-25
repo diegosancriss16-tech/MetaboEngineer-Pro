@@ -89,7 +89,7 @@ def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
 
 
 def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semillas=10, generaciones=10,
-            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None):
+            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False):
     """Ejecuta la auditoria completa y devuelve un dict con los chequeos, los datos y el veredicto.
 
     `modelo` permite inyectar un modelo ya cargado (pruebas); si es None se carga con cargar_modelo_universal.
@@ -379,8 +379,35 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     else:
         registrar(_omitido("10. Dependencia de la reversibilidad", "requiere los chequeos 6 o 7"))
 
+    # ---- 11. (opcional) Parejas exhaustivas: el mejor KO unico + cada gen del modelo ----
+    def pareja_exhaustiva():
+        res, base = ctx["escaneo"], ctx["linea_base"]
+        g1, f1 = sorted(res.items(), key=lambda kv: (-kv[1], kv[0]))[0]
+        if f1 <= base + TOL:
+            return OMITIDO, "ningun KO unico supera la linea base: no hay pareja que ampliar", {}
+        ev = evaluador_de("ia", ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
+        pares = {g: ev([g1, g]) for g in ctx["no_esenciales"] if g != g1}
+        top = sorted(pares.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
+        mejoran = sum(1 for f in pares.values() if f > f1 + TOL)
+        mejor_g, mejor_f = top[0]
+        mb = max((x["fitness_minimo"] for x in ctx.get("filas", [])), default=None)
+        datos = {"gen_base": g1, "fitness_base": f1, "evaluadas": len(pares), "mejoran": mejoran,
+                 "mejor_pareja": {"genes": [g1, mejor_g], "fitness": mejor_f}, "mejor_busqueda": mb,
+                 "top10": [{"gen": g, "fitness": f, "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], [g1, g], ctx["bio"], ctx["mu_wt"])}
+                           for g, f in top]}
+        det = (f"{len(pares)} parejas con {g1} (el mejor KO unico, {f1:.4f}); {mejoran} socios lo mejoran; mejor pareja = {g1} + {mejor_g} "
+               f"= {mejor_f:.4f}. (Es el optimo entre las parejas que incluyen {g1}, no el optimo global de parejas.)")
+        if mb is not None and mb < mejor_f - TOL:
+            return AVISO, det + f" La busqueda ({mb:.4f}) NO alcanzo esa pareja: presupuesto insuficiente.", datos
+        return OK, det, datos
+    if parejas:
+        if ctx.get("escaneo"):
+            registrar(_ejecutar("11. Parejas exhaustivas con el mejor KO unico", pareja_exhaustiva))
+        else:
+            registrar(_omitido("11. Parejas exhaustivas con el mejor KO unico", "requiere el escaneo de KO unicos (chequeo 6)"))
+
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
-                  "mutaciones": mutaciones, "escaneo": escaneo}
+                  "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas}
     return _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
 
 
@@ -437,6 +464,10 @@ def escribir_reporte(resultado, directorio="reportes"):
                     L.append(f"| {'+'.join(r['genes'])} | {r['mejora']:+.2f} | {x['reaccion']} | {x['flujo_wt']:+.2f} | "
                              f"{x['linea_base_si_irreversible']:.2f} | {x['mejora_si_irreversible']:+.2f} | {100 * x['persistencia']:.0f} % | "
                              f"{dg} | {x.get('veredicto') or '-'} |")
+            L.append("")
+        if c["nombre"].startswith("11.") and d.get("top10"):
+            L += [f"## Parejas exhaustivas con {d['gen_base']}", "", "| Socio | Fitness | mu / mu(WT) |", "|---|---|---|"]
+            L += [f"| {t['gen']} | {t['fitness']:.4f} | {t['fraccion_mu_wt']:.2f} |" for t in d["top10"]]
             L.append("")
         if c["nombre"].startswith("7.") and d.get("por_semilla"):
             lo, hi = d["ic95_tasa_exito"]
@@ -565,6 +596,7 @@ def main(argv=None):
     p.add_argument("--poblacion", type=int, default=20)
     p.add_argument("--mutaciones", type=int, default=4)
     p.add_argument("--sin-escaneo", action="store_true", help="Omite el escaneo exhaustivo de KO unicos")
+    p.add_argument("--parejas", action="store_true", help="Anade el escaneo exhaustivo de parejas (mejor KO unico + cada gen)")
     a = p.parse_args(argv)
 
     mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
@@ -577,7 +609,7 @@ def main(argv=None):
         print(f"COMPARACION DE MEDIOS: {a.modelo} -> {a.quimico} ({a.ambiente}), {len(nombres)} medios x {a.semillas} semillas")
         resultados = comparar_medios(a.modelo, a.quimico, a.ambiente, nombres, progreso=mostrar, semillas=a.semillas,
                                      generaciones=a.generaciones, poblacion=a.poblacion, mutaciones=a.mutaciones,
-                                     escaneo=not a.sin_escaneo, nombre_curacion=a.curacion)
+                                     escaneo=not a.sin_escaneo, parejas=a.parejas, nombre_curacion=a.curacion)
         for r in resultados:
             escribir_reporte(r)
         md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
@@ -587,7 +619,7 @@ def main(argv=None):
 
     print(f"AUDITORIA: {a.modelo} -> {a.quimico} ({a.ambiente}), {a.semillas} semillas\n")
     res = auditar(a.modelo, a.quimico, a.ambiente, a.medio, a.semillas, a.generaciones, a.poblacion, a.mutaciones,
-                  escaneo=not a.sin_escaneo, progreso=mostrar, nombre_curacion=a.curacion)
+                  escaneo=not a.sin_escaneo, parejas=a.parejas, progreso=mostrar, nombre_curacion=a.curacion)
     md, js = escribir_reporte(res)
     print(f"\nVEREDICTO: {res['veredicto']}\nReporte: {md}\nDatos:   {js}")
     return 1 if res["veredicto"] == "FALLO" else 0

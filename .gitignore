@@ -32,3 +32,4 @@ benchmark/results/*.json
 .idea/
 *.swp
 .DS_Store
+*.zip
