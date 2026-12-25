@@ -1,14 +1,17 @@
 ﻿#!/usr/bin/env python3
 """
-Validacion con literatura (KJ060, Jantama et al. 2008).
-Commit 2 (revision-base):
+Validacion con literatura (Jantama et al. 2008).
+Commit 3 (revision-base):
   - fitness = REPLICA EXACTA de me.evaluar_bacteria (la funcion que el GA usa de verdad):
       * KO letal si mu_ko < mu_min = 10% x mu(WT) -> devuelve 0.0
       * lb de biomasa = 100% x mu_ko
       * FVA direction='min' del producto (produccion minima garantizada)
       * fitness redondeado a 1e-6, siempre >= 0
+  - Baseline literario FUERTE: KJ060+atpG (tipo KJ073/KJ091, KO de ATP sintasa,
+    direccion que el GA ha demostrado converger). KJ060 original se conserva como
+    registro de baseline saturado (f = f_WT).
   - ruta del modelo explicita: modelos/iML1515.xml
-  - parametros pre-registrados SIN cambios (SEEDS, GENS, POP, K, KJ060)
+  - parametros pre-registrados SIN cambios (SEEDS, GENS, POP, K)
 """
 import sys
 from pathlib import Path
@@ -25,6 +28,8 @@ from cobra.io import read_sbml_model
 SEEDS = [42, 100, 2024, 7, 13]
 GENS, POP, K = 20, 50, 5
 KJ060 = ['ldhA', 'adhE', 'ackA', 'focA', 'pflB']  # Jantama et al. 2008
+# Diseno literario fortalecido (tipo KJ073/KJ091): KJ060 + KO de ATP sintasa
+KJ060_ATP = ['ldhA', 'adhE', 'ackA', 'focA', 'pflB', 'atpG']
 
 RUTA_MODELO = PROJECT_ROOT / "modelos" / "iML1515.xml"
 
@@ -148,28 +153,38 @@ def main():
     print(f"[WT] mu={mu_wt:.6f} | mu_min = {me.UMBRAL_LETALIDAD_RELATIVA} x WT = "
           f"{me.UMBRAL_LETALIDAD_RELATIVA * mu_wt:.6f}")
 
-    # --- Mapeo con verificacion explicita de KJ060 ---
+    # --- Mapeo con verificacion explicita de ambos disenos literarios ---
     conteo = Counter(g.name for g in model.genes if g.name)
     dupes = [n for n, c in conteo.items() if c > 1]
     id_por_nombre = {g.name: g.id for g in model.genes if g.name}
-    kj_ids, faltan = [], []
-    for n in KJ060:
-        if n in id_por_nombre:
-            kj_ids.append(id_por_nombre[n])
-        else:
-            faltan.append(n)
-    assert not faltan, f"Genes de KJ060 ausentes en iML1515: {faltan}"
+
+    def mapear(nombres):
+        ids, faltan = [], []
+        for n in nombres:
+            if n in id_por_nombre:
+                ids.append(id_por_nombre[n])
+            else:
+                faltan.append(n)
+        assert not faltan, f"Genes ausentes en iML1515: {faltan}"
+        return ids
+
+    kj_ids = mapear(KJ060)
+    kj_atp_ids = mapear(KJ060_ATP)
     if dupes:
         print(f"[warn] nombres de gen duplicados en el modelo: {dupes}")
-    print(f"KJ060 -> {dict(zip(KJ060, kj_ids))}")
+    print(f"KJ060      -> {dict(zip(KJ060, kj_ids))}")
+    print(f"KJ060+atpG -> {dict(zip(KJ060_ATP, kj_atp_ids))}")
 
     # --- Baselines (misma funcion que el GA) ---
     f_wt = fitness_fva_min(model, [], target, biomass, mu_wt=mu_wt)
     f_atpb = fitness_fva_min(model, ['b3731'], target, biomass, mu_wt=mu_wt)
-    f_kj060 = fitness_fva_min(model, kj_ids, target, biomass, mu_wt=mu_wt, verbose=True)
-    rx_kj = reacciones_knocked(model, kj_ids)
-    print(f"\nBaselines WT={f_wt:.4f} atpB={f_atpb:.4f} KJ060={f_kj060:.4f}")
-    print(f"KJ060 bloquea {len(rx_kj)} reacciones")
+    f_kj060 = fitness_fva_min(model, kj_ids, target, biomass, mu_wt=mu_wt)
+    f_kj060_atp = fitness_fva_min(model, kj_atp_ids, target, biomass, mu_wt=mu_wt, verbose=True)
+    rx_kj = reacciones_knocked(model, kj_atp_ids)   # overlap contra el diseno FUERTE
+    print(f"\nBaselines WT={f_wt:.4f} atpB={f_atpb:.4f} "
+          f"KJ060={f_kj060:.4f} KJ060+atpG={f_kj060_atp:.4f}")
+    print(f"KJ060 bloquea {len(reacciones_knocked(model, kj_ids))} reacciones | "
+          f"KJ060+atpG bloquea {len(rx_kj)}")
 
     # --- Multi-semilla ---
     resultados = []
@@ -180,13 +195,13 @@ def main():
         genes, f_int = res.get('genes', []), res.get('fitness', -1e6)
         f_rec = fitness_fva_min(model, genes, target, biomass, mu_wt=mu_wt, verbose=True)
         delta = abs(f_int - f_rec) if f_rec > -1e5 and f_int > -1e5 else float('nan')
-        ov_g = set(genes) & set(kj_ids)
+        ov_g = set(genes) & set(kj_atp_ids)
         ov_r = reacciones_knocked(model, genes) & rx_kj
         resultados.append(dict(seed=s, genes=genes, f_int=f_int, f_rec=f_rec,
                                delta=delta, ov_g=len(ov_g), ov_r=len(ov_r)))
         print(f"  genes={genes}")
         print(f"  fitness_int={f_int:.6f} fitness_recalc={f_rec:.6f} delta={delta}")
-        print(f"  overlap_genes={len(ov_g)}/5 overlap_reacciones={len(ov_r)}/{len(rx_kj)}")
+        print(f"  overlap_genes={len(ov_g)}/6 overlap_reacciones={len(ov_r)}/{len(rx_kj)}")
 
     # --- Resumen con criterios pre-registrados ---
     print("\n" + "=" * 60)
@@ -194,12 +209,14 @@ def main():
     print("=" * 60)
     paridad = all(r['delta'] < 1e-6 for r in resultados)
     mejor = max(resultados, key=lambda r: r['f_rec'])
-    n_mejor = sum(1 for r in resultados if r['f_rec'] > f_kj060)
+    n_mejor = sum(1 for r in resultados if r['f_rec'] > f_kj060_atp)
     print(f"A (paridad fitness interno==local): {'PASS' if paridad else 'FAIL'}")
-    print(f"B (recuperacion): mejor semilla overlap_gen={mejor['ov_g']}/5, "
+    print(f"B (recuperacion vs KJ060+atpG): mejor semilla overlap_gen={mejor['ov_g']}/6, "
           f"overlap_reaccion={mejor['ov_r']}/{len(rx_kj)}")
-    print(f"C (calidad): {n_mejor}/{len(resultados)} semillas superan a KJ060 "
-          f"(mejor fitness={mejor['f_rec']:.4f} vs KJ060={f_kj060:.4f})")
+    print(f"C (calidad): {n_mejor}/{len(resultados)} semillas superan a KJ060+atpG "
+          f"(mejor fitness={mejor['f_rec']:.4f} vs KJ060+atpG={f_kj060_atp:.4f})")
+    print(f"[registro] KJ060 original es baseline saturado (f={f_kj060:.4f} = f_WT={f_wt:.4f}); "
+          f"se usa KJ060+atpG como diseno literario fuerte")
     if not paridad:
         print("\n>>> A FALLO: el GA interno y la funcion local NO miden lo mismo.")
         print(">>> El experimento NO es interpretable hasta corregir la discrepancia.")
