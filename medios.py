@@ -54,7 +54,8 @@ CURACIONES = {
             # Motivo: en el modelo tal cual, AMID_1 (acetamidasa, EC 3.5.1.4: acetamida + H2O <=> acetato + NH4 + H) es reversible y
             # en el WT corre AL REVES consumiendo acetato; eso hace que eliminar CD630_27370 parezca "mejorar" la produccion de
             # acetato en cualquier medio. La sintesis de amidas a partir de acetato y amonio no es plausible fisiologicamente.
-            # PENDIENTE: verificar DG' con eQuilibrator antes de citarla como curacion definitiva.
+            # VERIFICADO con eQuilibrator (auditoria del 24-dic-2026, pH 7, I = 0.1 M, 1 mM): DG' de AMID_1 tal como esta escrita
+            # (hidrolisis) = -35.2 kJ/mol, es decir +35.2 kJ/mol en el sentido en que corre el WT (veredicto 'desfavorable').
             "descripcion": "AMID_1 (acetamidasa) solo en sentido de hidrolisis.",
             "reacciones": {"AMID_1": (0.0, 1000.0)},
         },

@@ -123,6 +123,48 @@ def test_la_curacion_cambia_la_linea_base_y_elimina_el_falso_exito():
     assert fit == pytest.approx(10.0)                                           # = linea base: ya no cuenta como mejora
 
 
+# ---------------- veredictos del chequeo 10 ----------------
+def _auditar_toy(monkeypatch, veredicto, dg):
+    monkeypatch.setattr(auditoria, "_verificar_direccion", lambda cfg, rid, flujo, cache: (dg, veredicto))
+    res = auditoria.auditar("toy", "EX_P", ambiente="anaerobio", modelo=_toy(), semillas=2, generaciones=2, poblacion=4,
+                            mutaciones=1)
+    return next(c for c in res["checks"] if c["nombre"].startswith("10."))
+
+
+def test_no_interpretable_es_revision_manual_y_no_artefacto(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    chk = _auditar_toy(monkeypatch, "no_interpretable", 44.3)
+    assert chk["estado"] == "AVISO"
+    assert chk["datos"]["disenos_marcados"] == 0 and chk["datos"]["disenos_revision_manual"] == 1
+    assert "REVISION MANUAL" in chk["detalle"] and "posible artefacto" not in chk["detalle"]
+    assert "no se confirma ni se descarta" in chk["detalle"]
+
+
+def test_sin_dato_se_sigue_tratando_con_cautela(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    chk = _auditar_toy(monkeypatch, "sin_dato", None)
+    assert chk["estado"] == "AVISO" and chk["datos"]["disenos_marcados"] == 1 and chk["datos"]["disenos_revision_manual"] == 0
+    assert "posible artefacto" in chk["detalle"]
+
+
+def test_desfavorable_y_marginal_son_artefacto_probable(monkeypatch, tmp_path):
+    for veredicto in ("desfavorable", "marginal"):
+        monkeypatch.chdir(tmp_path)
+        chk = _auditar_toy(monkeypatch, veredicto, -35.2)
+        assert chk["datos"]["disenos_marcados"] == 1 and "posible artefacto" in chk["detalle"], veredicto
+
+
+def test_favorable_es_legitimo(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    chk = _auditar_toy(monkeypatch, "favorable", -20.0)
+    assert chk["estado"] == "OK" and "legitimo" in chk["detalle"] and chk["datos"]["disenos_revision_manual"] == 0
+
+
+def test_la_curacion_de_amid_1_cita_el_dg_verificado():
+    texto = Path(medios.__file__).read_text(encoding="utf-8")
+    assert "-35.2 kJ/mol" in texto and "PENDIENTE: verificar" not in texto
+
+
 # ---------------- iCN900 real ----------------
 def _copiar_modelo():
     Path("modelos").mkdir(exist_ok=True)

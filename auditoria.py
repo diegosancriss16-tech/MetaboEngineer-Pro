@@ -333,12 +333,18 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
                     x["dg_prima_escrita"], x["veredicto"] = _verificar_direccion(cfg, x["reaccion"], x["flujo_wt"], cache)
                 else:
                     x["dg_prima_escrita"], x["veredicto"] = None, None
-            r["artefacto_probable"] = any(x["veredicto"] is not None and x["veredicto"] != "favorable" for x in r["reacciones"])
+            # Evidencia EN CONTRA (desfavorable/marginal) o falta de dato (sin_dato): se trata con cautela como posible artefacto.
+            r["artefacto_probable"] = any(x["veredicto"] is not None and x["veredicto"] not in ("favorable", "no_interpretable")
+                                          for x in r["reacciones"])
+            # 'no_interpretable' = reaccion entre compartimentos (p. ej. ATP sintasa): el DG' sin potencial de membrana no
+            # dice nada ni a favor ni en contra. No es evidencia de artefacto: se informa como revision manual.
+            r["revision_manual"] = (not r["artefacto_probable"]) and any(x["veredicto"] == "no_interpretable" for x in r["reacciones"])
         dependientes = [r for r in analisis if r["dependiente"]]
         sospechosos = [r for r in analisis if r["artefacto_probable"]]
-        legitimos = [r for r in dependientes if not r["artefacto_probable"]]
+        revision = [r for r in dependientes if r["revision_manual"]]
+        legitimos = [r for r in dependientes if not r["artefacto_probable"] and not r["revision_manual"]]
         datos = {"disenos_analizados": len(analisis), "disenos_marcados": len(sospechosos), "disenos_dependientes": len(dependientes),
-                 "analisis": analisis}
+                 "disenos_revision_manual": len(revision), "analisis": analisis}
 
         def _txt(r):
             rx = min((x for x in r["reacciones"] if x["veredicto"] is not None), key=lambda x: x["persistencia"])
@@ -351,6 +357,16 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
             if sin:
                 nota += " (Sin DG' para alguno: instala eQuilibrator o verifica a mano.)"
             det = f"{len(sospechosos)} de {len(analisis)} disenos dependen del sentido de una reaccion reversible: " + "; ".join(_txt(r) for r in sospechosos) + "." + nota
+            if revision:
+                det += (f" Ademas {len(revision)} dependen de una reaccion entre compartimentos (DG' no interpretable): revision manual: "
+                        + "; ".join(_txt(r) for r in revision) + ".")
+            if legitimos:
+                det += f" Ademas {len(legitimos)} dependen de un sentido termodinamicamente favorable (legitimo)."
+            return AVISO, det, datos
+        if revision:
+            det = (f"{len(revision)} de {len(analisis)} disenos dependen del sentido de una reaccion reversible que cruza compartimentos "
+                   "(p. ej. la ATP sintasa), donde el DG' sin potencial de membrana no es interpretable: REVISION MANUAL "
+                   "(no se confirma ni se descarta un artefacto): " + "; ".join(_txt(r) for r in revision) + ".")
             if legitimos:
                 det += f" Ademas {len(legitimos)} dependen de un sentido termodinamicamente favorable (legitimo)."
             return AVISO, det, datos
