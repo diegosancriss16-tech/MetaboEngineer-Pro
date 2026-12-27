@@ -1,4 +1,4 @@
-﻿# Python
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -11,11 +11,11 @@ env/
 
 # Modelos (los descargamos con curl en CI)
 *.xml
-!modelos/_index.json
+# Indice de modelos locales: lo genera y actualiza la herramienta sola
+modelos/_index.json
 
 # Reportes (excepto los diseños clave)
 reportes/*.json
-!reportes/design_*.json
 reportes/*.md
 !reportes/REPORTE_*.md
 reportes/historial.csv
@@ -31,3 +31,7 @@ benchmark/results/*.json
 .idea/
 *.swp
 .DS_Store
+*.zip
+
+# Resultados (rastreados)
+!resultados/**

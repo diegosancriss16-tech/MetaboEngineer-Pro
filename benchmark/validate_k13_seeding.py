@@ -1,4 +1,4 @@
-﻿# benchmark/validate_k13_seeding.py
+# benchmark/validate_k13_seeding.py
 import sys
 import argparse
 import random

@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 import os
 import sys
 import re
@@ -24,7 +24,7 @@ def test_aerobio_reabre_oxigeno():
 
 def test_cache_cambia_con_el_medio(tmp_path, monkeypatch):
     """Verifica que el hash del medio invalide el caché si cambia la glucosa."""
-    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(me, "DIRECTORIO_DATOS", tmp_path)
     m = load_model("textbook")
     m2 = m.copy()
     m2.reactions.EX_glc__D_e.lower_bound = -5
@@ -32,7 +32,7 @@ def test_cache_cambia_con_el_medio(tmp_path, monkeypatch):
     me.obtener_genes_no_esenciales(m, "Biomass_Ecoli_core")
     me.obtener_genes_no_esenciales(m2, "Biomass_Ecoli_core")
     
-    cache_files = list((tmp_path / "benchmark/results").glob("essential_cache_*.json"))
+    cache_files = list((tmp_path / "cache").glob("essential_cache_*.json"))
     assert len(cache_files) == 2
 
 def test_analisis_profundo_calcula_minimo_garantizado(modelo_textbook, capsys):

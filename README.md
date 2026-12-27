@@ -1,13 +1,13 @@
 > **Required Notice:** Copyright Diego San Miguel Crisantos (https://github.com/diegosancriss16-tech/MetaboEngineer-Pro)
 
-# 🧬 MetaboEngineer Pro (v0.2.8)
+# 🧬 MetaboEngineer Pro (v0.3.0)
 
 > Suite integral de ingeniería metabólica y biología sintética para el diseño racional de cepas microbianas. 100% source-available (uso académico) y auditable.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
 [![Status](https://img.shields.io/badge/Status-Beta-orange.svg)]()
-[![Version](https://img.shields.io/badge/Version-v0.2.8-brightgreen.svg)]()
+[![Version](https://img.shields.io/badge/Version-v0.3.0-brightgreen.svg)]()
 [![COBRApy](https://img.shields.io/badge/COBRApy-%E2%89%A50.29-blue.svg)](https://opencobra.github.io/cobrapy/)
 [![eQuilibrator](https://img.shields.io/badge/eQuilibrator-%E2%89%A50.4-purple.svg)](https://equilibrator.weizmann.ac.il/)
 [![Tests](https://github.com/diegosancriss16-tech/MetaboEngineer-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/diegosancriss16-tech/MetaboEngineer-Pro/actions/workflows/tests.yml)
@@ -15,6 +15,12 @@
 **MetaboEngineer Pro** integra algoritmos genéticos (con mutación real y reproducibilidad determinista), acoplamiento de crecimiento (OptKnock), validación termodinámica (eQuilibrator) y extracción de datos genómicos (UniProt/Rhea) en una sola interfaz. Implementa un **Filtro de Esencialidad validado gen-a-gen** y simulación de ambientes aerobios/anaerobios con cálculo dinámico de rendimiento biológico.
 
 ---
+
+> **⚠️ Resultados en revisión.** Las secciones *Validación Biológica*, *Resultados del GA* y *Comparación con KJ060*
+> se calcularon con una versión anterior del código (umbral de crecimiento absoluto, evaluación y desempates distintos).
+> Se están regenerando con la versión corregida; **hasta entonces no deben citarse**.
+> Para auditar la herramienta sobre un modelo y un producto: `python auditoria.py -m <modelo> -q <EX_producto>`.
+> Estado de los scripts de `benchmark/`: ver [`benchmark/LEEME.md`](benchmark/LEEME.md).
 
 ## 📋 Tabla de Contenidos
 
@@ -238,7 +244,7 @@ bibtex
   author  = {San Miguel Crisantos, Diego},
   title   = {MetaboEngineer Pro: A Suite for Metabolic Engineering and Synthetic Biology},
   year    = {2025},
-  version = {v0.2.8},
+  version = {v0.3.0},
   url     = {https://github.com/diegosancriss16-tech/MetaboEngineer-Pro}
 }
 OptGene: Patil, K. R., et al. (2005). BMC Bioinformatics, 6(1), 308.

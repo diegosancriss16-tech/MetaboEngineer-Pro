@@ -1,0 +1,2815 @@
+{
+  "fecha": "2026-12-27T01:09:33",
+  "modelo": "iML1515",
+  "quimico": "EX_succ_e",
+  "ambiente": "anaerobio",
+  "veredicto": "CON AVISOS",
+  "parametros": {
+    "semillas": 100,
+    "generaciones": 15,
+    "poblacion": 50,
+    "mutaciones": 4,
+    "escaneo": true,
+    "parejas": true
+  },
+  "linea_base_wt": 0.052562,
+  "checks": [
+    {
+      "nombre": "1. Carga del modelo",
+      "estado": "OK",
+      "detalle": "2712 reacciones, 1877 metabolitos, 1516 genes; biomasa = BIOMASS_Ec_iML1515_core_75p37M",
+      "segundos": 3.5,
+      "datos": {}
+    },
+    {
+      "nombre": "2. Medio y WT viable",
+      "estado": "OK",
+      "detalle": "medio 'del archivo SBML', mu(WT) = 0.1575 h-1, 23 intercambios con captacion",
+      "segundos": 0.55,
+      "datos": {
+        "mu_wt": 0.15753981693761002,
+        "intercambios_con_captacion": 23
+      }
+    },
+    {
+      "nombre": "3. Proteccion contra modelo muerto",
+      "estado": "OK",
+      "detalle": "un modelo sin nutrientes falla con ModeloNoViableError",
+      "segundos": 0.79,
+      "datos": {}
+    },
+    {
+      "nombre": "4. Producto alcanzable",
+      "estado": "OK",
+      "detalle": "EX_succ_e: produccion maxima del WT = 17.11 mmol/gDW/h; linea base del WT (garantizada sin KO) = 0.0526 -> el WT ya produce el compuesto: un diseno solo cuenta si SUPERA esa linea base",
+      "segundos": 0.09,
+      "datos": {
+        "produccion_maxima_wt": 17.111578947368447,
+        "linea_base_wt": 0.052562
+      }
+    },
+    {
+      "nombre": "5. Esencialidad (cruce del motor de esencialidad)",
+      "estado": "OK",
+      "detalle": "200 esenciales de 1516 (13.2%); coincide con el calculo independiente",
+      "segundos": 20.91,
+      "datos": {
+        "genes": 1516,
+        "esenciales": 200,
+        "no_esenciales": 1316,
+        "porcentaje_esenciales": 13.2
+      }
+    },
+    {
+      "nombre": "6. Escaneo exhaustivo de KO unicos",
+      "estado": "OK",
+      "detalle": "1316 KO unicos evaluados; 1316 conservan el crecimiento minimo; 8 superan la linea base del WT (0.0526); mejor = 1.5562 (b3731)",
+      "segundos": 46.81,
+      "datos": {
+        "evaluados": 1316,
+        "viables": 1316,
+        "linea_base_wt": 0.052562,
+        "superan_linea_base": 8,
+        "superan": {
+          "b3731": 1.556154,
+          "b3732": 1.556154,
+          "b3733": 1.556154,
+          "b3734": 1.556154,
+          "b3735": 1.556154,
+          "b3736": 1.556154,
+          "b3737": 1.556154,
+          "b3738": 1.556154
+        },
+        "top10": [
+          {
+            "gen": "b3731",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3732",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3733",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3734",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3735",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3736",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3737",
+            "fitness": 1.556154
+          },
+          {
+            "gen": "b3738",
+            "fitness": 1.556154
+          }
+        ],
+        "niveles_mas_frecuentes": [
+          {
+            "fitness": 1.5562,
+            "genes": 8
+          }
+        ],
+        "pool": 1316,
+        "pool_no_viables": 0,
+        "no_viables_pool": 0,
+        "pool_no_viables_genes": []
+      }
+    },
+    {
+      "nombre": "7. Busqueda multi-semilla",
+      "estado": "OK",
+      "detalle": "100/100 semillas superan la linea base del WT (100 %, IC95 % 96-100 %); fitness mediana 10.39, maximo 10.81; 71 diseno(s) minimo(s) distinto(s)",
+      "segundos": 3219.13,
+      "datos": {
+        "semillas": 100,
+        "exitosas": 100,
+        "tasa_exito": 1.0,
+        "ic95_tasa_exito": [
+          0.9630051925239981,
+          0.9999999999999999
+        ],
+        "linea_base_wt": 0.052562,
+        "errores": [],
+        "fitness_mediana": 10.391098,
+        "fitness_max": 10.805747,
+        "fitness_min": 1.556154,
+        "fitness_mediana_exitosas": 10.391098,
+        "disenos_minimos_distintos": [
+          {
+            "genes": [
+              "b2416",
+              "b3736"
+            ],
+            "semillas": 4
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3737"
+            ],
+            "semillas": 4
+          },
+          {
+            "genes": [
+              "b2416",
+              "b3733"
+            ],
+            "semillas": 4
+          },
+          {
+            "genes": [
+              "b0155",
+              "b3738",
+              "b4025"
+            ],
+            "semillas": 3
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3731"
+            ],
+            "semillas": 3
+          },
+          {
+            "genes": [
+              "b2416",
+              "b3737"
+            ],
+            "semillas": 3
+          },
+          {
+            "genes": [
+              "b2416",
+              "b3732"
+            ],
+            "semillas": 3
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3738"
+            ],
+            "semillas": 3
+          },
+          {
+            "genes": [
+              "b3731",
+              "b4025"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3735"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3733"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b3732",
+              "b4025"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b3608",
+              "b3732",
+              "b4025"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3736"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3732"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3731"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b2415",
+              "b3734"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b1378",
+              "b3734",
+              "b3844"
+            ],
+            "semillas": 2
+          },
+          {
+            "genes": [
+              "b1378",
+              "b3732",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1518",
+              "b3736",
+              "b3846"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0221",
+              "b3731",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0221",
+              "b3736"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b1378",
+              "b3733",
+              "b4208"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3735",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1518",
+              "b2836",
+              "b3733"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1517",
+              "b3735",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b3736",
+              "b4025"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0221",
+              "b1518",
+              "b3732"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3735"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0452",
+              "b3735"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0452",
+              "b3736",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b1695",
+              "b3738"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3734"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1378",
+              "b1518",
+              "b3737"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3734",
+              "b4025"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1518",
+              "b3738",
+              "b3844",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3708",
+              "b3737",
+              "b3844",
+              "b4208"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3736",
+              "b4208",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b2416",
+              "b3735"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0452",
+              "b3738",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b1695",
+              "b3733"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3732",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b3734",
+              "b4025"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1378",
+              "b1695",
+              "b3732"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b3737",
+              "b4025"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0452",
+              "b3733",
+              "b4208"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b2416",
+              "b3731"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0452",
+              "b1511",
+              "b3708",
+              "b3736"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1378",
+              "b1511",
+              "b3732"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0221",
+              "b1378",
+              "b3736"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1511",
+              "b3737",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3608",
+              "b3731",
+              "b4025"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1517",
+              "b3732"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3734"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3737"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b2416",
+              "b3734"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3708",
+              "b3732",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3736",
+              "b4025"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0452",
+              "b3735",
+              "b4208",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0221",
+              "b1511",
+              "b3733"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3736",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1517",
+              "b1695",
+              "b3737"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2415",
+              "b3736"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b2836",
+              "b3736"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1511",
+              "b2836",
+              "b3734",
+              "b4208"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3738",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3731",
+              "b3844"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b3736"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b0155",
+              "b3738",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1517",
+              "b3737",
+              "b3844",
+              "b4238"
+            ],
+            "semillas": 1
+          },
+          {
+            "genes": [
+              "b1511",
+              "b3708",
+              "b3732"
+            ],
+            "semillas": 1
+          }
+        ],
+        "por_semilla": [
+          {
+            "semilla": 1,
+            "fitness_busqueda": 1.663091,
+            "genes_busqueda": [
+              "b3844",
+              "b3367",
+              "b1378",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b3844",
+              "b1378",
+              "b3732"
+            ],
+            "fitness_minimo": 1.663091,
+            "exito": true,
+            "mejora_sobre_wt": 1.610529,
+            "fraccion_mu_wt": 0.7025703737227139
+          },
+          {
+            "semilla": 2,
+            "fitness_busqueda": 10.390917,
+            "genes_busqueda": [
+              "b1475",
+              "b3731",
+              "b4474",
+              "b4025"
+            ],
+            "genes_minimos": [
+              "b3731",
+              "b4025"
+            ],
+            "fitness_minimo": 10.390917,
+            "exito": true,
+            "mejora_sobre_wt": 10.338355,
+            "fraccion_mu_wt": 0.45272634092521963
+          },
+          {
+            "semilla": 3,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3735",
+              "b4071",
+              "b1388",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3735",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231741
+          },
+          {
+            "semilla": 4,
+            "fitness_busqueda": 1.576436,
+            "genes_busqueda": [
+              "b3736",
+              "b0979",
+              "b1518",
+              "b3846"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b1518",
+              "b3846"
+            ],
+            "fitness_minimo": 1.576436,
+            "exito": true,
+            "mejora_sobre_wt": 1.523874,
+            "fraccion_mu_wt": 0.7056971764822677
+          },
+          {
+            "semilla": 5,
+            "fitness_busqueda": 1.647346,
+            "genes_busqueda": [
+              "b0221",
+              "b3731",
+              "b4238",
+              "b3846"
+            ],
+            "genes_minimos": [
+              "b0221",
+              "b3731",
+              "b4238"
+            ],
+            "fitness_minimo": 1.647346,
+            "exito": true,
+            "mejora_sobre_wt": 1.594784,
+            "fraccion_mu_wt": 0.6925258221999031
+          },
+          {
+            "semilla": 6,
+            "fitness_busqueda": 10.391098,
+            "genes_busqueda": [
+              "b0155",
+              "b3738",
+              "b3829",
+              "b4025"
+            ],
+            "genes_minimos": [
+              "b0155",
+              "b3738",
+              "b4025"
+            ],
+            "fitness_minimo": 10.391098,
+            "exito": true,
+            "mejora_sobre_wt": 10.338536,
+            "fraccion_mu_wt": 0.45272117921946425
+          },
+          {
+            "semilla": 7,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0515",
+              "b1655",
+              "b3736",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592318645
+          },
+          {
+            "semilla": 8,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b1587",
+              "b2489",
+              "b2415",
+              "b3731"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3731"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592318845
+          },
+          {
+            "semilla": 9,
+            "fitness_busqueda": 1.64251,
+            "genes_busqueda": [
+              "b0221",
+              "b4213",
+              "b3736",
+              "b0593"
+            ],
+            "genes_minimos": [
+              "b0221",
+              "b3736"
+            ],
+            "fitness_minimo": 1.64251,
+            "exito": true,
+            "mejora_sobre_wt": 1.589948,
+            "fraccion_mu_wt": 0.6929337978619539
+          },
+          {
+            "semilla": 10,
+            "fitness_busqueda": 10.391098,
+            "genes_busqueda": [
+              "b0155",
+              "b0019",
+              "b4025",
+              "b3738"
+            ],
+            "genes_minimos": [
+              "b0155",
+              "b4025",
+              "b3738"
+            ],
+            "fitness_minimo": 10.391098,
+            "exito": true,
+            "mejora_sobre_wt": 10.338536,
+            "fraccion_mu_wt": 0.4527211792194048
+          },
+          {
+            "semilla": 11,
+            "fitness_busqueda": 1.562069,
+            "genes_busqueda": [
+              "b1378",
+              "b3733",
+              "b0155",
+              "b4208"
+            ],
+            "genes_minimos": [
+              "b1378",
+              "b3733",
+              "b0155",
+              "b4208"
+            ],
+            "fitness_minimo": 1.562069,
+            "exito": true,
+            "mejora_sobre_wt": 1.509507,
+            "fraccion_mu_wt": 0.7112375329689513
+          },
+          {
+            "semilla": 12,
+            "fitness_busqueda": 1.658085,
+            "genes_busqueda": [
+              "b3728",
+              "b3844",
+              "b3224",
+              "b3735"
+            ],
+            "genes_minimos": [
+              "b3844",
+              "b3735"
+            ],
+            "fitness_minimo": 1.658085,
+            "exito": true,
+            "mejora_sobre_wt": 1.605523,
+            "fraccion_mu_wt": 0.7029997103332284
+          },
+          {
+            "semilla": 13,
+            "fitness_busqueda": 1.642547,
+            "genes_busqueda": [
+              "b3733",
+              "b1518",
+              "b2836",
+              "b1483"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b1518",
+              "b2836"
+            ],
+            "fitness_minimo": 1.642547,
+            "exito": true,
+            "mejora_sobre_wt": 1.589985,
+            "fraccion_mu_wt": 0.6929286398393913
+          },
+          {
+            "semilla": 14,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3127",
+              "b2416",
+              "b4120",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3737"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592317446
+          },
+          {
+            "semilla": 15,
+            "fitness_busqueda": 1.658122,
+            "genes_busqueda": [
+              "b0307",
+              "b1517",
+              "b3735",
+              "b3844"
+            ],
+            "genes_minimos": [
+              "b1517",
+              "b3735",
+              "b3844"
+            ],
+            "fitness_minimo": 1.658122,
+            "exito": true,
+            "mejora_sobre_wt": 1.60556,
+            "fraccion_mu_wt": 0.7029944013666258
+          },
+          {
+            "semilla": 16,
+            "fitness_busqueda": 10.391098,
+            "genes_busqueda": [
+              "b1308",
+              "b4025",
+              "b0155",
+              "b3736"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b0155",
+              "b3736"
+            ],
+            "fitness_minimo": 10.391098,
+            "exito": true,
+            "mejora_sobre_wt": 10.338536,
+            "fraccion_mu_wt": 0.45272117921941213
+          },
+          {
+            "semilla": 17,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3733",
+              "b2415",
+              "b4025",
+              "b1896"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231639
+          },
+          {
+            "semilla": 18,
+            "fitness_busqueda": 1.642547,
+            "genes_busqueda": [
+              "b0212",
+              "b0221",
+              "b1518",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b0221",
+              "b1518",
+              "b3732"
+            ],
+            "fitness_minimo": 1.642547,
+            "exito": true,
+            "mejora_sobre_wt": 1.589985,
+            "fraccion_mu_wt": 0.6929286398393713
+          },
+          {
+            "semilla": 19,
+            "fitness_busqueda": 10.805747,
+            "genes_busqueda": [
+              "b2416",
+              "b3735",
+              "b0155",
+              "b4025"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3735",
+              "b0155"
+            ],
+            "fitness_minimo": 10.805747,
+            "exito": true,
+            "mejora_sobre_wt": 10.753185,
+            "fraccion_mu_wt": 0.44090662011120163
+          },
+          {
+            "semilla": 20,
+            "fitness_busqueda": 1.64251,
+            "genes_busqueda": [
+              "b3735",
+              "b2215",
+              "b0452",
+              "b0200"
+            ],
+            "genes_minimos": [
+              "b3735",
+              "b0452"
+            ],
+            "fitness_minimo": 1.64251,
+            "exito": true,
+            "mejora_sobre_wt": 1.589948,
+            "fraccion_mu_wt": 0.6929337978619399
+          },
+          {
+            "semilla": 21,
+            "fitness_busqueda": 1.647346,
+            "genes_busqueda": [
+              "b3736",
+              "b0452",
+              "b4238",
+              "b3582"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b0452",
+              "b4238"
+            ],
+            "fitness_minimo": 1.647346,
+            "exito": true,
+            "mejora_sobre_wt": 1.594784,
+            "fraccion_mu_wt": 0.6925258221999061
+          },
+          {
+            "semilla": 22,
+            "fitness_busqueda": 1.642635,
+            "genes_busqueda": [
+              "b3738",
+              "b0887",
+              "b0155",
+              "b1695"
+            ],
+            "genes_minimos": [
+              "b3738",
+              "b0155",
+              "b1695"
+            ],
+            "fitness_minimo": 1.642635,
+            "exito": true,
+            "mejora_sobre_wt": 1.590073,
+            "fraccion_mu_wt": 0.6929263069531711
+          },
+          {
+            "semilla": 23,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3734",
+              "b2416",
+              "b3732",
+              "b2097"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3732"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592318933
+          },
+          {
+            "semilla": 24,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0734",
+              "b3365",
+              "b3731",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3731",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592319394
+          },
+          {
+            "semilla": 25,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2415",
+              "b0112",
+              "b3916",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3737"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592322037
+          },
+          {
+            "semilla": 26,
+            "fitness_busqueda": 1.556154,
+            "genes_busqueda": [
+              "b3734",
+              "b4287",
+              "b2957",
+              "b4131"
+            ],
+            "genes_minimos": [
+              "b3734"
+            ],
+            "fitness_minimo": 1.556154,
+            "exito": true,
+            "mejora_sobre_wt": 1.503592,
+            "fraccion_mu_wt": 0.711741685409177
+          },
+          {
+            "semilla": 27,
+            "fitness_busqueda": 1.561324,
+            "genes_busqueda": [
+              "b1518",
+              "b1378",
+              "b2178",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b1518",
+              "b1378",
+              "b3737"
+            ],
+            "fitness_minimo": 1.561324,
+            "exito": true,
+            "mejora_sobre_wt": 1.508762,
+            "fraccion_mu_wt": 0.7112961728402738
+          },
+          {
+            "semilla": 28,
+            "fitness_busqueda": 10.390917,
+            "genes_busqueda": [
+              "b2927",
+              "b4025",
+              "b3734",
+              "b1748"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3734"
+            ],
+            "fitness_minimo": 10.390917,
+            "exito": true,
+            "mejora_sobre_wt": 10.338355,
+            "fraccion_mu_wt": 0.4527263409252461
+          },
+          {
+            "semilla": 29,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3713",
+              "b2416",
+              "b2425",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3732"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159233319
+          },
+          {
+            "semilla": 30,
+            "fitness_busqueda": 1.663018,
+            "genes_busqueda": [
+              "b3738",
+              "b1518",
+              "b3844",
+              "b4238"
+            ],
+            "genes_minimos": [
+              "b3738",
+              "b1518",
+              "b3844",
+              "b4238"
+            ],
+            "fitness_minimo": 1.663018,
+            "exito": true,
+            "mejora_sobre_wt": 1.610456,
+            "fraccion_mu_wt": 0.702574496616228
+          },
+          {
+            "semilla": 31,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3738",
+              "b1605",
+              "b2415",
+              "b2210"
+            ],
+            "genes_minimos": [
+              "b3738",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592319444
+          },
+          {
+            "semilla": 32,
+            "fitness_busqueda": 1.660546,
+            "genes_busqueda": [
+              "b3708",
+              "b4208",
+              "b3844",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b3708",
+              "b4208",
+              "b3844",
+              "b3737"
+            ],
+            "fitness_minimo": 1.660546,
+            "exito": true,
+            "mejora_sobre_wt": 1.607984,
+            "fraccion_mu_wt": 0.7023840201133927
+          },
+          {
+            "semilla": 33,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0979",
+              "b1125",
+              "b3732",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592319267
+          },
+          {
+            "semilla": 34,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3733",
+              "b3653",
+              "b2416",
+              "b0751"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592326666
+          },
+          {
+            "semilla": 35,
+            "fitness_busqueda": 1.561828,
+            "genes_busqueda": [
+              "b3028",
+              "b4208",
+              "b3736",
+              "b4238"
+            ],
+            "genes_minimos": [
+              "b4208",
+              "b3736",
+              "b4238"
+            ],
+            "fitness_minimo": 1.561828,
+            "exito": true,
+            "mejora_sobre_wt": 1.509266,
+            "fraccion_mu_wt": 0.711255084743981
+          },
+          {
+            "semilla": 36,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3736",
+              "b2765",
+              "b0757",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159232456
+          },
+          {
+            "semilla": 37,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2843",
+              "b0576",
+              "b3735",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3735",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592317734
+          },
+          {
+            "semilla": 38,
+            "fitness_busqueda": 1.647346,
+            "genes_busqueda": [
+              "b4238",
+              "b3738",
+              "b0452",
+              "b4055"
+            ],
+            "genes_minimos": [
+              "b4238",
+              "b3738",
+              "b0452"
+            ],
+            "fitness_minimo": 1.647346,
+            "exito": true,
+            "mejora_sobre_wt": 1.594784,
+            "fraccion_mu_wt": 0.6925258221999293
+          },
+          {
+            "semilla": 39,
+            "fitness_busqueda": 1.642635,
+            "genes_busqueda": [
+              "b0037",
+              "b1695",
+              "b3733",
+              "b0155"
+            ],
+            "genes_minimos": [
+              "b1695",
+              "b3733",
+              "b0155"
+            ],
+            "fitness_minimo": 1.642635,
+            "exito": true,
+            "mejora_sobre_wt": 1.590073,
+            "fraccion_mu_wt": 0.6929263069531337
+          },
+          {
+            "semilla": 40,
+            "fitness_busqueda": 10.390917,
+            "genes_busqueda": [
+              "b3732",
+              "b4025",
+              "b0355",
+              "b4070"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b4025"
+            ],
+            "fitness_minimo": 10.390917,
+            "exito": true,
+            "mejora_sobre_wt": 10.338355,
+            "fraccion_mu_wt": 0.4527263409252224
+          },
+          {
+            "semilla": 41,
+            "fitness_busqueda": 10.395593,
+            "genes_busqueda": [
+              "b1190",
+              "b4025",
+              "b3608",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3608",
+              "b3732"
+            ],
+            "fitness_minimo": 10.395593,
+            "exito": true,
+            "mejora_sobre_wt": 10.343031,
+            "fraccion_mu_wt": 0.4524048653135581
+          },
+          {
+            "semilla": 42,
+            "fitness_busqueda": 10.805511,
+            "genes_busqueda": [
+              "b3469",
+              "b4208",
+              "b3735",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3735",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592319594
+          },
+          {
+            "semilla": 43,
+            "fitness_busqueda": 1.658085,
+            "genes_busqueda": [
+              "b3732",
+              "b3553",
+              "b0755",
+              "b3844"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b3844"
+            ],
+            "fitness_minimo": 1.658085,
+            "exito": true,
+            "mejora_sobre_wt": 1.605523,
+            "fraccion_mu_wt": 0.7029997103332289
+          },
+          {
+            "semilla": 44,
+            "fitness_busqueda": 10.391098,
+            "genes_busqueda": [
+              "b4025",
+              "b0155",
+              "b3734",
+              "b3571"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b0155",
+              "b3734"
+            ],
+            "fitness_minimo": 10.391098,
+            "exito": true,
+            "mejora_sobre_wt": 10.338536,
+            "fraccion_mu_wt": 0.45272117921944655
+          },
+          {
+            "semilla": 45,
+            "fitness_busqueda": 1.647454,
+            "genes_busqueda": [
+              "b1695",
+              "b3732",
+              "b1378",
+              "b3580"
+            ],
+            "genes_minimos": [
+              "b1695",
+              "b3732",
+              "b1378"
+            ],
+            "fitness_minimo": 1.647454,
+            "exito": true,
+            "mejora_sobre_wt": 1.594892,
+            "fraccion_mu_wt": 0.6925166645073179
+          },
+          {
+            "semilla": 46,
+            "fitness_busqueda": 10.391098,
+            "genes_busqueda": [
+              "b0155",
+              "b2722",
+              "b4025",
+              "b3738"
+            ],
+            "genes_minimos": [
+              "b0155",
+              "b4025",
+              "b3738"
+            ],
+            "fitness_minimo": 10.391098,
+            "exito": true,
+            "mejora_sobre_wt": 10.338536,
+            "fraccion_mu_wt": 0.4527211792193685
+          },
+          {
+            "semilla": 47,
+            "fitness_busqueda": 10.390917,
+            "genes_busqueda": [
+              "b3359",
+              "b4025",
+              "b0104",
+              "b3731"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3731"
+            ],
+            "fitness_minimo": 10.390917,
+            "exito": true,
+            "mejora_sobre_wt": 10.338355,
+            "fraccion_mu_wt": 0.4527263409252521
+          },
+          {
+            "semilla": 48,
+            "fitness_busqueda": 10.391098,
+            "genes_busqueda": [
+              "b3737",
+              "b0155",
+              "b4025",
+              "b0751"
+            ],
+            "genes_minimos": [
+              "b3737",
+              "b0155",
+              "b4025"
+            ],
+            "fitness_minimo": 10.391098,
+            "exito": true,
+            "mejora_sobre_wt": 10.338536,
+            "fraccion_mu_wt": 0.45272117921941063
+          },
+          {
+            "semilla": 49,
+            "fitness_busqueda": 1.643142,
+            "genes_busqueda": [
+              "b3733",
+              "b1519",
+              "b0452",
+              "b4208"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b0452",
+              "b4208"
+            ],
+            "fitness_minimo": 1.643142,
+            "exito": true,
+            "mejora_sobre_wt": 1.59058,
+            "fraccion_mu_wt": 0.6928804789746973
+          },
+          {
+            "semilla": 50,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3629",
+              "b3731",
+              "b2464",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3731",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592314276
+          },
+          {
+            "semilla": 51,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b1661",
+              "b2415",
+              "b3456",
+              "b3736"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3736"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231952
+          },
+          {
+            "semilla": 52,
+            "fitness_busqueda": 1.644355,
+            "genes_busqueda": [
+              "b0452",
+              "b3708",
+              "b1511",
+              "b3736"
+            ],
+            "genes_minimos": [
+              "b0452",
+              "b3708",
+              "b1511",
+              "b3736"
+            ],
+            "fitness_minimo": 1.644355,
+            "exito": true,
+            "mejora_sobre_wt": 1.591793,
+            "fraccion_mu_wt": 0.6923836905977001
+          },
+          {
+            "semilla": 53,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0469",
+              "b3732",
+              "b4025",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592318634
+          },
+          {
+            "semilla": 54,
+            "fitness_busqueda": 1.561324,
+            "genes_busqueda": [
+              "b3732",
+              "b1378",
+              "b0903",
+              "b1511"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b1378",
+              "b1511"
+            ],
+            "fitness_minimo": 1.561324,
+            "exito": true,
+            "mejora_sobre_wt": 1.508762,
+            "fraccion_mu_wt": 0.7112961728402809
+          },
+          {
+            "semilla": 55,
+            "fitness_busqueda": 1.647454,
+            "genes_busqueda": [
+              "b0221",
+              "b3736",
+              "b1378",
+              "b0339"
+            ],
+            "genes_minimos": [
+              "b0221",
+              "b3736",
+              "b1378"
+            ],
+            "fitness_minimo": 1.647454,
+            "exito": true,
+            "mejora_sobre_wt": 1.594892,
+            "fraccion_mu_wt": 0.6925166645072854
+          },
+          {
+            "semilla": 56,
+            "fitness_busqueda": 10.805747,
+            "genes_busqueda": [
+              "b0238",
+              "b2416",
+              "b3731",
+              "b0155"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3731",
+              "b0155"
+            ],
+            "fitness_minimo": 10.805747,
+            "exito": true,
+            "mejora_sobre_wt": 10.753185,
+            "fraccion_mu_wt": 0.4409066201111588
+          },
+          {
+            "semilla": 57,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b1535",
+              "b0904",
+              "b3733",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592319383
+          },
+          {
+            "semilla": 58,
+            "fitness_busqueda": 10.79874,
+            "genes_busqueda": [
+              "b2415",
+              "b3846",
+              "b0158",
+              "b3738"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3738"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592313826
+          },
+          {
+            "semilla": 59,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0067",
+              "b3208",
+              "b2415",
+              "b3731"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3731"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231998
+          },
+          {
+            "semilla": 60,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0121",
+              "b3734",
+              "b2415",
+              "b1651"
+            ],
+            "genes_minimos": [
+              "b3734",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231818
+          },
+          {
+            "semilla": 61,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3736",
+              "b2416",
+              "b1600",
+              "b2247"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231878
+          },
+          {
+            "semilla": 62,
+            "fitness_busqueda": 1.658122,
+            "genes_busqueda": [
+              "b3266",
+              "b3844",
+              "b1511",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b3844",
+              "b1511",
+              "b3737"
+            ],
+            "fitness_minimo": 1.658122,
+            "exito": true,
+            "mejora_sobre_wt": 1.60556,
+            "fraccion_mu_wt": 0.7029944013666247
+          },
+          {
+            "semilla": 63,
+            "fitness_busqueda": 10.395593,
+            "genes_busqueda": [
+              "b0575",
+              "b4025",
+              "b3608",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3608",
+              "b3732"
+            ],
+            "fitness_minimo": 10.395593,
+            "exito": true,
+            "mejora_sobre_wt": 10.343031,
+            "fraccion_mu_wt": 0.4524048653135535
+          },
+          {
+            "semilla": 64,
+            "fitness_busqueda": 10.395593,
+            "genes_busqueda": [
+              "b3915",
+              "b4025",
+              "b3608",
+              "b3731"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3608",
+              "b3731"
+            ],
+            "fitness_minimo": 10.395593,
+            "exito": true,
+            "mejora_sobre_wt": 10.343031,
+            "fraccion_mu_wt": 0.4524048653135544
+          },
+          {
+            "semilla": 65,
+            "fitness_busqueda": 10.784227,
+            "genes_busqueda": [
+              "b4208",
+              "b2415",
+              "b3736",
+              "b0452"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3736"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592328764
+          },
+          {
+            "semilla": 66,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3737",
+              "b2415",
+              "b4025",
+              "b2907"
+            ],
+            "genes_minimos": [
+              "b3737",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231897
+          },
+          {
+            "semilla": 67,
+            "fitness_busqueda": 1.556193,
+            "genes_busqueda": [
+              "b3735",
+              "b3003",
+              "b1517",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b1517",
+              "b3732"
+            ],
+            "fitness_minimo": 1.556193,
+            "exito": true,
+            "mejora_sobre_wt": 1.503631,
+            "fraccion_mu_wt": 0.7117362435855142
+          },
+          {
+            "semilla": 68,
+            "fitness_busqueda": 1.663091,
+            "genes_busqueda": [
+              "b1818",
+              "b3844",
+              "b1378",
+              "b3734"
+            ],
+            "genes_minimos": [
+              "b3844",
+              "b1378",
+              "b3734"
+            ],
+            "fitness_minimo": 1.663091,
+            "exito": true,
+            "mejora_sobre_wt": 1.610529,
+            "fraccion_mu_wt": 0.7025703737227135
+          },
+          {
+            "semilla": 69,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2415",
+              "b2801",
+              "b4034",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3737"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592320343
+          },
+          {
+            "semilla": 70,
+            "fitness_busqueda": 10.805747,
+            "genes_busqueda": [
+              "b0155",
+              "b2039",
+              "b3734",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b0155",
+              "b3734",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805747,
+            "exito": true,
+            "mejora_sobre_wt": 10.753185,
+            "fraccion_mu_wt": 0.4409066201111515
+          },
+          {
+            "semilla": 71,
+            "fitness_busqueda": 10.805747,
+            "genes_busqueda": [
+              "b3737",
+              "b2210",
+              "b2416",
+              "b0155"
+            ],
+            "genes_minimos": [
+              "b3737",
+              "b2416",
+              "b0155"
+            ],
+            "fitness_minimo": 10.805747,
+            "exito": true,
+            "mejora_sobre_wt": 10.753185,
+            "fraccion_mu_wt": 0.4409066201111216
+          },
+          {
+            "semilla": 72,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b0696",
+              "b2416",
+              "b4132",
+              "b3734"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3734"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231521
+          },
+          {
+            "semilla": 73,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2416",
+              "b1794",
+              "b3737",
+              "b3003"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3737"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231624
+          },
+          {
+            "semilla": 74,
+            "fitness_busqueda": 1.659907,
+            "genes_busqueda": [
+              "b3732",
+              "b0273",
+              "b3708",
+              "b3844"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b3708",
+              "b3844"
+            ],
+            "fitness_minimo": 1.659907,
+            "exito": true,
+            "mejora_sobre_wt": 1.607345,
+            "fraccion_mu_wt": 0.702438811731804
+          },
+          {
+            "semilla": 75,
+            "fitness_busqueda": 10.390917,
+            "genes_busqueda": [
+              "b4025",
+              "b0092",
+              "b3736",
+              "b2429"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3736"
+            ],
+            "fitness_minimo": 10.390917,
+            "exito": true,
+            "mejora_sobre_wt": 10.338355,
+            "fraccion_mu_wt": 0.45272634092522807
+          },
+          {
+            "semilla": 76,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b1990",
+              "b2415",
+              "b3734",
+              "b1393"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3734"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159232296
+          },
+          {
+            "semilla": 77,
+            "fitness_busqueda": 1.647977,
+            "genes_busqueda": [
+              "b4238",
+              "b4208",
+              "b3735",
+              "b0452"
+            ],
+            "genes_minimos": [
+              "b4238",
+              "b4208",
+              "b3735",
+              "b0452"
+            ],
+            "fitness_minimo": 1.647977,
+            "exito": true,
+            "mejora_sobre_wt": 1.595415,
+            "fraccion_mu_wt": 0.692472566076461
+          },
+          {
+            "semilla": 78,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b4025",
+              "b3737",
+              "b2131",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3737",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231897
+          },
+          {
+            "semilla": 79,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b1199",
+              "b2810",
+              "b2416",
+              "b3737"
+            ],
+            "genes_minimos": [
+              "b2416",
+              "b3737"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.440911515923189
+          },
+          {
+            "semilla": 80,
+            "fitness_busqueda": 1.642547,
+            "genes_busqueda": [
+              "b1511",
+              "b0221",
+              "b3733",
+              "b2724"
+            ],
+            "genes_minimos": [
+              "b1511",
+              "b0221",
+              "b3733"
+            ],
+            "fitness_minimo": 1.642547,
+            "exito": true,
+            "mejora_sobre_wt": 1.589985,
+            "fraccion_mu_wt": 0.6929286398393982
+          },
+          {
+            "semilla": 81,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2309",
+              "b2682",
+              "b3738",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3738",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231602
+          },
+          {
+            "semilla": 82,
+            "fitness_busqueda": 1.658085,
+            "genes_busqueda": [
+              "b3736",
+              "b3844",
+              "b1778",
+              "b1019"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b3844"
+            ],
+            "fitness_minimo": 1.658085,
+            "exito": true,
+            "mejora_sobre_wt": 1.605523,
+            "fraccion_mu_wt": 0.7029997103332052
+          },
+          {
+            "semilla": 83,
+            "fitness_busqueda": 1.642547,
+            "genes_busqueda": [
+              "b1695",
+              "b3737",
+              "b2168",
+              "b1517"
+            ],
+            "genes_minimos": [
+              "b1695",
+              "b3737",
+              "b1517"
+            ],
+            "fitness_minimo": 1.642547,
+            "exito": true,
+            "mejora_sobre_wt": 1.589985,
+            "fraccion_mu_wt": 0.6929286398393687
+          },
+          {
+            "semilla": 84,
+            "fitness_busqueda": 10.805747,
+            "genes_busqueda": [
+              "b2415",
+              "b3736",
+              "b0155",
+              "b3966"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3736",
+              "b0155"
+            ],
+            "fitness_minimo": 10.805747,
+            "exito": true,
+            "mejora_sobre_wt": 10.753185,
+            "fraccion_mu_wt": 0.4409066201111547
+          },
+          {
+            "semilla": 85,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2051",
+              "b3733",
+              "b2523",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592319866
+          },
+          {
+            "semilla": 86,
+            "fitness_busqueda": 1.64251,
+            "genes_busqueda": [
+              "b0241",
+              "b3736",
+              "b2836",
+              "b2148"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b2836"
+            ],
+            "fitness_minimo": 1.64251,
+            "exito": true,
+            "mejora_sobre_wt": 1.589948,
+            "fraccion_mu_wt": 0.6929337978619323
+          },
+          {
+            "semilla": 87,
+            "fitness_busqueda": 1.643179,
+            "genes_busqueda": [
+              "b3734",
+              "b1511",
+              "b4208",
+              "b2836"
+            ],
+            "genes_minimos": [
+              "b3734",
+              "b1511",
+              "b4208",
+              "b2836"
+            ],
+            "fitness_minimo": 1.643179,
+            "exito": true,
+            "mejora_sobre_wt": 1.590617,
+            "fraccion_mu_wt": 0.6928753217486893
+          },
+          {
+            "semilla": 88,
+            "fitness_busqueda": 1.658085,
+            "genes_busqueda": [
+              "b3844",
+              "b3265",
+              "b2240",
+              "b3738"
+            ],
+            "genes_minimos": [
+              "b3844",
+              "b3738"
+            ],
+            "fitness_minimo": 1.658085,
+            "exito": true,
+            "mejora_sobre_wt": 1.605523,
+            "fraccion_mu_wt": 0.7029997103331994
+          },
+          {
+            "semilla": 89,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3732",
+              "b0484",
+              "b0980",
+              "b2415"
+            ],
+            "genes_minimos": [
+              "b3732",
+              "b2415"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231865
+          },
+          {
+            "semilla": 90,
+            "fitness_busqueda": 1.658085,
+            "genes_busqueda": [
+              "b3731",
+              "b3844",
+              "b2488",
+              "b0575"
+            ],
+            "genes_minimos": [
+              "b3731",
+              "b3844"
+            ],
+            "fitness_minimo": 1.658085,
+            "exito": true,
+            "mejora_sobre_wt": 1.605523,
+            "fraccion_mu_wt": 0.7029997103332547
+          },
+          {
+            "semilla": 91,
+            "fitness_busqueda": 1.556154,
+            "genes_busqueda": [
+              "b1488",
+              "b2661",
+              "b0638",
+              "b3736"
+            ],
+            "genes_minimos": [
+              "b3736"
+            ],
+            "fitness_minimo": 1.556154,
+            "exito": true,
+            "mejora_sobre_wt": 1.503592,
+            "fraccion_mu_wt": 0.7117416854091715
+          },
+          {
+            "semilla": 92,
+            "fitness_busqueda": 1.561301,
+            "genes_busqueda": [
+              "b0155",
+              "b4238",
+              "b3738",
+              "b1325"
+            ],
+            "genes_minimos": [
+              "b0155",
+              "b4238",
+              "b3738"
+            ],
+            "fitness_minimo": 1.561301,
+            "exito": true,
+            "mejora_sobre_wt": 1.508739,
+            "fraccion_mu_wt": 0.7113033756750303
+          },
+          {
+            "semilla": 93,
+            "fitness_busqueda": 1.663091,
+            "genes_busqueda": [
+              "b0351",
+              "b3844",
+              "b1378",
+              "b3734"
+            ],
+            "genes_minimos": [
+              "b3844",
+              "b1378",
+              "b3734"
+            ],
+            "fitness_minimo": 1.663091,
+            "exito": true,
+            "mejora_sobre_wt": 1.610529,
+            "fraccion_mu_wt": 0.7025703737227702
+          },
+          {
+            "semilla": 94,
+            "fitness_busqueda": 1.663018,
+            "genes_busqueda": [
+              "b4238",
+              "b3737",
+              "b3844",
+              "b1517"
+            ],
+            "genes_minimos": [
+              "b4238",
+              "b3737",
+              "b3844",
+              "b1517"
+            ],
+            "fitness_minimo": 1.663018,
+            "exito": true,
+            "mejora_sobre_wt": 1.610456,
+            "fraccion_mu_wt": 0.7025744966171639
+          },
+          {
+            "semilla": 95,
+            "fitness_busqueda": 10.805747,
+            "genes_busqueda": [
+              "b3731",
+              "b2416",
+              "b0155",
+              "b0856"
+            ],
+            "genes_minimos": [
+              "b3731",
+              "b2416",
+              "b0155"
+            ],
+            "fitness_minimo": 10.805747,
+            "exito": true,
+            "mejora_sobre_wt": 10.753185,
+            "fraccion_mu_wt": 0.44090662011115533
+          },
+          {
+            "semilla": 96,
+            "fitness_busqueda": 10.390917,
+            "genes_busqueda": [
+              "b3579",
+              "b4025",
+              "b1064",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b4025",
+              "b3732"
+            ],
+            "fitness_minimo": 10.390917,
+            "exito": true,
+            "mejora_sobre_wt": 10.338355,
+            "fraccion_mu_wt": 0.45272634092521846
+          },
+          {
+            "semilla": 97,
+            "fitness_busqueda": 1.55812,
+            "genes_busqueda": [
+              "b1511",
+              "b3708",
+              "b2519",
+              "b3732"
+            ],
+            "genes_minimos": [
+              "b1511",
+              "b3708",
+              "b3732"
+            ],
+            "fitness_minimo": 1.55812,
+            "exito": true,
+            "mejora_sobre_wt": 1.505558,
+            "fraccion_mu_wt": 0.7111613229162087
+          },
+          {
+            "semilla": 98,
+            "fitness_busqueda": 10.784288,
+            "genes_busqueda": [
+              "b1388",
+              "b3733",
+              "b2416",
+              "b0221"
+            ],
+            "genes_minimos": [
+              "b3733",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231852
+          },
+          {
+            "semilla": 99,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b3736",
+              "b0653",
+              "b0593",
+              "b2416"
+            ],
+            "genes_minimos": [
+              "b3736",
+              "b2416"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.44091151592318345
+          },
+          {
+            "semilla": 100,
+            "fitness_busqueda": 10.805575,
+            "genes_busqueda": [
+              "b2415",
+              "b3733",
+              "b3749",
+              "b3415"
+            ],
+            "genes_minimos": [
+              "b2415",
+              "b3733"
+            ],
+            "fitness_minimo": 10.805575,
+            "exito": true,
+            "mejora_sobre_wt": 10.753013,
+            "fraccion_mu_wt": 0.4409115159231914
+          }
+        ]
+      }
+    },
+    {
+      "nombre": "8. Busqueda vs escaneo de KO unicos",
+      "estado": "OK",
+      "detalle": "la busqueda encontro combinaciones mejores que cualquier KO unico (10.8057 vs 1.5562)",
+      "segundos": 0.0,
+      "datos": {
+        "mejor_ko_unico": 1.556154,
+        "mejor_busqueda": 10.805747
+      }
+    },
+    {
+      "nombre": "9. Reproducibilidad",
+      "estado": "OK",
+      "detalle": "la semilla 1 repetida da exactamente el mismo diseno y fitness",
+      "segundos": 30.97,
+      "datos": {}
+    },
+    {
+      "nombre": "10. Dependencia de la reversibilidad",
+      "estado": "AVISO",
+      "detalle": "1 de 4 disenos dependen del sentido de una reaccion reversible: b3731 (mejora +1.50 -> +0.00 si ATPS4rpp no puede correr al reves; sentido del WT: sin_dato). Hay disenos con sentido de flujo desfavorable o sin verificar: posible artefacto de reversibilidad. (Sin DG' para alguno: instala eQuilibrator o verifica a mano.)",
+      "segundos": 0.67,
+      "datos": {
+        "disenos_analizados": 4,
+        "disenos_marcados": 1,
+        "disenos_dependientes": 1,
+        "disenos_revision_manual": 0,
+        "analisis": [
+          {
+            "genes": [
+              "b3731"
+            ],
+            "fitness": 1.556154,
+            "linea_base_wt": 0.052562,
+            "mejora": 1.503592,
+            "reacciones": [
+              {
+                "reaccion": "ATPS4rpp",
+                "flujo_wt": -5.964150723000754,
+                "linea_base_si_irreversible": 1.556154,
+                "mejora_si_irreversible": 0.0,
+                "persistencia": 0.0,
+                "dg_prima_escrita": null,
+                "veredicto": "sin_dato"
+              }
+            ],
+            "dependiente": true,
+            "artefacto_probable": true,
+            "revision_manual": false
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3735"
+            ],
+            "fitness": 10.805747,
+            "linea_base_wt": 0.052562,
+            "mejora": 10.753185,
+            "reacciones": [
+              {
+                "reaccion": "ATPS4rpp",
+                "flujo_wt": -5.964150723000724,
+                "linea_base_si_irreversible": 1.556154,
+                "mejora_si_irreversible": 9.249593,
+                "persistencia": 0.8601724047340393,
+                "dg_prima_escrita": null,
+                "veredicto": null
+              }
+            ],
+            "dependiente": false,
+            "artefacto_probable": false,
+            "revision_manual": false
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3731"
+            ],
+            "fitness": 10.805747,
+            "linea_base_wt": 0.052562,
+            "mejora": 10.753185,
+            "reacciones": [
+              {
+                "reaccion": "ATPS4rpp",
+                "flujo_wt": -5.964150723000659,
+                "linea_base_si_irreversible": 1.556154,
+                "mejora_si_irreversible": 9.249593,
+                "persistencia": 0.8601724047340393,
+                "dg_prima_escrita": null,
+                "veredicto": null
+              }
+            ],
+            "dependiente": false,
+            "artefacto_probable": false,
+            "revision_manual": false
+          },
+          {
+            "genes": [
+              "b0155",
+              "b2416",
+              "b3734"
+            ],
+            "fitness": 10.805747,
+            "linea_base_wt": 0.052562,
+            "mejora": 10.753185,
+            "reacciones": [
+              {
+                "reaccion": "ATPS4rpp",
+                "flujo_wt": -5.964150723000678,
+                "linea_base_si_irreversible": 1.556154,
+                "mejora_si_irreversible": 9.249593,
+                "persistencia": 0.8601724047340393,
+                "dg_prima_escrita": null,
+                "veredicto": null
+              }
+            ],
+            "dependiente": false,
+            "artefacto_probable": false,
+            "revision_manual": false
+          }
+        ],
+        "termodinamica_disponible": false
+      }
+    },
+    {
+      "nombre": "11. Parejas exhaustivas con el mejor KO unico",
+      "estado": "OK",
+      "detalle": "1315 parejas con b3731 (el mejor KO unico, 1.5562); 17 socios lo mejoran; mejor pareja = b3731 + b2415 = 10.8056. (Es el optimo entre las parejas que incluyen b3731, no el optimo global de parejas.)",
+      "segundos": 52.05,
+      "datos": {
+        "gen_base": "b3731",
+        "fitness_base": 1.556154,
+        "evaluadas": 1315,
+        "mejoran": 17,
+        "mejor_pareja": {
+          "genes": [
+            "b3731",
+            "b2415"
+          ],
+          "fitness": 10.805575
+        },
+        "mejor_busqueda": 10.805747,
+        "top10": [
+          {
+            "gen": "b2415",
+            "fitness": 10.805575,
+            "fraccion_mu_wt": 0.44091151592319816
+          },
+          {
+            "gen": "b2416",
+            "fitness": 10.805575,
+            "fraccion_mu_wt": 0.44091151592320676
+          },
+          {
+            "gen": "b4025",
+            "fitness": 10.390917,
+            "fraccion_mu_wt": 0.452726340925267
+          },
+          {
+            "gen": "b3844",
+            "fitness": 1.658085,
+            "fraccion_mu_wt": 0.7029997103332226
+          },
+          {
+            "gen": "b0221",
+            "fitness": 1.64251,
+            "fraccion_mu_wt": 0.69293379786197
+          },
+          {
+            "gen": "b0452",
+            "fitness": 1.64251,
+            "fraccion_mu_wt": 0.6929337978619287
+          },
+          {
+            "gen": "b1695",
+            "fitness": 1.64251,
+            "fraccion_mu_wt": 0.6929337978619278
+          },
+          {
+            "gen": "b2836",
+            "fitness": 1.64251,
+            "fraccion_mu_wt": 0.6929337978619325
+          },
+          {
+            "gen": "b3846",
+            "fitness": 1.576398,
+            "fraccion_mu_wt": 0.7057025263498088
+          },
+          {
+            "gen": "b1378",
+            "fitness": 1.561286,
+            "fraccion_mu_wt": 0.7113016079365343
+          }
+        ]
+      }
+    }
+  ],
+  "medio": null,
+  "curacion": null,
+  "proveniencia": {
+    "version_herramienta": "0.3.0",
+    "entorno": {
+      "python": "3.12.10",
+      "plataforma": "Windows-11-10.0.26300-SP0",
+      "cobra": "0.32.1",
+      "optlang": "1.9.1",
+      "numpy": "2.5.4",
+      "pandas": "2.3.3"
+    },
+    "solver": "glpk_interface",
+    "modelo": {
+      "id": "iML1515",
+      "archivo": "modelos/iML1515.xml",
+      "sha256": "9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28",
+      "reacciones": 2712,
+      "metabolitos": 1877,
+      "genes": 1516
+    },
+    "ambiente": "anaerobio",
+    "medio": {
+      "nombre": "del_archivo_SBML",
+      "efectivo": {
+        "EX_pi_e": -1000.0,
+        "EX_co2_e": -1000.0,
+        "EX_fe3_e": -1000.0,
+        "EX_h_e": -1000.0,
+        "EX_mn2_e": -1000.0,
+        "EX_fe2_e": -1000.0,
+        "EX_glc__D_e": -10.0,
+        "EX_zn2_e": -1000.0,
+        "EX_mg2_e": -1000.0,
+        "EX_ca2_e": -1000.0,
+        "EX_ni2_e": -1000.0,
+        "EX_cu2_e": -1000.0,
+        "EX_sel_e": -1000.0,
+        "EX_cobalt2_e": -1000.0,
+        "EX_h2o_e": -1000.0,
+        "EX_mobd_e": -1000.0,
+        "EX_so4_e": -1000.0,
+        "EX_nh4_e": -1000.0,
+        "EX_k_e": -1000.0,
+        "EX_na1_e": -1000.0,
+        "EX_cl_e": -1000.0,
+        "EX_tungs_e": -1000.0,
+        "EX_slnt_e": -1000.0
+      }
+    },
+    "curacion": null,
+    "biomasa": "BIOMASS_Ec_iML1515_core_75p37M",
+    "crecimiento": {
+      "mu_wt": 0.15753981693759347,
+      "fraccion_minima": 0.1,
+      "mu_minimo_exigido": 0.01575398169375935
+    },
+    "semilla": null,
+    "parametros_busqueda": {
+      "semillas": 100,
+      "generaciones": 15,
+      "poblacion": 50,
+      "mutaciones": 4,
+      "escaneo": true,
+      "parejas": true
+    },
+    "termodinamica_disponible": false
+  }
+}

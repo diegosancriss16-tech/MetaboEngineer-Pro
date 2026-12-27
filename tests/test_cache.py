@@ -9,6 +9,7 @@ Cubre:
 
 import json
 import metabo_engineer as me
+from cobra.io import load_model
 
 
 class TestUniProtCache:
@@ -78,3 +79,41 @@ class TestTraducirGen:
         # Pero sí que NO devuelva "Nombre comun" para genes tipo bXXXX
         nombre, funcion = me.traducir_gen_uniprot("b0001", "83333")
         assert funcion != "Nombre comun"
+
+
+class TestCacheEsencialidad:
+    def test_pfk_prohibido_invalida_cache_y_recalcula(self, modelo_textbook, tmp_path, monkeypatch):
+        """El hash de caché debe incluir las cotas de reacciones internas.
+
+        Al prohibir PFK (lower_bound = upper_bound = 0) el número de genes no
+        esenciales debe caer a 112 (y no seguir siendo 130).
+        """
+        monkeypatch.setattr(me, "DIRECTORIO_DATOS", tmp_path)  # el caché se escribe en cache/
+
+        m = modelo_textbook.copy()
+        bio = me._detectar_gen_biomasa(m)
+
+        base = me.obtener_genes_no_esenciales(m, bio)
+
+        m_pfk = modelo_textbook.copy()
+        m_pfk.reactions.get_by_id("PFK").bounds = (0.0, 0.0)
+        pfk = me.obtener_genes_no_esenciales(m_pfk, bio)
+
+        assert len(pfk) == 112
+        assert len(pfk) != 130
+
+
+class TestCacheMedio:
+    def test_cache_cambia_con_el_medio(self, tmp_path, monkeypatch):
+        """Verifica que el hash del medio invalide el caché si cambia la glucosa."""
+        monkeypatch.setattr(me, "DIRECTORIO_DATOS", tmp_path)
+
+        m = load_model("textbook")
+        m2 = m.copy()
+        m2.reactions.EX_glc__D_e.lower_bound = -5
+
+        me.obtener_genes_no_esenciales(m, "Biomass_Ecoli_core")
+        me.obtener_genes_no_esenciales(m2, "Biomass_Ecoli_core")
+
+        cache_files = list((tmp_path / "cache").glob("essential_cache_*.json"))
+        assert len(cache_files) == 2
