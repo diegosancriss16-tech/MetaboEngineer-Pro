@@ -24,6 +24,7 @@ import platform
 import logging
 import pandas as pd
 import itertools
+import math
 import difflib
 from datetime import datetime
 from pathlib import Path
@@ -44,6 +45,10 @@ UMBRAL_LETALIDAD_RELATIVA = 0.05
 FRACCION_CRECIMIENTO_MIN = 0.10   # un diseno debe conservar >= 10% de mu(WT) (decision de modelado; se reporta)
 UMBRAL_ACTIVO = 0.01
 UMBRAL_WT_VIABLE = 1e-6   # mu minimo para considerar que el organismo silvestre "crece"
+
+# Excepciones del solver que se esperan (infactibilidad numerica, fallo de convergencia...).
+# Cualquier otra excepcion no se captura: debe propagar.
+EXCEPCIONES_SOLVER = (RuntimeError,)
 
 CACHE_SCHEMA = 2
 
@@ -260,14 +265,26 @@ def linea_base_wt(modelo, gen_objetivo, gen_biomasa):
     """
     with modelo:
         modelo.objective = gen_biomasa
-        mu = modelo.slim_optimize(error_value=0.0)
+        sol = modelo.optimize()
+        if sol.status != 'optimal' or sol.objective_value is None:
+            raise ModeloNoViableError(
+                f"El organismo salvaje no alcanza un estado optimo de crecimiento "
+                f"(estado del LP: {sol.status}): no hay linea base que medir."
+            )
+        mu = sol.objective_value
         if mu < UMBRAL_WT_VIABLE:
             raise ModeloNoViableError(f"El organismo salvaje no crece (biomasa = {mu}): no hay linea base que medir.")
-        modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu * 1.0
+        modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu * (1 - 1e-9)
         modelo.objective = gen_objetivo
         modelo.objective_direction = 'min'
-        v = modelo.slim_optimize(error_value=float("nan"))
-    return 0.0 if v != v else round(max(0.0, v), 6)
+        sol_prod = modelo.optimize()
+        if sol_prod.status != 'optimal' or sol_prod.objective_value is None:
+            raise ModeloNoViableError(
+                f"El LP de produccion minima no alcanza estado optimo (estado: {sol_prod.status}): "
+                "no hay linea base que medir."
+            )
+        v = sol_prod.objective_value
+    return round(max(0.0, v), 6)
 
 
 def analisis_reversibilidad(modelo, gen_objetivo, gen_biomasa, genes, mu_min=None, umbral_persistencia=0.5, tol=1e-6):
@@ -605,8 +622,10 @@ def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _ca
                     # Redondeo a 1e-6: disenos equivalentes dan valores que difieren ~1e-12 segun el punto de partida
                     # del solver; sin redondear, esos empates se rompen al azar y la busqueda deja de ser reproducible.
                     resultado = round(max(0.0, sol_prod.objective_value), 6)
-    except Exception as e:
-        logging.warning(f"evaluar_bacteria falló para {genes_apagados}: {e}")
+    except EXCEPCIONES_SOLVER as e:
+        logging.warning(f"evaluar_bacteria: fallo del solver para {genes_apagados}: {e}")
+        if _cache is not None:
+            _cache["fallos_solver"] = _cache.get("fallos_solver", 0) + 1
 
     if _cache is not None:
         _cache[clave] = resultado
@@ -894,7 +913,8 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
     fitness = ev(genes_minimos)
     return {"genes_busqueda": genes_busqueda, "genes_minimos": genes_minimos, "fitness": fitness,
             "fitness_busqueda": mejor["fitness"],
-            "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": len(cache)}
+            "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": len(cache),
+            "fallos_solver": cache.get("fallos_solver", 0)}
 
 
 def _diseno_supera_linea_base(res, tolerancia=1e-6):
@@ -1108,54 +1128,52 @@ def optknock_algoritmo(modelo, nombre_organismo, modelo_id, seed=None):
 
 
 def optknock_exacto(modelo, nombre_organismo, modelo_id, seed=None):
-    """Enumeracion exhaustiva de combinaciones de k genes (no es un MILP)."""
+    """Enumeracion exhaustiva de combinaciones de k genes (no es un MILP). Tope estricto: k <= 3."""
     quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
     if quimico not in modelo.reactions: return
 
     max_knockouts = IntPrompt.ask("Número de genes a apagar (k)?", default=2)
+    if max_knockouts > 3:
+        raise ValueError(f"k={max_knockouts} excede el tope estricto k<=3 (combinatoria explosiva).")
+
     gen_biomasa = _detectar_gen_biomasa(modelo)
     modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
 
     mu_min = _anunciar_umbral(modelo, gen_biomasa)   # falla fuerte si el WT no crece
     console.print("\n[cyan]INFO[/cyan] Evaluando combinaciones entre los candidatos activos...")
     sol_wt = modelo.optimize()
-    
-    reacciones_activas = [r for r, v in sol_wt.fluxes.items() if abs(v) > 0.1 and not r.startswith("EX_")]
-    genes_activos = sorted(list({g.id for r in reacciones_activas if r in modelo.reactions for g in modelo.reactions.get_by_id(r).genes}))
 
-    mejor_ratio = -1
-    mejor_combo = []
-    combinaciones = list(itertools.combinations(genes_activos, max_knockouts))
-    console.print(f"   -> Evaluando {len(combinaciones)} combinaciones exactas...")
+    reacciones_activas = [r for r, v in sol_wt.fluxes.items() if abs(v) > UMBRAL_ACTIVO and not r.startswith("EX_")]
+    genes_activos = sorted({g.id for r in reacciones_activas if r in modelo.reactions for g in modelo.reactions.get_by_id(r).genes})
 
-    for combo in track(combinaciones, description="Buscando acoplamiento óptimo..."):
-        m = modelo.copy()
-        for g in combo:
-            if g in m.genes: m.genes.get_by_id(g).knock_out()
+    n_genes = len(genes_activos)
+    total_combinaciones = math.comb(n_genes, max_knockouts) if n_genes >= max_knockouts else 0
+    if total_combinaciones > 2_000_000:
+        raise ValueError(
+            f"Demasiadas combinaciones exactas ({total_combinaciones:,} > 2_000_000) "
+            f"para k={max_knockouts} sobre {n_genes} genes candidatos: reduce k."
+        )
 
-        m.objective = gen_biomasa
-        sol_bio = m.optimize()
+    mejor_fitness = -1e6
+    mejor_combo = ()
+    console.print(f"   -> Evaluando {total_combinaciones:,} combinaciones exactas (k={max_knockouts}, genes={n_genes})...")
 
-        if sol_bio.status == 'optimal' and sol_bio.objective_value is not None and sol_bio.objective_value >= mu_min:
-            try:
-                fva_res = fva(m, [quimico], fraction_of_optimum=1.0)
-                prod_garantizada = fva_res.minimum.iloc[0]
-                if prod_garantizada > 0:
-                    ratio = prod_garantizada / sol_bio.objective_value
-                    if ratio > mejor_ratio:
-                        mejor_ratio = ratio
-                        mejor_combo = combo
-            except Exception as e: 
-                logging.warning(f"FVA falló en optknock_exacto para {combo}: {e}")
+    # Iterar directo sobre el iterador: no materializar list(...) de combinaciones.
+    for combo in itertools.combinations(genes_activos, max_knockouts):
+        # evaluar_bacteria usa un contexto reversible: no copia el modelo en cada combinacion.
+        fitness = evaluar_bacteria(modelo, list(combo), quimico, gen_biomasa, mu_min=mu_min)
+        if fitness > mejor_fitness:
+            mejor_fitness = fitness
+            mejor_combo = combo
 
     if mejor_combo:
         console.print("\n[bold green]Mejor combinación encontrada (enumeración de candidatos)[/bold green]")
         console.print(f"Genes: {', '.join(mejor_combo)}")
-        console.print(f"Ratio Real: {mejor_ratio:.4f}")
-        try: _exportar_resultado_json(modelo_id, quimico, "optknock_exacto", mejor_combo, mejor_ratio, seed)
+        console.print(f"Fitness: {mejor_fitness:.4f}")
+        try: _exportar_resultado_json(modelo_id, quimico, "optknock_exacto", list(mejor_combo), mejor_fitness, seed)
         except Exception as e:
             logging.warning(f"No se pudo exportar el resultado JSON: {e}")
-        analisis_profundo(modelo, gen_biomasa, mejor_combo, quimico)
+        analisis_profundo(modelo, gen_biomasa, list(mejor_combo), quimico)
     else:
         console.print("[red]No se encontró acoplamiento.[/red]")
 
@@ -1230,9 +1248,9 @@ def main():
 
     while True:
         console.print(f"\n[bold]--- MENU (v{__version__}) ---[/bold]")
-        console.print("1. FBA | 2. IA | 3. OptKnock (GA) | 4. Integral | 5. Historial | 6. Limpiar Cache | 7. Inyectar Cafeína | 8. Enumeración Exhaustiva (k≤2) | 9. Salir")
+        console.print("1. FBA | 2. IA | 3. Integral | 4. Historial | 5. Limpiar Cache | 6. Inyectar Cafeína | 7. Enumeración Exhaustiva (k≤2) | 8. Salir")
         try:
-            op = Prompt.ask("\nSelecciona una opcion", choices=["1", "2", "3", "4", "5", "6", "7", "8", "9"])
+            op = Prompt.ask("\nSelecciona una opcion", choices=["1", "2", "3", "4", "5", "6", "7", "8"])
         except (EOFError, KeyboardInterrupt): break
 
         if op == "1":
@@ -1245,20 +1263,17 @@ def main():
             try: disenar_cepa_ia(modelo, nombre_organismo, modelo_id, seed)
             except Exception as e: console.print(Panel(str(e), title="ERROR", border_style="red"))
         elif op == "3":
-            try: optknock_algoritmo(modelo, nombre_organismo, modelo_id, seed)
-            except Exception as e: console.print(Panel(str(e), title="ERROR", border_style="red"))
-        elif op == "4":
             try: analisis_integral(modelo, nombre_organismo, modelo_id, seed)
             except Exception as e: console.print(Panel(str(e), title="ERROR", border_style="red"))
-        elif op == "5": mostrar_historial()
-        elif op == "6": limpiar_cache_uniprot()
-        elif op == "7":
+        elif op == "4": mostrar_historial()
+        elif op == "5": limpiar_cache_uniprot()
+        elif op == "6":
             modelo, _ = inyectar_ruta_heterologa(modelo, "EX_caft_e")
             console.print("[green]OK[/green] Ruta de cafeína inyectada.")
-        elif op == "8":
+        elif op == "7":
             try: optknock_exacto(modelo, nombre_organismo, modelo_id, seed)
             except Exception as e: console.print(Panel(str(e), title="ERROR", border_style="red"))
-        elif op == "9": break
+        elif op == "8": break
 
 
 if __name__ == "__main__":

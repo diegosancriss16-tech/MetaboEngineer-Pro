@@ -37,7 +37,7 @@ def test_cli_metodos_usan_motor_compartido(modelo_textbook, monkeypatch, tmp_pat
     random.seed(1)
     args = argparse.Namespace(generaciones=2, poblacion=6, mutaciones=2)
 
-    for metodo in (cli_experto.metodo_ia, cli_experto.metodo_optknock):
+    for metodo in (cli_experto.metodo_ia,):
         m = modelo_textbook.copy()
         mejor = metodo(m, "EX_succ_e", args)
         assert set(mejor) == {"genes", "fitness"}
@@ -47,5 +47,5 @@ def test_cli_metodos_usan_motor_compartido(modelo_textbook, monkeypatch, tmp_pat
 def test_cli_no_reimplementa_el_ga():
     import inspect
     src = inspect.getsource(cli_experto)
-    assert "_evolucionar(" in src
+    assert "buscar_diseno(" in src
     assert "random.sample(" not in src

@@ -11,11 +11,8 @@ from datetime import datetime
 
 from metabo_engineer import (
     _detectar_gen_biomasa,
-    _evolucionar,
     cargar_modelo_universal,
-    evaluar_acoplamiento_fva,
     evaluar_bacteria,
-    genes_candidatos_activos,
     configurar_ambiente,
     obtener_genes_no_esenciales,
     traducir_gen_uniprot,
@@ -33,7 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("-m", "--modelo", required=True)
     parser.add_argument("-q", "--quimico", required=True)
-    parser.add_argument("--metodo", choices=["ia", "optknock", "integral"], default="ia")
+    parser.add_argument("--metodo", choices=["ia", "integral"], default="ia")
     parser.add_argument("--ambiente", choices=["aerobio", "anaerobio"], default="aerobio")
     parser.add_argument("--medio", default=None,
                         help="Nombre de un medio definido en medios.py (por defecto: el del modelo, si existe).")
@@ -59,28 +56,12 @@ def metodo_ia(modelo, quimico, args):
     modelo._buscar_diseno_result = res
     return mejor
 
-def metodo_optknock(modelo, quimico, args):
-    gen_biomasa = _detectar_gen_biomasa(modelo)
-    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
-
-    genes_candidatos = genes_candidatos_activos(modelo)
-    if len(genes_candidatos) < 2:
-        raise RuntimeError("Pocos genes activos.")
-
-    mu_min = _anunciar_umbral(modelo, gen_biomasa)
-    cache = {}
-    return _evolucionar(
-        genes_candidatos, args.mutaciones, args.generaciones, args.poblacion,
-        lambda g: evaluar_acoplamiento_fva(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
-        crossover_split=2,
-        rng=random.Random(getattr(args, "seed", None)),
-    )
-
 def evaluador_de(metodo, modelo, quimico, gen_biomasa, mu_min):
-    """Misma funcion de fitness que uso la busqueda, con cache propio (para minimizar y re-evaluar)."""
+    """Misma funcion de fitness que usa la busqueda (ia/integral), con cache propio (para minimizar y re-evaluar).
+
+    `metodo` se acepta por compatibilidad; hoy solo existe el evaluador de produccion garantizada.
+    """
     cache = {}
-    if metodo == "optknock":
-        return lambda g: evaluar_acoplamiento_fva(modelo, list(g), quimico, gen_biomasa, _cache=cache, mu_min=mu_min)
     return lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache=cache, mu_min=mu_min)
 
 
@@ -144,8 +125,6 @@ def main():
     try:
         if args.metodo == "ia":
             mejor = metodo_ia(modelo, args.quimico, args)
-        elif args.metodo == "optknock":
-            mejor = metodo_optknock(modelo, args.quimico, args)
         elif args.metodo == "integral":
             mejor = metodo_ia(modelo, args.quimico, args)
     except Exception as e:
@@ -153,7 +132,7 @@ def main():
 
     gen_biomasa = _detectar_gen_biomasa(modelo)
     # La linea base del WT solo se define para el fitness de produccion garantizada (ia/integral).
-    linea_base = 0.0 if args.metodo == "optknock" else linea_base_wt(modelo, args.quimico, gen_biomasa)
+    linea_base = linea_base_wt(modelo, args.quimico, gen_biomasa)
     codigo = verificar_resultado(mejor, args.metodo, linea_base)
     if codigo != 0:
         return codigo

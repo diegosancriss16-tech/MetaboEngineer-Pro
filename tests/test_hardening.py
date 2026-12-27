@@ -47,8 +47,8 @@ class TestVerificarResultadoCLI:
         assert "WARN" in salida and "no hay diseno que analizar" in salida and "[OK]" not in salida
 
     def test_con_acoplamiento_es_ok(self, capsys):
-        assert cli_experto.verificar_resultado({"fitness": 1.5, "genes": ["g"]}, "optknock") == 0
-        assert "[OK] OPTKNOCK completado" in capsys.readouterr().out
+        assert cli_experto.verificar_resultado({"fitness": 1.5, "genes": ["g"]}, "ia") == 0
+        assert "[OK] IA completado" in capsys.readouterr().out
 
 
 class TestOrganismos:

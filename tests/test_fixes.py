@@ -33,3 +33,27 @@ def test_reproducibilidad_con_cache():
     # Pasamos _cache={} y verificamos que no lance TypeError
     resultado = me.evaluar_bacteria(m, ["gen1"], "EX_succ_e", "biomass", _cache={})
     assert isinstance(resultado, float)
+
+
+# --- FIX B3 (Paso 2.7): optknock_exacto con tope k<=3 y tope de combinaciones ---
+def test_optknock_exacto_k4_con_300_genes_lanza_value_error_inmediato(modelo_textbook, monkeypatch):
+    import time
+
+    monkeypatch.setattr(me.Prompt, "ask", classmethod(lambda cls, *a, **k: "EX_succ_e"))
+    monkeypatch.setattr(me.IntPrompt, "ask", classmethod(lambda cls, *a, **k: 4))
+    monkeypatch.setattr(me.console, "print", lambda *a, **k: None)
+
+    t0 = time.perf_counter()
+    with pytest.raises(ValueError, match="k=4"):
+        me.optknock_exacto(modelo_textbook, "E. coli", "textbook", seed=1)
+    assert time.perf_counter() - t0 < 1.0  # inmediato, sin evaluar combinaciones
+
+
+def test_optknock_exacto_demasiadas_combinaciones_lanza_value_error(modelo_textbook, monkeypatch):
+    monkeypatch.setattr(me.Prompt, "ask", classmethod(lambda cls, *a, **k: "EX_succ_e"))
+    monkeypatch.setattr(me.IntPrompt, "ask", classmethod(lambda cls, *a, **k: 2))
+    monkeypatch.setattr(me.console, "print", lambda *a, **k: None)
+    monkeypatch.setattr(me.math, "comb", lambda n, k: 3_000_000)
+
+    with pytest.raises(ValueError, match="2_000_000"):
+        me.optknock_exacto(modelo_textbook, "E. coli", "textbook", seed=1)

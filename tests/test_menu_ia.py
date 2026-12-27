@@ -80,7 +80,7 @@ def test_main_pasa_medio_y_curacion_a_configurar_ambiente(monkeypatch, modelo_te
     visto = {}
 
     class _Prompt(_FakePrompt):
-        responses = ["2", "anaerobio", "", "MIN", "CURA", "9"]
+        responses = ["2", "anaerobio", "", "MIN", "CURA", "8"]
 
     monkeypatch.setattr(me, "Prompt", _Prompt)
     monkeypatch.setattr(me, "setup_logger", lambda: None)

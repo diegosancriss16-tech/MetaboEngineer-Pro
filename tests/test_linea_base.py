@@ -39,6 +39,25 @@ def test_linea_base_en_modelo_muerto_lanza(modelo_textbook):
         me.linea_base_wt(m, "EX_succ_e", me._detectar_gen_biomasa(m))
 
 
+def test_linea_base_en_modelo_infactible_lanza(modelo_textbook):
+    from cobra import Reaction, Metabolite
+    m = modelo_textbook.copy()
+    met = Metabolite("X_INF_TEST")
+    rxn = Reaction("RX_INF_TEST")
+    rxn.add_metabolites({met: 1.0})
+    rxn.bounds = (5.0, 10.0)  # produce X_INF_test pero nadie lo consume: LP infactible
+    m.add_reactions([rxn])
+    with pytest.raises(me.ModeloNoViableError):
+        me.linea_base_wt(m, "EX_succ_e", me._detectar_gen_biomasa(m))
+
+
+def test_linea_base_usa_cota_marginalmente_por_debajo_de_mu(modelo_textbook):
+    m, bio = _anaerobio(modelo_textbook)
+    import inspect
+    src = inspect.getsource(me.linea_base_wt)
+    assert "mu * (1 - 1e-9)" in src
+
+
 def test_un_diseno_que_solo_iguala_al_wt_no_es_exito(capsys):
     assert cli_experto.verificar_resultado({"fitness": 8.5036, "genes": ["g"]}, "ia", linea_base=8.5036) == 1
     out = capsys.readouterr().out

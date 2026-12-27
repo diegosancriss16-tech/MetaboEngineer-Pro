@@ -98,3 +98,45 @@ def test_equivale_a_la_implementacion_con_copia_en_icn900():
         assert a == pytest.approx(b, abs=1e-6)
         positivos += a > 0
     assert positivos >= 3
+
+
+def test_fallo_solver_esperado_devuelve_menos_1e6_y_sin_contar(modelo_textbook, monkeypatch):
+    m = modelo_textbook.copy()
+    m.reactions.EX_succ_e.bounds = (0, 1000.0)
+    bio = me._detectar_gen_biomasa(m)
+    mu_min = me.crecimiento_minimo(m, bio)
+    gen = m.genes[0].id
+
+    def siempre_falla(self, *a, **k):
+        raise RuntimeError("infactibilidad numerica del solver")
+
+    monkeypatch.setattr(type(m), "optimize", siempre_falla)
+    cache = {}
+    assert me.evaluar_bacteria(m, [gen], "EX_succ_e", bio, mu_min=mu_min, _cache=cache) == -1e6
+    assert cache["fallos_solver"] == 1
+
+
+def test_excepcion_solver_inesperada_se_propaga_en_vez_de_menos_1e6(modelo_textbook, monkeypatch):
+    m = modelo_textbook.copy()
+    m.reactions.EX_succ_e.bounds = (0, 1000.0)
+    bio = me._detectar_gen_biomasa(m)
+    mu_min = me.crecimiento_minimo(m, bio)
+    gen = m.genes[0].id
+
+    def fallo_inesperado(self, *a, **k):
+        raise TypeError("el solver lanzo una excepcion inesperada")
+
+    monkeypatch.setattr(type(m), "optimize", fallo_inesperado)
+    with pytest.raises(TypeError, match="inesperada"):
+        me.evaluar_bacteria(m, [gen], "EX_succ_e", bio, mu_min=mu_min)
+
+
+def test_buscar_diseno_devuelve_contador_de_fallos_solver(modelo_textbook):
+    m = modelo_textbook.copy()
+    m.reactions.EX_succ_e.bounds = (0, 1000.0)
+    rng = random.Random(1)
+    res = me.buscar_diseno(m, "EX_succ_e", 2, 2, 6, rng)
+    assert "fallos_solver" in res
+    assert isinstance(res["fallos_solver"], int)
+    assert res["fallos_solver"] >= 0
+    assert res["evaluaciones_unicas"] >= 1
