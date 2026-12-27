@@ -198,8 +198,8 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
             return AVISO, "0 genes esenciales: inusual en un modelo genomico (revisa las reglas GPR)", datos
         return OK, (f"{datos['esenciales']} esenciales de {datos['genes']} ({datos['porcentaje_esenciales']}%); "
                     "coincide con el calculo independiente"), datos
-    esen_chk = registrar(_ejecutar("5. Esencialidad (cruce independiente)", esencialidad) if wt_ok
-                         else _omitido("5. Esencialidad (cruce independiente)", "el WT no es viable"))
+    esen_chk = registrar(_ejecutar("5. Esencialidad (cruce del motor de esencialidad)", esencialidad) if wt_ok
+                         else _omitido("5. Esencialidad (cruce del motor de esencialidad)", "el WT no es viable"))
     base_ok = wt_ok and prod_ok and esen_chk["estado"] != FALLO
     if base_ok:
         ctx["mu_min"] = me.crecimiento_minimo(ctx["cfg"], ctx["bio"])
@@ -214,10 +214,15 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         acoplados = {g: f for g, f in viables.items() if f > base + TOL}
         top = sorted(acoplados.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
         niveles = Counter(round(f, 4) for f in acoplados.values()).most_common(5)
+        pool = set(me.obtener_genes_no_esenciales(ctx["cfg"], ctx["bio"]))
+        pool_no_viables = sorted(g for g in pool if g not in viables)
         datos = {"evaluados": len(res), "viables": len(viables), "linea_base_wt": base, "superan_linea_base": len(acoplados),
                  "superan": {g: round(f, 6) for g, f in acoplados.items()},
                  "top10": [{"gen": g, "fitness": f} for g, f in top],
-                 "niveles_mas_frecuentes": [{"fitness": v, "genes": n} for v, n in niveles]}
+                 "niveles_mas_frecuentes": [{"fitness": v, "genes": n} for v, n in niveles],
+                 "pool": len(pool), "pool_no_viables": len(pool_no_viables),
+                 "no_viables_pool": len(pool_no_viables),
+                 "pool_no_viables_genes": pool_no_viables}
         if not acoplados:
             return AVISO, f"ningun knockout unico supera la linea base del WT ({base:.4f}; {len(res)} evaluados)", datos
         return OK, (f"{len(res)} KO unicos evaluados; {len(viables)} conservan el crecimiento minimo; "
