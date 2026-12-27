@@ -125,7 +125,7 @@ El experimento clave: **¿Puede el GA puro encontrar un diseño robusto sin inye
 | **Python 3.12 + COBRApy 0.32.1** | `ptsH` (`b2415`) + `atpD` (`b3732`) | **10.8049** | Sistema PTS (captación de glucosa) |
 | **Python 3.11 + COBRApy 0.32.1 (Docker)** | `pgi` (`b4025`) + `atpD` (`b3733`) | **10.3909** | Glucosa-6-fosfato isomerasa (glucólisis) |
 
-Ambos son soluciones de 2 genes que acoplan el crecimiento a la producción de succinato manipulando la entrada de glucosa (PTS o PGI) y la ATP sintasa. La diferencia viene de variaciones numéricas mínimas en `numpy`/`scipy`/`swiglpk` que en la última generación del GA cambian qué individuo gana por un margen mínimo. **Ambos diseños son igual de válidos.** Para reproducibilidad byte a byte, fija las versiones exactas en `requirements.txt` (pendiente para v0.2.9).
+Ambos son soluciones de 2 genes que acoplan el crecimiento a la producción de succinato manipulando la entrada de glucosa (PTS o PGI) y la ATP sintasa. **Ambos diseños son igual de válidos.** Para reproducibilidad byte a byte, fija las versiones exactas en `requirements.txt`.
 
 **El Tercer Acto (El Núcleo de 4 Genes):** El GA sembrado descubrió un diseño inicial de 11 genes que combinaba la estrategia redox con la estrategia energética (10.1242). Al aplicar una **destilación iterativa (Leave-One-Out)** eliminando pasajeros silenciosos, se descubrió que el núcleo real es de tan solo **4 genes** (`b1380`, `b1241`, `b1478`, `b3738`). Este núcleo retiene un **79.0%** de su producción al 90% de crecimiento, con un crecimiento robusto de **μ = 0.1071** (el doble del umbral de viabilidad).
 
@@ -174,8 +174,9 @@ pip install -r requirements.txt
 # 4. Ejecuta
 python metabo_engineer.py
 Nota sobre el modelo: iML1515.xml ya no se distribuye con el repositorio. Descárgalo de BiGG (bigg.ucsd.edu → iML1515 → SBML) y colócalo en la raíz del proyecto, o deja que la herramienta lo descargue la primera vez.
+```
 
-⚡ Uso rápido y Pipeline de Diseño
+## ⚡ Uso rápido y Pipeline de Diseño
 Menú interactivo:
 
 bash
@@ -192,7 +193,7 @@ python benchmark/pipeline_design.py --modelo iML1515.xml --target EX_succ_e --am
 
 # Uso con seeding manual (para forzar genes conocidos)
 python benchmark/pipeline_design.py --modelo iML1515.xml --target EX_succ_e --ambiente anaerobio --seeding b3738,b0002
-⚠️ Limitaciones conocidas
+## ⚠️ Limitaciones conocidas
 Resultados in silico: ningún diseño publicado en este repositorio ha sido validado experimentalmente. Los valores son predicciones del modelo iML1515 en condiciones anaerobias con glucosa a 10 mmol/gDW/h.
 
 Alcance multiorganismo: la herramienta está validada en E. coli y es operativa en otros organismos (levadura, B. subtilis, P. putida). Topologías metabólicas distintas pueden requerir ajustes en los parámetros del GA para superar óptimos locales.
@@ -211,7 +212,7 @@ eQuilibrator: requiere conexión a internet para descargar compuestos.
 
 Margen de viabilidad: el núcleo de 4 genes tiene μ = 0.1071 (2.14× sobre el umbral de viabilidad de 0.05) y el de 2 genes μ = 0.0695 (1.4×). Con restricciones de glucosa severas (glucosa 5), el μ del núcleo de 4 genes cae a 0.0256.
 
-🗺️ Roadmap (v0.3.0 y más allá)
+## 🗺️ Roadmap (v0.3.0 y más allá)
 ☑ FBA + algoritmo genético
 ☑ OptKnock híbrido
 ☑ Termodinámica universal
@@ -238,7 +239,7 @@ Margen de viabilidad: el núcleo de 4 genes tiene μ = 0.1071 (2.14× sobre el u
 □ Leave-family-out del diseño minimal
 □ Restricciones enzimáticas: integración con ECMpy (licencia MIT)
 □ Publicación: preprint en bioRxiv documentando el benchmark, la validación y el valle de aptitud
-📚 Citación y Predecesores
+## 📚 Citación y Predecesores
 bibtex
 @software{metaboengineer2025,
   author  = {San Miguel Crisantos, Diego},
@@ -261,7 +262,7 @@ Jantama et al.: Jantama, K., et al. (2008). Biotechnology and Bioengineering, 99
 
 eQuilibrator: Beber, M. E., et al. (2022). eQuilibrator 3.0: a database solution for thermodynamic constant estimation. Nucleic Acids Research, 50(D1), D603-D609.
 
-📄 Licencia
+## 📄 Licencia
 Este proyecto está licenciado bajo la PolyForm Noncommercial License 1.0.0.
 
 Required Notice: Copyright Diego San Miguel Crisantos (https://github.com/diegosancriss16-tech/MetaboEngineer-Pro)

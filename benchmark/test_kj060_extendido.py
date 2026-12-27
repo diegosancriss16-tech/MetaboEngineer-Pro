@@ -42,7 +42,7 @@ def main():
         acum += genes
         f = fitness_fva_min(model, acum, target, biomass)
         print(f"{nombre:38s}{len(acum):4d}{f:10.4f}")
-    print(f"\nBaseline: WT=0.0526, atpB=1.5562")
+    print("\nBaseline: WT=0.0526, atpB=1.5562")
 
 if __name__ == "__main__":
     main()

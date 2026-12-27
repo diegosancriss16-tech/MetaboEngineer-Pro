@@ -23,11 +23,10 @@ import sys
 import time
 from collections import Counter
 from datetime import datetime
-from types import SimpleNamespace
 
 import metabo_engineer as me
 DIRECTORIO_DATOS = me.DIRECTORIO_DATOS
-from cli_experto import evaluador_de, metodo_ia
+from cli_experto import evaluador_de
 import medios as _medios
 from medios import obtener_curacion, obtener_medio
 
@@ -236,7 +235,6 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
 
     # ---- 7. Busqueda multi-semilla (misma funcion que el CLI) + minimizacion ----
     def una_semilla(seed):
-        args = SimpleNamespace(mutaciones=mutaciones, generaciones=generaciones, poblacion=poblacion, seed=seed)
         with _silencio():
             import random
             rng = random.Random(seed)
@@ -644,7 +642,7 @@ def main(argv=None):
         for r in resultados:
             escribir_reporte(r)
         md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
-        print(f"\nVEREDICTOS: " + ", ".join(f"{r['medio']}={r['veredicto']}" for r in resultados))
+        print("\nVEREDICTOS: " + ", ".join(f"{r['medio']}={r['veredicto']}" for r in resultados))
         print(f"Tabla comparativa: {md}\nDatos:            {js}")
         return 1 if any(r["veredicto"] == "FALLO" for r in resultados) else 0
 

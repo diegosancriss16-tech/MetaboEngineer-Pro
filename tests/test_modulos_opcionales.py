@@ -17,8 +17,9 @@ def test_equilibrator_api_faltante_mapa_sigue_disponible_y_se_avisa(monkeypatch,
 
     original = sys.modules.get("metabo_engineer")
     try:
-        if "metabo_engineer" in sys.modules:
-            del sys.modules["metabo_engineer"]
+        for mod in ("metabo_engineer", "modulo_termodinamica_v2"):
+            if mod in sys.modules:
+                del sys.modules[mod]
         importlib.import_module("metabo_engineer")
         import metabo_engineer as recargado
 

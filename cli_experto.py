@@ -14,13 +14,12 @@ from metabo_engineer import (
     cargar_modelo_universal,
     evaluar_bacteria,
     configurar_ambiente,
-    obtener_genes_no_esenciales,
     traducir_gen_uniprot,
     analisis_profundo,
     inyectar_ruta_heterologa
 )
 from medios import obtener_medio, obtener_curacion
-from metabo_engineer import (_anunciar_umbral, _taxon_uniprot, minimizar_diseno, construir_proveniencia,
+from metabo_engineer import (_taxon_uniprot, minimizar_diseno, construir_proveniencia,
                              _exportar_resultado_json, crecimiento_minimo, linea_base_wt, buscar_diseno)
 
 def build_parser() -> argparse.ArgumentParser:
