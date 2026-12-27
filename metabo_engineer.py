@@ -54,20 +54,26 @@ CACHE_SCHEMA = 2
 class ModeloNoViableError(RuntimeError):
     """El organismo silvestre (WT) no crece en el ambiente/medio configurado."""
 
-MODULOS_EXTERNOS_DISPONIBLES = False
+MAPA_DISPONIBLE = False
 try:
     from visualizador_universal import generar_mapa_universal
-    from modulo_termodinamica_v2 import analizar_termodinamica_universal
-    MODULOS_EXTERNOS_DISPONIBLES = True
+    MAPA_DISPONIBLE = True
 except ImportError:
-    pass
+    console.print("[yellow]WARN: pyvis no esta disponible; el mapa metabolico quedo desactivado.[/yellow]")
+
+TERMODINAMICA_DISPONIBLE = False
+try:
+    from modulo_termodinamica_v2 import analizar_termodinamica_universal
+    TERMODINAMICA_DISPONIBLE = True
+except ImportError:
+    console.print("[yellow]WARN: equilibrator-api no esta disponible; la termodinamica quedo desactivada.[/yellow]")
 
 REPORTE_DISPONIBLE = False
 try:
     from reporte_investigador import generar_documento_markdown
     REPORTE_DISPONIBLE = True
 except ImportError:
-    pass
+    console.print("[yellow]WARN: reporte_investigador no esta disponible; el reporte markdown quedo desactivado.[/yellow]")
 
 ORGANISMOS = {
     "1": {"nombre": "E. coli (core)", "id": "textbook"},
@@ -697,7 +703,7 @@ def _evolucionar(pool_genes, k, generaciones, pop_size, fitness_fn, crossover_sp
 
 
 def analizar_termodinamica_cepa(modelo, solucion, quimico):
-    if not MODULOS_EXTERNOS_DISPONIBLES: return
+    if not TERMODINAMICA_DISPONIBLE: return
     flujos = [(r, abs(v)) for r, v in solucion.fluxes.items() if abs(v) > UMBRAL_ACTIVO and not r.startswith("EX_")]
     flujos.sort(key=lambda x: x[1], reverse=True)
     reacciones = [quimico] + [r for r, v in flujos[:10]]
@@ -908,6 +914,7 @@ def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomas
                         "mu_minimo_exigido": FRACCION_CRECIMIENTO_MIN * mu_wt},
         "semilla": seed,
         "parametros_busqueda": parametros or {},
+        "termodinamica_disponible": TERMODINAMICA_DISPONIBLE,
     }
 
 
@@ -1117,7 +1124,7 @@ def analisis_integral(modelo, nombre_organismo, modelo_id, seed=None):
     console.print(f"[green]OK[/green] Mejor Cepa: {', '.join(mejor['genes'])} (Fitness FVA-min@100%: {mejor['fitness']:.4f})")
     analisis_profundo(modelo, gen_biomasa, mejor["genes"], quimico)
 
-    if MODULOS_EXTERNOS_DISPONIBLES:
+    if MAPA_DISPONIBLE:
         try: generar_mapa_universal(modelo_id, quimico)
         except Exception as e:
             logging.warning(f"No se pudo generar el mapa metabolico: {e}")

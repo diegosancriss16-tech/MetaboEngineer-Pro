@@ -344,7 +344,8 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         revision = [r for r in dependientes if r["revision_manual"]]
         legitimos = [r for r in dependientes if not r["artefacto_probable"] and not r["revision_manual"]]
         datos = {"disenos_analizados": len(analisis), "disenos_marcados": len(sospechosos), "disenos_dependientes": len(dependientes),
-                 "disenos_revision_manual": len(revision), "analisis": analisis}
+                 "disenos_revision_manual": len(revision), "analisis": analisis,
+                 "termodinamica_disponible": me.TERMODINAMICA_DISPONIBLE}
 
         def _txt(r):
             rx = min((x for x in r["reacciones"] if x["veredicto"] is not None), key=lambda x: x["persistencia"])

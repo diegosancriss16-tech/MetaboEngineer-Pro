@@ -32,6 +32,10 @@ def test_auditoria_completa_sobre_textbook():
     assert e["1"] == e["2"] == e["3"] == e["4"] == e["5"] == "OK"
     assert e["9"] == "OK"                                           # reproducibilidad
     assert "proveniencia" in res and res["proveniencia"]["modelo"]["id"] == "textbook"
+    assert res["proveniencia"]["termodinamica_disponible"] is False
+    c10 = next(c for c in res["checks"] if c["nombre"].startswith("10."))
+    if c10["datos"]:
+        assert c10["datos"]["termodinamica_disponible"] is False
 
 
 def test_modelo_muerto_falla_y_omite_el_resto_sin_caerse(modelo_textbook):
