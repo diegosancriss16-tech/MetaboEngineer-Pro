@@ -232,7 +232,10 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     def una_semilla(seed):
         args = SimpleNamespace(mutaciones=mutaciones, generaciones=generaciones, poblacion=poblacion, seed=seed)
         with _silencio():
-            mejor = metodo_ia(ctx["cfg"].copy(), quimico, args)
+            import random
+            rng = random.Random(seed)
+            res = me.buscar_diseno(ctx["cfg"].copy(), quimico, mutaciones, generaciones, poblacion, rng)
+            mejor = {"genes": res["genes_busqueda"], "fitness": res["fitness_busqueda"]}
         ev = evaluador_de("ia", ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
         exito = mejor["fitness"] > ctx["linea_base"] + TOL
         minimos = me.minimizar_diseno(mejor["genes"], ev) if exito else list(mejor["genes"])

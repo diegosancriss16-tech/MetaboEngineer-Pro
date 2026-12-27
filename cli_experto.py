@@ -24,7 +24,7 @@ from metabo_engineer import (
 )
 from medios import obtener_medio, obtener_curacion
 from metabo_engineer import (_anunciar_umbral, _taxon_uniprot, minimizar_diseno, construir_proveniencia,
-                             _exportar_resultado_json, crecimiento_minimo, linea_base_wt)
+                             _exportar_resultado_json, crecimiento_minimo, linea_base_wt, buscar_diseno)
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
@@ -53,20 +53,11 @@ def setup_logging():
     return log_file
 
 def metodo_ia(modelo, quimico, args):
-    gen_biomasa = _detectar_gen_biomasa(modelo)
-    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
-
-    # Pool ordenado + generador propio: el resultado depende SOLO de --seed, no del orden de los genes
-    # en el SBML ni de cuantas veces las librerias hayan consumido el generador global de random.
-    todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
-    mu_min = _anunciar_umbral(modelo, gen_biomasa)
-    cache = {}
-    return _evolucionar(
-        todos_los_genes, args.mutaciones, args.generaciones, args.poblacion,
-        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
-        crossover_split=3,
-        rng=random.Random(getattr(args, "seed", None)),
-    )
+    rng = random.Random(getattr(args, "seed", None))
+    res = buscar_diseno(modelo, quimico, getattr(args, "mutaciones", 4), args.generaciones, args.poblacion, rng, crossover_split=3)
+    mejor = {"genes": res["genes_busqueda"], "fitness": res["fitness_busqueda"]}
+    modelo._buscar_diseno_result = res
+    return mejor
 
 def metodo_optknock(modelo, quimico, args):
     gen_biomasa = _detectar_gen_biomasa(modelo)

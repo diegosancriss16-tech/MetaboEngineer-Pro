@@ -872,6 +872,31 @@ def minimizar_diseno(genes, fitness_fn, tol=1e-6, max_exhaustivo=8):
     return actuales
 
 
+def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=3, mutaciones=None):
+    if mutaciones is not None:
+        k = mutaciones
+    gen_biomasa = _detectar_gen_biomasa(modelo)
+    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+
+    todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
+    mu_min = _anunciar_umbral(modelo, gen_biomasa)
+    cache = {}
+    mejor = _evolucionar(
+        todos_los_genes, k, generaciones, poblacion,
+        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
+        crossover_split=crossover_split,
+        rng=rng,
+    )
+    linea_base = linea_base_wt(modelo, quimico, gen_biomasa)
+    genes_busqueda = list(mejor["genes"])
+    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min)
+    genes_minimos = minimizar_diseno(genes_busqueda, ev)
+    fitness = ev(genes_minimos)
+    return {"genes_busqueda": genes_busqueda, "genes_minimos": genes_minimos, "fitness": fitness,
+            "fitness_busqueda": mejor["fitness"],
+            "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": len(cache)}
+
+
 def _ruta_modelo_local(modelo_id):
     """Ruta del archivo del modelo, con el mismo orden de busqueda que cargar_modelo_universal (None si es bundle)."""
     modelo_id = str(modelo_id).strip()
