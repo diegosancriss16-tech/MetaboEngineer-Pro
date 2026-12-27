@@ -1450,3 +1450,96 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+def _detectar_biomasa(modelo):
+    for r in modelo.reactions:
+        if "biomass" in r.id.lower() or "growth" in r.id.lower():
+            return r.id
+    return None
+
+
+def analizar_sensibilidad(modelo, quimico, genes_diseno, captaciones=(5.0, 10.0, 15.0),
+                          fracciones_crecimiento=(0.05, 0.10, 0.25, 0.50),
+                          factores_atpm=(0.5, 1.0, 1.5)):
+    genes_diseno = list(genes_diseno)
+    modelo0 = modelo.copy()
+    gen_biomasa = _detectar_biomasa(modelo0)
+    carbon_rxn = "EX_glc__D_e" if "EX_glc__D_e" in [r.id for r in modelo0.reactions] else None
+    if carbon_rxn is None:
+        cands = [r for r in modelo0.exchanges if r.lower_bound < 0]
+        carbon_rxn = cands[0].id if cands else None
+    atpm_id = "ATPM" if "ATPM" in [r.id for r in modelo0.reactions] else None
+
+    def mu_wt(carbon_val, atpm_factor, base_model):
+        mc = base_model.copy()
+        with mc:
+            if carbon_rxn:
+                mc.reactions.get_by_id(carbon_rxn).lower_bound = -carbon_val
+            if atpm_id:
+                r = mc.reactions.get_by_id(atpm_id)
+                r.lower_bound = r.lower_bound * atpm_factor
+            mc.objective = gen_biomasa
+            sol = mc.optimize()
+            return float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
+
+    escenarios = []
+    base_carbon = 10.0
+    # captaciones
+    for c in captaciones:
+        mw = mu_wt(c, 1.0, modelo0)
+        mu_min = 0.10 * mw
+        mc = modelo0.copy()
+        with mc:
+            if carbon_rxn:
+                mc.reactions.get_by_id(carbon_rxn).lower_bound = -c
+            for g in genes_diseno:
+                mc.genes.get_by_id(g).knock_out()
+            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+            mc.objective = quimico
+            mc.objective_direction = "min"
+            sol = mc.optimize()
+            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
+            escenarios.append({"tipo": "captacion_carbono", "captacion": c, "mu_wt": mw,
+                              "produccion_garantizada": round(max(0.0, prod), 6),
+                              "supera_linea_base": prod > 0})
+    # fracciones
+    for f in fracciones_crecimiento:
+        mw = mu_wt(base_carbon, 1.0, modelo0)
+        mu_min = f * mw
+        mc = modelo0.copy()
+        with mc:
+            if carbon_rxn:
+                mc.reactions.get_by_id(carbon_rxn).lower_bound = -base_carbon
+            for g in genes_diseno:
+                mc.genes.get_by_id(g).knock_out()
+            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+            mc.objective = quimico
+            mc.objective_direction = "min"
+            sol = mc.optimize()
+            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
+            escenarios.append({"tipo": "fraccion_crecimiento", "fraccion": f, "mu_wt": mw,
+                              "produccion_garantizada": round(max(0.0, prod), 6),
+                              "supera_linea_base": prod > 0})
+    # atpm
+    for factor in factores_atpm:
+        mw = mu_wt(base_carbon, factor, modelo0)
+        mu_min = 0.10 * mw
+        mc = modelo0.copy()
+        with mc:
+            if carbon_rxn:
+                mc.reactions.get_by_id(carbon_rxn).lower_bound = -base_carbon
+            if atpm_id:
+                r = mc.reactions.get_by_id(atpm_id); r.lower_bound = r.lower_bound * factor
+            for g in genes_diseno:
+                mc.genes.get_by_id(g).knock_out()
+            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+            mc.objective = quimico
+            mc.objective_direction = "min"
+            sol = mc.optimize()
+            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
+            escenarios.append({"tipo": "atpm", "factor_atpm": factor, "mu_wt": mw,
+                              "produccion_garantizada": round(max(0.0, prod), 6),
+                              "supera_linea_base": prod > 0})
+    return {"escenarios": escenarios, "mu_wt": None, "mu_diseno": None,
+            "produccion_garantizada": None, "supera_linea_base": None}
+

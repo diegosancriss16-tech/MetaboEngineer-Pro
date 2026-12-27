@@ -723,6 +723,7 @@ def main(argv=None):
     p.add_argument("--sin-escaneo", action="store_true", help="Omite el escaneo exhaustivo de KO unicos")
     p.add_argument("--parejas", action="store_true", help="Anade el escaneo exhaustivo de parejas (mejor KO unico + cada gen)")
     p.add_argument("--parejas-completas", action="store_true", help="Anade el escaneo exhaustivo de parejas k=2 (optimo real de k=2) y lo compara con la busqueda (GA)")
+    p.add_argument("--sensibilidad", action="store_true", help="Ejecuta analisis de sensibilidad sobre el mejor diseno")
     a = p.parse_args(argv)
 
     mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
