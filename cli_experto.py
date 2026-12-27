@@ -40,6 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mutaciones", type=int, default=4)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--inyectar", action="store_true")
+    parser.add_argument("--parejas-completas", action="store_true",
+                        help="Ejecuta el escaneo exhaustivo de parejas k=2 (optimo exacto) y lo compara con el diseno del GA.")
     return parser
 
 def setup_logging():
@@ -156,6 +158,18 @@ def main():
         print(f"       {g:>15} | {nombre:<15} | {funcion[:50]}")
 
     metricas = None
+    if args.parejas_completas:
+        try:
+            gen_biomasa = _detectar_gen_biomasa(modelo)
+            res_pc = me.escanear_parejas_completas(modelo, args.quimico, gen_biomasa=gen_biomasa)
+            print(f"\n[INFO] Parejas exhaustivas (k=2): {res_pc['evaluadas']:,} pares evaluados, "
+                  f"mejor pareja = {', '.join(res_pc['mejor_pareja']['genes'])} = {res_pc['mejor_pareja']['fitness']:.4f} "
+                  f"({res_pc['superan_linea_base']} superan la linea base del WT)")
+            if metricas is None:
+                metricas = {}
+            metricas["parejas_completas"] = res_pc
+        except Exception as e:
+            print(f"[WARN] Parejas exhaustivas fallo: {e}")
     try:
         print("\n[INFO] Analisis profundo + termodinamica...")
         metricas = analisis_profundo(modelo, gen_biomasa, mejor["genes"], args.quimico)

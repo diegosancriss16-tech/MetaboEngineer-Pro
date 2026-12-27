@@ -1035,6 +1035,59 @@ def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaci
             "fallos_solver": cache.get("fallos_solver", 0)}
 
 
+def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, max_combinaciones=1_000_000):
+    """Escaneo exhaustivo no interactivo de parejas (k=2) sobre el pool de genes no esenciales.
+
+    Evalua TODAS las combinaciones de 2 genes del pool con `evaluar_bacteria` (contexto
+    reversible: NO copia el modelo en cada iteracion). Devuelve el ranking de las mejores
+    parejas que superan `linea_base + max(1e-6, 0.01 * abs(linea_base))`, junto con el
+    numero de pares evaluados. Lanza `ValueError` si `math.comb(len(pool), 2)` supera
+    `max_combinaciones`.
+    """
+    if gen_biomasa is None:
+        gen_biomasa = _detectar_gen_biomasa(modelo)
+    m = modelo.copy()
+    if quimico not in m.reactions:
+        raise ValueError(f"El quimico objetivo '{quimico}' no existe en el modelo.")
+    m.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+    if mu_min is None:
+        mu_min = crecimiento_minimo(m, gen_biomasa)
+
+    pool = sorted(obtener_genes_no_esenciales(m, gen_biomasa))
+    n = math.comb(len(pool), 2) if len(pool) >= 2 else 0
+    if n > max_combinaciones:
+        raise ValueError(
+            f"Demasiadas combinaciones de parejas (k=2): {n:,} combinaciones sobre "
+            f"{len(pool)} genes no esenciales exceden max_combinaciones={max_combinaciones:,}. "
+            "Reduce max_combinaciones o filtra mas agresivamente el pool de candidatos."
+        )
+
+    linea_base = linea_base_wt(m, quimico, gen_biomasa)
+    umbral = linea_base + max(1e-6, 0.01 * abs(linea_base))
+
+    resultados = []
+    for combo in itertools.combinations(pool, 2):
+        fitness = evaluar_bacteria(m, list(combo), quimico, gen_biomasa, mu_min=mu_min)
+        resultados.append({"genes": list(combo), "fitness": fitness})
+
+    resultados.sort(key=lambda r: (-r["fitness"], tuple(r["genes"])))
+    superan = [r for r in resultados if r["fitness"] > umbral]
+
+    return {
+        "linea_base": linea_base,
+        "umbral": umbral,
+        "evaluadas": n,
+        "pool": len(pool),
+        "superan_linea_base": len(superan),
+        "top10": [{"genes": r["genes"], "fitness": round(r["fitness"], 6)} for r in resultados[:10]],
+        "parejas": [{"genes": r["genes"], "fitness": round(r["fitness"], 6)} for r in superan],
+        "mejor_pareja": (
+            {"genes": resultados[0]["genes"], "fitness": round(resultados[0]["fitness"], 6)}
+            if resultados else None
+        ),
+    }
+
+
 def _diseno_supera_linea_base(res, tolerancia=1e-6):
     """True si el diseno (ya minimizado) supera la linea base del WT por mas de `tolerancia`."""
     return res["fitness"] > res.get("linea_base", 0.0) + tolerancia

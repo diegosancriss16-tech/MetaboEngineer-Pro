@@ -89,7 +89,8 @@ def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
 
 
 def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semillas=10, generaciones=10,
-            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False):
+            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False,
+            parejas_completas=False):
     """Ejecuta la auditoria completa y devuelve un dict con los chequeos, los datos y el veredicto.
 
     `modelo` permite inyectar un modelo ya cargado (pruebas); si es None se carga con cargar_modelo_universal.
@@ -459,14 +460,40 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         if mb is not None and mb < mejor_f - TOL:
             return AVISO, det + f" La busqueda ({mb:.4f}) NO alcanzo esa pareja: presupuesto insuficiente.", datos
         return OK, det, datos
+    def parejas_exhaustivas_completas():
+        filas = ctx.get("filas")
+        if not filas:
+            return OMITIDO, "requiere el chequeo 7 (busqueda multi-semilla)", {}
+        with _silencio():
+            res = me.escanear_parejas_completas(ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
+        mejor_ga = max((f["fitness_minimo"] for f in filas), default=0.0)
+        mejor = res["mejor_pareja"]
+        datos = {"evaluadas": res["evaluadas"], "pool": res["pool"], "linea_base_wt": res["linea_base"],
+                 "umbral": res["umbral"], "superan_linea_base": res["superan_linea_base"],
+                 "mejor_pareja": mejor, "top10": res["top10"], "mejor_busqueda": mejor_ga,
+                 "parejas": res["parejas"]}
+        det = (f"{res['evaluadas']:,} parejas (k=2) evaluadas sobre {res['pool']} genes no esenciales; "
+               f"mejor pareja = {', '.join(mejor['genes'])} = {mejor['fitness']:.4f} "
+               f"({res['superan_linea_base']} superan la linea base del WT). ")
+        if mejor is not None and mejor["fitness"] > mejor_ga + TOL:
+            det += f"La busqueda ({mejor_ga:.4f}) NO alcanzo el optimo exacto de parejas ({mejor['fitness']:.4f})."
+            return AVISO, det, datos
+        return OK, det + f"La busqueda iguala o supera el optimo exacto ({mejor_ga:.4f}).", datos
     if parejas:
         if ctx.get("escaneo"):
             registrar(_ejecutar("12. Parejas exhaustivas con el mejor KO unico", pareja_exhaustiva))
         else:
             registrar(_omitido("12. Parejas exhaustivas con el mejor KO unico", "requiere el escaneo de KO unicos (chequeo 6)"))
 
+    if parejas_completas:
+        if ctx.get("escaneo"):
+            registrar(_ejecutar("13. Parejas exhaustivas completas (k=2)", parejas_exhaustivas_completas))
+        else:
+            registrar(_omitido("13. Parejas exhaustivas completas (k=2)", "requiere el escaneo de KO unicos (chequeo 6)"))
+
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
-                  "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas}
+                  "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas,
+                  "parejas_completas": parejas_completas}
     return _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
 
 
@@ -557,6 +584,17 @@ def escribir_reporte(resultado, directorio="reportes"):
             L += [f"## Parejas exhaustivas con {d['gen_base']}", "", "| Socio | Fitness | mu / mu(WT) |", "|---|---|---|"]
             L += [f"| {t['gen']} | {t['fitness']:.4f} | {t['fraccion_mu_wt']:.2f} |" for t in d["top10"]]
             L.append("")
+        if c["nombre"].startswith("13.") and d:
+            L += ["## Parejas exhaustivas completas (k=2)", "",
+                  f"- Pares evaluados: {d['evaluadas']:,} (k=2 sobre {d['pool']} genes no esenciales)",
+                  f"- Linea base WT: {d['linea_base_wt']:.4f} | umbral de mejora: {d['umbral']:.4f}",
+                  f"- Parejas que superan la linea base: {d['superan_linea_base']}",
+                  f"- Mejor pareja (optimo exacto): {', '.join(d['mejor_pareja']['genes'])} = {d['mejor_pareja']['fitness']:.4f}",
+                  f"- Mejor diseno encontrado por la busqueda (GA): {d['mejor_busqueda']:.4f}", ""]
+            if d.get("top10"):
+                L += ["| Pareja | Fitness | Supera linea base |", "|---|---|---|"]
+                L += [f"| { '+'.join(t['genes']) } | {t['fitness']:.4f} | {'si' if t['fitness'] > d['umbral'] else 'no'} |" for t in d["top10"]]
+                L.append("")
         if c["nombre"].startswith("7.") and d.get("por_semilla"):
             lo, hi = d["ic95_tasa_exito"]
             L += ["## Busqueda por semilla", "",
@@ -684,6 +722,7 @@ def main(argv=None):
     p.add_argument("--mutaciones", type=int, default=4)
     p.add_argument("--sin-escaneo", action="store_true", help="Omite el escaneo exhaustivo de KO unicos")
     p.add_argument("--parejas", action="store_true", help="Anade el escaneo exhaustivo de parejas (mejor KO unico + cada gen)")
+    p.add_argument("--parejas-completas", action="store_true", help="Anade el escaneo exhaustivo de parejas k=2 (optimo real de k=2) y lo compara con la busqueda (GA)")
     a = p.parse_args(argv)
 
     mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
@@ -696,7 +735,7 @@ def main(argv=None):
         print(f"COMPARACION DE MEDIOS: {a.modelo} -> {a.quimico} ({a.ambiente}), {len(nombres)} medios x {a.semillas} semillas")
         resultados = comparar_medios(a.modelo, a.quimico, a.ambiente, nombres, progreso=mostrar, semillas=a.semillas,
                                      generaciones=a.generaciones, poblacion=a.poblacion, mutaciones=a.mutaciones,
-                                     escaneo=not a.sin_escaneo, parejas=a.parejas, nombre_curacion=a.curacion)
+                                      escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, nombre_curacion=a.curacion)
         for r in resultados:
             escribir_reporte(r)
         md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
@@ -706,7 +745,7 @@ def main(argv=None):
 
     print(f"AUDITORIA: {a.modelo} -> {a.quimico} ({a.ambiente}), {a.semillas} semillas\n")
     res = auditar(a.modelo, a.quimico, a.ambiente, a.medio, a.semillas, a.generaciones, a.poblacion, a.mutaciones,
-                  escaneo=not a.sin_escaneo, parejas=a.parejas, progreso=mostrar, nombre_curacion=a.curacion)
+                   escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, progreso=mostrar, nombre_curacion=a.curacion)
     md, js = escribir_reporte(res)
     print(f"\nVEREDICTO: {res['veredicto']}\nReporte: {md}\nDatos:   {js}")
     return 1 if res["veredicto"] == "FALLO" else 0
