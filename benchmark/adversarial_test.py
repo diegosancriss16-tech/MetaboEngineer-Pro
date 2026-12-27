@@ -2,7 +2,7 @@
 r"""
 PRUEBAS ADVERSARIALES Fase 1 - v0.2.1 (Actualizado para reconocer S3)
 """
-import sys, time, traceback, io
+import sys, time, io
 from contextlib import redirect_stdout
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

@@ -4,10 +4,6 @@ import importlib
 import sys
 import types
 
-import pytest
-
-import metabo_engineer as me
-
 
 def test_equilibrator_api_faltante_mapa_sigue_disponible_y_se_avisa(monkeypatch, capsys):
     # pyvis tambien falta en este entorno; lo finjimos para aislar la falta de equilibrator-api

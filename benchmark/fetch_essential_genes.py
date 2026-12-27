@@ -1,5 +1,4 @@
 import pandas as pd
-import requests
 from pathlib import Path
 
 def main():

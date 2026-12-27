@@ -1,6 +1,5 @@
 """evaluar_bacteria usa un contexto reversible (rapido) en vez de copiar el modelo: debe dar lo mismo y no dejar rastro."""
 import random
-import shutil  # noqa: F401
 from pathlib import Path
 
 import cobra

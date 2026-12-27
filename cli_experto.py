@@ -18,7 +18,6 @@ from metabo_engineer import (
     genes_candidatos_activos,
     configurar_ambiente,
     obtener_genes_no_esenciales,
-    get_organism_id,
     traducir_gen_uniprot,
     analisis_profundo,
     inyectar_ruta_heterologa

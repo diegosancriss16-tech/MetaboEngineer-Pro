@@ -28,8 +28,7 @@ requests>=2.28.0
 # --- Interfaz de terminal ---
 rich>=13.0.0
 
-# --- Interfaz web (opcional; aun no incluida en el repositorio) ---
-streamlit>=1.30.0
+# --- Interfaz web (opcional; instalar con: pip install metaboengineer[web]) ---
 
 # --- Testing (opcional, para tests/) ---
 pytest>=7.4.0

@@ -3,7 +3,6 @@
 Antes de esta revision: un WT sin crecimiento daba fitness -1e6 / [] / 0.0 en silencio, y un organismo
 lento (mu < 0.05 h-1) rechazaba incluso knockouts neutros por un umbral absoluto.
 """
-import cobra
 import pytest
 from cobra.flux_analysis import single_gene_deletion
 
