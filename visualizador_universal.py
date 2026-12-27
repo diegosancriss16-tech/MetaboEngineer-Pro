@@ -1,6 +1,3 @@
-﻿import warnings
-warnings.filterwarnings("ignore")
-
 import os
 import networkx as nx
 from pyvis.network import Network

@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import math
 from pathlib import Path
 from unittest.mock import patch

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Validacion de esencialidad: modelo vs datos experimentales (Keio).
 Version corregida segun revision-base:

@@ -1,6 +1,4 @@
-import warnings
 import logging
-warnings.filterwarnings("ignore")
 
 import os
 import requests

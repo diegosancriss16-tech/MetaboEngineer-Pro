@@ -10,9 +10,6 @@ MetaboEngineer Pro v0.3.0
 [FIX-5] Alias optknock_exacto_milp restaurado (compatibilidad) y textos honestos.
 """
 
-import warnings
-warnings.filterwarnings("ignore")
-
 from cobra import Reaction, Metabolite
 from cobra.io import load_model, read_sbml_model, write_sbml_model
 from cobra.flux_analysis import flux_variability_analysis as fva, single_gene_deletion

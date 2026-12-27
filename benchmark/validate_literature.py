@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Validacion con literatura (Jantama et al. 2008).
 Commit 3 (revision-base):

@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 import time
 import math
 import argparse

@@ -21,7 +21,6 @@ import os
 import statistics
 import sys
 import time
-import warnings
 from collections import Counter
 from datetime import datetime
 from types import SimpleNamespace
@@ -607,7 +606,6 @@ def escribir_comparacion(resultados, modelo_id, quimico, directorio="reportes"):
 
 
 def main(argv=None):
-    warnings.filterwarnings("ignore")
     p = argparse.ArgumentParser(prog="auditoria.py", description="Auditoria de MetaboEngineer Pro sobre un modelo y un producto.")
     p.add_argument("-m", "--modelo", required=True)
     p.add_argument("-q", "--quimico", required=True, help="ID del intercambio del producto, p. ej. EX_ac_e")

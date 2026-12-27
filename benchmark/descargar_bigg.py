@@ -1,4 +1,4 @@
-﻿from cobra.io import load_model, write_sbml_model
+from cobra.io import load_model, write_sbml_model
 
 print("Descargando iJN1463 desde la API de BiGG...")
 try:

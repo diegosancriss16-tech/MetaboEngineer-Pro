@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 r"""
 PRUEBAS ADVERSARIALES Fase 1 - v0.2.1 (Actualizado para reconocer S3)
 """

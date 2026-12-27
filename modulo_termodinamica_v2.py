@@ -1,6 +1,4 @@
 import re
-import warnings
-warnings.filterwarnings("ignore")
 
 from equilibrator_api import ComponentContribution, Q_
 from rich.console import Console
