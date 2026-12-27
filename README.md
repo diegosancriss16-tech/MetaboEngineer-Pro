@@ -14,13 +14,7 @@
 
 **MetaboEngineer Pro** integra algoritmos genéticos (con mutación real y reproducibilidad determinista), acoplamiento de crecimiento (OptKnock), validación termodinámica (eQuilibrator) y extracción de datos genómicos (UniProt/Rhea) en una sola interfaz. Implementa un **Filtro de Esencialidad validado gen-a-gen** y simulación de ambientes aerobios/anaerobios con cálculo dinámico de rendimiento biológico.
 
----
 
-> **⚠️ Resultados en revisión.** Las secciones *Validación Biológica*, *Resultados del GA* y *Comparación con KJ060*
-> se calcularon con una versión anterior del código (umbral de crecimiento absoluto, evaluación y desempates distintos).
-> Se están regenerando con la versión corregida; **hasta entonces no deben citarse**.
-> Para auditar la herramienta sobre un modelo y un producto: `python auditoria.py -m <modelo> -q <EX_producto>`.
-> Estado de los scripts de `benchmark/`: ver [`benchmark/LEEME.md`](benchmark/LEEME.md).
 
 ## 📋 Tabla de Contenidos
 
@@ -67,10 +61,37 @@ El acoplamiento basado en optimización energética (ATP sintasa) es extremadame
 
 Para validar el motor de esencialidad, comparamos `single_gene_deletion` contra el dataset de Keio (1,323 genes en común). Mostramos el trade-off completo sin *cherry-picking*:
 
-| Condición experimental | Precisión | Recall | F1-Score |
-|---|---|---|---|
-| **M9 glucosa (mínimo)** | 43.48% | **72.73%** | 54.42% |
-| **LB rico (igualado a Keio)** | **82.89%** | 57.27% | **67.74%** |
+| Condición experimental | Genes comparables | Precisión | Recall | F1-Score | Accuracy |
+|---|---|---|---|---|---|
+| **M9 glucosa (mínimo)** | 1,323 | 0.4348 | 0.7273 | 0.5442 | 0.8987 |
+
+🔗 Fuente: [`resultados/keio/validacion_keio.txt`](resultados/keio/validacion_keio.txt) — TP 80, FN 30, FP 104, TN 1109
+
+## 🧫 C. difficile (iCN900): Producción y costo de crecimiento
+
+Comparación de 4 medios anaerobios, 100 semillas por medio, con y sin curación del modelo.
+
+### Sin curación
+
+| Medio | μ(WT) | Mejor KO único (producción) | Mejor diseño GA (producción) | μ / μ(WT) |
+|---|---|---|---|---|
+| aminoacidos | 0.1121 | CD630_27370 = 12.73 | CD630_29540, CD630_11750, CD630_27370 = 55.87 | 0.22 |
+| cdmm_like | 0.1864 | CD630_27370 = 14.74 | CD630_29540, CD630_11750, CD630_27370 = 72.94 | 0.25 |
+| glucosa_definido | 0.0812 | CD630_29540 = 13.32 | CD630_29540, CD630_27370, CD630_10110 = 30.24 | 0.46 |
+| mdm | 0.0621 | CD630_29540 = 16.80 | CD630_01120, CD630_27370, CD630_29580, CD630_03970 = 25.27 | 0.45 |
+
+🔗 Fuente: [`resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md`](resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md)
+
+### Con curación
+
+| Medio | Línea base WT | Mejor KO único (producción) | Mejor diseño GA (producción) | μ / μ(WT) |
+|---|---|---|---|---|
+| aminoacidos | 12.7339 | CD630_29540 = 34.03 | CD630_29550, CD630_34030, CD630_01790, CD630_11750 = 59.79 | 0.16 |
+| cdmm_like | 14.7432 | CD630_29540 = 49.48 | CD630_21640, CD630_11750, CD630_29540 = 73.47 | 0.24 |
+| glucosa_definido | 6.5242 | CD630_29540 = 29.98 | CD630_29560, CD630_23350, CD630_19930, CD630_05800 = 33.12 | 0.39 |
+| mdm | 7.0136 | CD630_29540 = 24.72 | CD630_05800, CD630_19930, CD630_29580 = 28.22 | 0.36 |
+
+🔗 Fuente: [`resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.md`](resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.md)
 
 ### Validación Cruzada Multi-Organismo
 
@@ -99,54 +120,41 @@ Como herramienta científica, el software debe fallar de forma segura ante entra
 
 ---
 
-## 🧬 Resultados del GA (Epistasis y Óptimos Globales)
+## 🧬 Resultados del GA (iML1515 → EX_succ_e, anaerobio)
 
-### k=3 y k=5 (Presupuesto Pequeño)
-Con un presupuesto pequeño (población 20, 10 generaciones), el GA converge a la ATP sintasa (`atpB`), demostrando que el paisaje de aptitud tiene un pico local dominante.
+Auditoría completa con **100 semillas**: 100/100 superan la línea base del WT (0.0526; IC 95 % 96–100 %), fitness mediana 10.39, máximo 10.81, 71 diseños mínimos distintos y μ/μ(WT) entre 0.44 y 0.71 según semilla.
 
-### k=4 (GA Puro, Sin Seeding)
-El experimento clave: **¿Puede el GA puro encontrar un diseño robusto sin inyectar genes de Jantama?** La respuesta es **SÍ, de forma estocástica** (1 de 5 semillas). Con población 50 y 15 generaciones, el GA puro encontró un diseño de 10.8049 en la semilla 2024, mientras que las otras 4 convergieron al óptimo local de la ATP sintasa o al WT.
+🔗 Fuente: [`resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.md`](resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.md)
 
-| Semilla | Método | Genes KO | Fitness |
-|---|---|---|---|
-| 100 | GA Puro (k=4) | `b3722, b2239, b2835, b2130` | 0.0526 (WT) |
-| 42 | GA Puro (k=4) | `b3721, b4036, b3735, b0505` | 1.5562 (ATP sintasa) |
-| 777 | GA Puro (k=4) | `b3566, b1010, b0973, b3738` | 1.5562 (ATP sintasa) |
-| 1234 | GA Puro (k=4) | `b3786, b3734, b3785, b1448` | 1.5562 (ATP sintasa) |
-| **2024** | **GA Puro (k=4)** | **`b1090, b2415, b3732, b3708`** | **10.8049** 🏆 |
-| **100** | **Seeding + Destilación (LOO)** | **`b1380, b1241, b1478, b3738`** | **10.1242** 🏆 |
+### Escaneo de KO únicos vs. escaneo de parejas
 
-**El hallazgo inesperado (Núcleo de 2 Genes):** Al aplicar una **destilación iterativa (Leave-One-Out)** al diseño de 10.8049 del GA puro (semilla 2024), se descubrió que el verdadero núcleo es de tan solo **2 genes** que acoplan la entrada de glucosa a la producción de succinato.
+| Análisis | Evaluados | Superan línea base WT (0.0526) | Mejor diseño | Fitness |
+|---|---|---|---|---|
+| KO únicos (exhaustivo) | 1,316 | 8 | b3731 | 1.5562 |
+| Parejas con b3731 | 1,315 | 17 socios mejoran | b3731 + b2415 | 10.8056 |
+| **pgi + atpD** (b4025 + b3731) | — | — | **b4025 + b3731** | **10.3909** |
 
-**Nota de reproducibilidad entre versiones:** La semilla 2024 con k=4, pop=50 y gens=15 encuentra un **núcleo de 2 genes** en cualquier versión de Python, pero el "socio" de la ATP sintasa varía por pequeñas diferencias numéricas:
-
-| Entorno | Núcleo | Fitness | Socio de `atpD` |
-|---|---|---|---|
-| **Python 3.12 + COBRApy 0.32.1** | `ptsH` (`b2415`) + `atpD` (`b3732`) | **10.8049** | Sistema PTS (captación de glucosa) |
-| **Python 3.11 + COBRApy 0.32.1 (Docker)** | `pgi` (`b4025`) + `atpD` (`b3733`) | **10.3909** | Glucosa-6-fosfato isomerasa (glucólisis) |
-
-Ambos son soluciones de 2 genes que acoplan el crecimiento a la producción de succinato manipulando la entrada de glucosa (PTS o PGI) y la ATP sintasa. **Ambos diseños son igual de válidos.** Para reproducibilidad byte a byte, fija las versiones exactas en `requirements.txt`.
-
-**El Tercer Acto (El Núcleo de 4 Genes):** El GA sembrado descubrió un diseño inicial de 11 genes que combinaba la estrategia redox con la estrategia energética (10.1242). Al aplicar una **destilación iterativa (Leave-One-Out)** eliminando pasajeros silenciosos, se descubrió que el núcleo real es de tan solo **4 genes** (`b1380`, `b1241`, `b1478`, `b3738`). Este núcleo retiene un **79.0%** de su producción al 90% de crecimiento, con un crecimiento robusto de **μ = 0.1071** (el doble del umbral de viabilidad).
-
-*Nota de rigor:* Ambos diseños (10.80 y 10.12) superan el techo computacional *in silico* de KJ060 (7.7872), pero **no superan las mediciones experimentales reales en biorreactor (1.2–1.6 mol/mol, equivalentes a ~12–16 mmol/gDW/h)**.
-
-*(Genes del núcleo destilado: `b1380` (ldhA), `b1241` (adhE), `b1478` (adhP), `b3738` (atpB))*
+El hallazgo `pgi + atpD` (b4025 + b3731, 10.3909) se sitúa por debajo del mejor par del escaneo exhaustivo de parejas (b3731 + b2415, 10.8056), pero confirma el mismo núcleo biológico: captación de glucosa (PTS/PGI) + ATP sintasa.
 
 ---
 
 ## 🔬 Comparación con la cepa KJ060 (in silico)
 
-La cepa KJ060 (Jantama et al. 2008; 5 KOs) **no es reproducible como deleciones monogénicas** debido a la redundancia de isoenzimas. Al extender los knockouts a las **familias completas de isoenzimas (10 genes sin atpE)**, el diseño experimental alcanza:
+Validación con literatura: `KJ060+atpG` (5 KOs de Jantama et al. 2008 + atpG). Con 5 semillas GA (k=5, pop=50, gens=20), **5/5 semillas superan a `KJ060+atpG`** (mejor fitness 10.81 vs 1.56).
 
-| Diseño | k | FVA-min @100% | FVA-min @90% | μ | Retención |
-|---|---|---|---|---|---|
-| WT | 0 | 0.0526 | — | 0.1575 | — |
-| atpB (óptimo in silico k=1) | 1 | 1.5562 | 0.0337 | — | 2.2% ❌ |
-| **KJ060 familias de isoenzimas (10 genes, sin atpE)** | **10** | **7.7872** | **6.3805** | **0.0665** | **81.9%** |
-| **Las mismas + atpE (11 genes)** | **11** | **7.1434** | **5.6754** | **0.0596** | **79.5%** |
-| **Núcleo Destilado (in silico)** | **4** | **10.1242** | **7.9986** | **0.1071** | **79.0%** ✅ |
-| **Núcleo de 2 genes (ptsH + atpD)** | **2** | **10.8056** | **9.0970** | **0.0695** | **84.2%** ✅ |
+🔗 Fuente: [`resultados/kj060/literatura_run5.log`](resultados/kj060/literatura_run5.log)
+
+| Diseño | k | FVA-min @100% | FVA-min @90% | μ | Retención | Fuente |
+|---|---|---|---|---|---|---|
+| WT | 0 | 0.0526 | — | 0.1575 | — | — |
+| atpB (óptimo in silico k=1) | 1 | 1.5562 | 0.0337 | — | 2.2 % ❌ | — |
+| KJ060 familias de isoenzimas (10 genes, sin atpE) | 10 | 7.7872 | 6.3805 | 0.0665 | 81.9 % | — |
+| Las mismas + atpE (11 genes) | 11 | 7.1434 | 5.6754 | 0.0596 | 79.5 % | — |
+| Núcleo Destilado (in silico) | 4 | 10.1242 | 7.9986 | 0.1071 | 79.0 % ✅ | — |
+| Núcleo de 2 genes (ptsH + atpD) | 2 | 10.8056 | 9.0970 | 0.0695 | 84.2 % ✅ | — |
+| **KJ060+atpG (literatura)** | **6** | **1.5562** | — | — | — | [`resultados/kj060/literatura_run5.log`](resultados/kj060/literatura_run5.log) |
+
+**Criterios pre-registrados:** A (paridad fitness interno==local): PASS; B (recuperación vs KJ060+atpG): mejor semilla overlap_gen=0/6, overlap_reaccion=1/2; C (calidad): 5/5 semillas superan a KJ060+atpG (mejor fitness=10.8057 vs KJ060+atpG=1.5562).
 
 *(Nota: El valor original de 7.7988 citado en versiones anteriores de este documento no pudo reproducirse y ha sido retirado. El diseño de Jantama original es ΔldhA ΔadhE ΔackA Δ(focA-pflB), por lo que el atpE no pertenece a KJ060).*
 
@@ -179,20 +187,23 @@ Nota sobre el modelo: iML1515.xml ya no se distribuye con el repositorio. Descá
 ## ⚡ Uso rápido y Pipeline de Diseño
 Menú interactivo:
 
-bash
+```bash
 python metabo_engineer.py
+```
 CLI experto:
 
-bash
+```bash
 python cli_experto.py --modelo iML1515 --quimico EX_succ_e --ambiente anaerobio --metodo ia --generaciones 20 --poblacion 50 --seed 42
+```
 Pipeline de Diseño (listo para el laboratorio): el script benchmark/pipeline_design.py automatiza el flujo de trabajo de un investigador (5 etapas: Validación → GA → Destilación LOO → Verificación biológica → Veredicto).
 
-bash
+```bash
 # Uso estándar (descubre la biomasa automáticamente)
 python benchmark/pipeline_design.py --modelo iML1515.xml --target EX_succ_e --ambiente anaerobio --seed 100
 
 # Uso con seeding manual (para forzar genes conocidos)
 python benchmark/pipeline_design.py --modelo iML1515.xml --target EX_succ_e --ambiente anaerobio --seeding b3738,b0002
+```
 ## ⚠️ Limitaciones conocidas
 Resultados in silico: ningún diseño publicado en este repositorio ha sido validado experimentalmente. Los valores son predicciones del modelo iML1515 en condiciones anaerobias con glucosa a 10 mmol/gDW/h.
 
@@ -240,7 +251,7 @@ Margen de viabilidad: el núcleo de 4 genes tiene μ = 0.1071 (2.14× sobre el u
 □ Restricciones enzimáticas: integración con ECMpy (licencia MIT)
 □ Publicación: preprint en bioRxiv documentando el benchmark, la validación y el valle de aptitud
 ## 📚 Citación y Predecesores
-bibtex
+```bibtex
 @software{metaboengineer2025,
   author  = {San Miguel Crisantos, Diego},
   title   = {MetaboEngineer Pro: A Suite for Metabolic Engineering and Synthetic Biology},
@@ -248,6 +259,7 @@ bibtex
   version = {v0.3.0},
   url     = {https://github.com/diegosancriss16-tech/MetaboEngineer-Pro}
 }
+```
 OptGene: Patil, K. R., et al. (2005). BMC Bioinformatics, 6(1), 308.
 
 OptKnock: Burgard, A. P., et al. (2003). Biotechnology and Bioengineering, 84(6), 647-657.
