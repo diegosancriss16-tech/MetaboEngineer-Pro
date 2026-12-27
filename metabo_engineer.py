@@ -34,7 +34,7 @@ from rich.progress import track
 from rich.panel import Panel
 
 from organismos import get_organism_id, taxon_conocido
-from medios import obtener_medio
+from medios import obtener_medio, obtener_curacion, listar_curaciones, listar_medios
 
 console = Console()
 
@@ -897,6 +897,96 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
             "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": len(cache)}
 
 
+def _diseno_supera_linea_base(res, tolerancia=1e-6):
+    """True si el diseno (ya minimizado) supera la linea base del WT por mas de `tolerancia`."""
+    return res["fitness"] > res.get("linea_base", 0.0) + tolerancia
+
+
+def _rechazar_diseno_en_linea_base(res, metodo):
+    linea_base = res.get("linea_base", 0.0)
+    console.print(f"\n[yellow]WARN[/yellow] {metodo.upper()} no supera la linea base del WT "
+                  f"({linea_base:.4f} mmol/gDW/h; el organismo silvestre ya produce eso): "
+                  f"fitness={res['fitness']:.4f}. No hay diseno que analizar. "
+                  "Prueba con mas generaciones, poblacion o genes a apagar.")
+
+
+def _finalizar_diseno(modelo, modelo_id, quimico, res, metodo, seed, parametros_extra=None,
+                      generar_mapa=False):
+    """Valida el umbral y hace el post-proceso de un diseno de buscar_diseno.
+
+    No anuncia exito ni analiza si el diseno minimizado no supera la linea base del WT por
+    mas de 1e-6. Devuelve {"genes", "fitness", "linea_base", "exito"}.
+    """
+    genes = list(res["genes_minimos"])
+    fitness = float(res["fitness"])
+    linea_base = float(res.get("linea_base", 0.0))
+    if fitness <= -1e5:
+        console.print("\n[red]ERROR[/red] Ningun diseno conservo el crecimiento minimo exigido "
+                      "(fitness = -1e6). Reduce los genes a apagar o revisa el medio.")
+        return {"genes": [], "fitness": fitness, "linea_base": linea_base, "exito": False}
+    if not _diseno_supera_linea_base(res):
+        _rechazar_diseno_en_linea_base(res, metodo)
+        return {"genes": genes, "fitness": fitness, "linea_base": linea_base, "exito": False}
+
+    console.print(f"\n[green]OK[/green] {metodo.upper()} completado. Fitness (FVA-min@100%): "
+                  f"{fitness:.4f} | linea base del WT: {linea_base:.4f}\n")
+
+    id_uniprot = _taxon_uniprot(modelo_id)
+    tabla = Table(title="Genes a apagar (Knockouts)")
+    tabla.add_column("ID (BiGG)", style="cyan")
+    tabla.add_column("Nombre Real", style="magenta")
+    tabla.add_column("Funcion Proteica", style="green")
+    for g in genes:
+        if g in modelo.genes:
+            nombre_local = modelo.genes.get_by_id(g).name
+            nombre_real, funcion = (nombre_local, "Modelo local") if (nombre_local and nombre_local != g) else traducir_gen_uniprot(g, id_uniprot)
+            tabla.add_row(g, nombre_real, funcion[:50] + "..." if len(funcion) > 50 else funcion)
+        else:
+            tabla.add_row(g, "Desconocido", "No en modelo")
+    console.print(tabla)
+
+    if REPORTE_DISPONIBLE:
+        try: generar_documento_markdown(modelo, modelo_id, quimico, genes, fitness)
+        except Exception as e: console.print(f"[yellow]WARN[/yellow] Reporte fallo: {e}")
+    try: _exportar_resultado_json(modelo_id, quimico, metodo, genes, fitness, seed, parametros_extra or {})
+    except Exception as e:
+        logging.warning(f"No se pudo exportar el resultado JSON: {e}")
+    analisis_profundo(modelo, _detectar_gen_biomasa(modelo), genes, quimico)
+
+    if generar_mapa:
+        if MAPA_DISPONIBLE:
+            try: generar_mapa_universal(modelo_id, quimico)
+            except Exception as e:
+                logging.warning(f"No se pudo generar el mapa metabolico: {e}")
+
+    return {"genes": genes, "fitness": fitness, "linea_base": linea_base, "exito": True}
+
+
+def _seleccionar_medio_y_curacion(modelo_id):
+    """Pide medio y curacion al arrancar el menu. Devuelve los arg. para configurar_ambiente."""
+    opciones_medio = listar_medios(modelo_id)
+    if opciones_medio:
+        default = obtener_medio(modelo_id)[0]
+        nombre = Prompt.ask("Medio de cultivo", choices=opciones_medio + ["archivo"], default=default)
+        if nombre == "archivo":
+            nombre_medio, medio = None, None
+        else:
+            nombre_medio, medio = obtener_medio(modelo_id, nombre)
+    else:
+        nombre_medio, medio = None, None
+
+    opciones_curacion = listar_curaciones(modelo_id)
+    if opciones_curacion:
+        nombre = Prompt.ask("Curacion de reacciones", choices=opciones_curacion + ["ninguna"], default="ninguna")
+        if nombre == "ninguna":
+            nombre_curacion, curacion = None, None
+        else:
+            nombre_curacion, curacion = obtener_curacion(modelo_id, nombre)
+    else:
+        nombre_curacion, curacion = None, None
+    return nombre_medio, medio, nombre_curacion, curacion
+
+
 def _ruta_modelo_local(modelo_id):
     """Ruta del archivo del modelo, con el mismo orden de busqueda que cargar_modelo_universal (None si es bundle)."""
     modelo_id = str(modelo_id).strip()
@@ -967,57 +1057,17 @@ def mostrar_historial():
 
 
 def disenar_cepa_ia(modelo, nombre_organismo, modelo_id, seed=None):
-    rng = random.Random(seed)
     quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
     if quimico not in modelo.reactions: return
 
-    gens = IntPrompt.ask("Generaciones", default=10); pop_size = IntPrompt.ask("Poblacion", default=20); mutaciones = IntPrompt.ask("Genes a apagar", default=4)
-    gen_biomasa = _detectar_gen_biomasa(modelo)
-    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+    gens = IntPrompt.ask("Generaciones", default=10)
+    pop_size = IntPrompt.ask("Poblacion", default=20)
+    mutaciones = IntPrompt.ask("Genes a apagar", default=4)
 
-    # FIX: Ordenar el pool para evitar dependencia del orden de single_gene_deletion
-    todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
-
-    mu_min = _anunciar_umbral(modelo, gen_biomasa)
-    _cache_eval = {}
-    mejor = _evolucionar(
-        todos_los_genes, mutaciones, gens, pop_size,
-        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=_cache_eval, mu_min=mu_min),
-        crossover_split=3,
-        rng=rng,
-    )
-
-    if mejor["fitness"] <= -1e5:
-        console.print("\n[red]ERROR[/red] Ningun diseno conservo el crecimiento minimo exigido (fitness = -1e6). Reduce los genes a apagar o revisa el medio.")
-        return mejor
-
-    if mejor["fitness"] <= 0:
-        console.print("\n[yellow]WARN[/yellow] No se encontro acoplamiento (fitness 0): no hay diseno que analizar. Prueba con mas generaciones, poblacion o genes a apagar.")
-        return mejor
-
-    console.print(f"\n[green]OK[/green] Diseno completado. Fitness (FVA-min@100%): {mejor['fitness']:.4f}\n")
-
-    id_uniprot = _taxon_uniprot(modelo_id)
-    tabla = Table(title="Genes a apagar (Knockouts)")
-    tabla.add_column("ID (BiGG)", style="cyan"); tabla.add_column("Nombre Real", style="magenta"); tabla.add_column("Funcion Proteica", style="green")
-    for g in mejor["genes"]:
-        if g in modelo.genes:
-            nombre_local = modelo.genes.get_by_id(g).name
-            nombre_real, funcion = (nombre_local, "Modelo local") if (nombre_local and nombre_local != g) else traducir_gen_uniprot(g, id_uniprot)
-            tabla.add_row(g, nombre_real, funcion[:50] + "..." if len(funcion) > 50 else funcion)
-        else:
-            tabla.add_row(g, "Desconocido", "No en modelo")
-    console.print(tabla)
-
-    if REPORTE_DISPONIBLE:
-        try: generar_documento_markdown(modelo, modelo_id, quimico, mejor["genes"], mejor["fitness"])
-        except Exception as e: console.print(f"[yellow]WARN[/yellow] Reporte fallo: {e}")
-    try: _exportar_resultado_json(modelo_id, quimico, "ia", mejor["genes"], mejor["fitness"], seed, {"gens": gens, "mut": mutaciones})
-    except Exception as e:
-        logging.warning(f"No se pudo exportar el resultado JSON: {e}")
-    analisis_profundo(modelo, gen_biomasa, mejor["genes"], quimico)
-    
-    return mejor
+    rng = random.Random(seed)
+    res = buscar_diseno(modelo, quimico, mutaciones, gens, pop_size, rng, crossover_split=3)
+    return _finalizar_diseno(modelo, modelo_id, quimico, res, "ia", seed,
+                            {"gens": gens, "mut": mutaciones})
 
 
 def optknock_algoritmo(modelo, nombre_organismo, modelo_id, seed=None):
@@ -1115,50 +1165,16 @@ optknock_exacto_milp = optknock_exacto
 
 
 def analisis_integral(modelo, nombre_organismo, modelo_id, seed=None):
-    rng = random.Random(seed)
-    quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e")
+    quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
     if quimico not in modelo.reactions: return
 
-    gens = IntPrompt.ask("Generaciones", default=10); pop_size = IntPrompt.ask("Poblacion", default=20); mutaciones = IntPrompt.ask("Genes a apagar", default=4)
-    gen_biomasa = _detectar_gen_biomasa(modelo)
-    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+    gens = IntPrompt.ask("Generaciones", default=10)
+    pop_size = IntPrompt.ask("Poblacion", default=20)
+    mutaciones = IntPrompt.ask("Genes a apagar", default=4)
 
-    # FIX: Ordenar el pool para evitar dependencia del orden de single_gene_deletion
-    todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
-
-    mu_min = _anunciar_umbral(modelo, gen_biomasa)
-    _cache_eval = {}
-    mejor = _evolucionar(
-        todos_los_genes, mutaciones, gens, pop_size,
-        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=_cache_eval, mu_min=mu_min),
-        crossover_split=3,
-        rng=rng,
-    )
-
-    if mejor["fitness"] <= -1e5:
-        console.print("\n[red]ERROR[/red] Ningun diseno conservo el crecimiento minimo exigido (fitness = -1e6). Reduce los genes a apagar o revisa el medio.")
-        return mejor
-
-    if mejor["fitness"] <= 0:
-        console.print("\n[yellow]WARN[/yellow] No se encontro acoplamiento (fitness 0): no hay diseno que analizar. Prueba con mas generaciones, poblacion o genes a apagar.")
-        return mejor
-
-    console.print(f"[green]OK[/green] Mejor Cepa: {', '.join(mejor['genes'])} (Fitness FVA-min@100%: {mejor['fitness']:.4f})")
-    analisis_profundo(modelo, gen_biomasa, mejor["genes"], quimico)
-
-    if MAPA_DISPONIBLE:
-        try: generar_mapa_universal(modelo_id, quimico)
-        except Exception as e:
-            logging.warning(f"No se pudo generar el mapa metabolico: {e}")
-    if REPORTE_DISPONIBLE:
-        try: generar_documento_markdown(modelo, modelo_id, quimico, mejor["genes"], mejor["fitness"])
-        except Exception as e:
-            logging.warning(f"No se pudo generar el reporte markdown: {e}")
-    try: _exportar_resultado_json(modelo_id, quimico, "integral", mejor["genes"], mejor["fitness"], seed)
-    except Exception as e:
-        logging.warning(f"No se pudo exportar el resultado JSON: {e}")
-    
-    return mejor
+    rng = random.Random(seed)
+    res = buscar_diseno(modelo, quimico, mutaciones, gens, pop_size, rng, crossover_split=3)
+    return _finalizar_diseno(modelo, modelo_id, quimico, res, "integral", seed, {}, generar_mapa=True)
 
 
 def main():
@@ -1201,11 +1217,16 @@ def main():
     with console.status("[bold yellow]Cargando modelo...[/bold yellow]"):
         try:
             modelo, msg = cargar_modelo_universal(modelo_id)
-            nombre_medio, medio = obtener_medio(modelo_id)
-            modelo = configurar_ambiente(modelo, ambiente, medio=medio, nombre_medio=nombre_medio)
-            console.print(f"[green]OK[/green] {msg} | {len(modelo.reactions)} reacciones | Ambiente: {ambiente.upper()}\n")
         except Exception as e:
             console.print(Panel(str(e), title="ERROR", border_style="red")); return
+    console.print(f"[green]OK[/green] {msg} | {len(modelo.reactions)} reacciones\n")
+
+    try:
+        nombre_medio, medio, nombre_curacion, curacion = _seleccionar_medio_y_curacion(modelo_id)
+        modelo = configurar_ambiente(modelo, ambiente, medio=medio, nombre_medio=nombre_medio,
+                                     curacion=curacion, nombre_curacion=nombre_curacion)
+    except Exception as e:
+        console.print(Panel(str(e), title="ERROR", border_style="red")); return
 
     while True:
         console.print(f"\n[bold]--- MENU (v{__version__}) ---[/bold]")
