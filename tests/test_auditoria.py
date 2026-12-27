@@ -1,5 +1,6 @@
 """La auditoria debe poder FALLAR (detectar los problemas que antes pasaban en silencio) y nunca caerse."""
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -89,6 +90,31 @@ def test_reporte_markdown_y_json(tmp_path):
     assert "Veredicto" in texto and "Chequeos" in texto and "Busqueda por semilla" in texto
     datos = json.loads(Path(js).read_text(encoding="utf-8"))
     assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 10
+
+
+def test_escribir_reporte_no_sobrescribe_medios_distintos(tmp_path):
+    """4 llamadas con medios distintos generan 4 .md distintos; repetir la misma configuracion añade sufijo numerico."""
+
+    def _res(medio, curacion=None):
+        return {"fecha": datetime.now().isoformat(timespec="seconds"), "modelo": "textbook", "quimico": "EX_succ_e",
+                "ambiente": "aerobio", "veredicto": "OK", "parametros": {}, "linea_base_wt": None,
+                "medio": medio, "curacion": curacion,
+                "checks": [{"nombre": "1. Carga del modelo", "estado": "OK", "detalle": "ok", "segundos": 0.0,
+                            "datos": {}}]}
+
+    directorio = str(tmp_path / "reportes")
+    rutas = [auditoria.escribir_reporte(_res(m), directorio=directorio)[0]
+             for m in ("glucosa", "glicerol", "acetato", "succinato")]
+    nombres = [Path(r).name for r in rutas]
+    assert len(set(nombres)) == 4
+    assert all(Path(r).exists() for r in rutas)
+
+    # misma configuracion repetida: nunca sobreescribe, añade _1, _2, _3
+    rep = [auditoria.escribir_reporte(_res("glucosa"), directorio=directorio)[0] for _ in range(3)]
+    nomes_rep = [Path(r).name for r in rep]
+    assert len(set(nomes_rep)) == 3
+    assert all(Path(r).exists() for r in rep)
+    assert "_1.md" in nomes_rep[0] and "_2.md" in nomes_rep[1] and "_3.md" in nomes_rep[2]
 
 
 def test_main_devuelve_codigo_de_salida(capsys):

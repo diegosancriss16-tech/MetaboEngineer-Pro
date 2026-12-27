@@ -416,7 +416,9 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
     veredicto = "FALLO" if FALLO in estados else ("CON AVISOS" if AVISO in estados else "OK")
     resultado = {"fecha": datetime.now().isoformat(timespec="seconds"), "modelo": modelo_id, "quimico": quimico,
                  "ambiente": ambiente, "veredicto": veredicto, "parametros": parametros,
-                 "linea_base_wt": ctx.get("linea_base"), "checks": checks}
+                 "linea_base_wt": ctx.get("linea_base"), "checks": checks,
+                 "medio": nombre_medio or ctx.get("nombre_medio"),
+                 "curacion": ctx.get("nombre_curacion")}
     if "cfg" in ctx and "bio" in ctx:
         try:
             resultado["proveniencia"] = me.construir_proveniencia(modelo_id, ctx["cfg"], ambiente, ctx.get("nombre_medio"),
@@ -430,7 +432,28 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
 def escribir_reporte(resultado, directorio="reportes"):
     """Guarda el reporte en Markdown y JSON. Devuelve (ruta_md, ruta_json)."""
     os.makedirs(directorio, exist_ok=True)
-    base = os.path.join(directorio, f"auditoria_{resultado['modelo']}_{resultado['quimico']}_{datetime.now():%Y%m%d_%H%M%S}")
+    medio = resultado.get("medio") or ""
+    curacion = resultado.get("curacion") or ""
+
+    def _seguro(texto):
+        return "".join(c if c.isalnum() or c in "-_" else "_" for c in str(texto))
+
+    partes = ["auditoria", _seguro(resultado["modelo"]), _seguro(resultado["quimico"])]
+    if medio:
+        partes.append(_seguro(medio))
+    if curacion:
+        partes.append(_seguro(curacion))
+    partes.append(datetime.now().strftime("%Y%m%d_%H%M%S"))
+    nombre_base = "_".join(partes)
+
+    base = os.path.join(directorio, nombre_base)
+    n = 0
+    candidato = base
+    while os.path.exists(candidato + ".md") or os.path.exists(candidato + ".json"):
+        n += 1
+        candidato = base + f"_{n}"
+    if n:
+        base = candidato
     L = [f"# Auditoria de MetaboEngineer Pro: {resultado['modelo']} -> {resultado['quimico']}", "",
          f"- Fecha: {resultado['fecha']}", f"- Ambiente: {resultado['ambiente']}",
          f"- **Veredicto: {resultado['veredicto']}**", ""]
