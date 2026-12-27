@@ -9,7 +9,7 @@ description = "Suite integrada de ingeniería metabólica para diseño racional 
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "PolyForm Noncommercial License 1.0.0"}
-authors = [{name = "Diego Sancristóbal"}]
+authors = [{name = "Diego San Miguel Crisantos"}]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",

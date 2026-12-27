@@ -141,7 +141,7 @@ def main():
     }
     out = rep_dir / f"keio_validacion_iML1515_{stamp}.json"
     out.write_text(json.dumps(report, indent=2), encoding="utf-8")
-    print(f"\n📄 Reporte guardado: {out}")
+    print(f"\nReporte guardado: {out}")
 
 
 def read_experimental(path):
