@@ -210,7 +210,8 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         ctx["escaneo"] = res
         viables = {g: f for g, f in res.items() if f > NO_VIABLE}
         base = ctx["linea_base"]
-        acoplados = {g: f for g, f in viables.items() if f > base + TOL}
+        umbral = base + max(1e-6, 0.01 * abs(base))
+        acoplados = {g: f for g, f in viables.items() if f > umbral}
         top = sorted(acoplados.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
         niveles = Counter(round(f, 4) for f in acoplados.values()).most_common(5)
         pool = set(me.obtener_genes_no_esenciales(ctx["cfg"], ctx["bio"]))

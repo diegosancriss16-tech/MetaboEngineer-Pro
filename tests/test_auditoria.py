@@ -156,7 +156,7 @@ def test_auditoria_real_icn900_mdm_el_wt_ya_produce_acetato():
     assert res["veredicto"] != "FALLO"
     assert res["linea_base_wt"] == pytest.approx(3.8348, abs=1e-3)
     unicos = next(c for c in res["checks"] if c["nombre"].startswith("6."))
-    assert unicos["datos"]["viables"] == 794 and unicos["datos"]["superan_linea_base"] == 31      # no 794: la mayoria solo iguala al WT
+    assert unicos["datos"]["viables"] == 794 and unicos["datos"]["superan_linea_base"] == 30      # no 794: la mayoria solo iguala al WT
     assert unicos["datos"]["top10"][0]["gen"] == "CD630_29540"
     assert unicos["datos"]["top10"][0]["fitness"] == pytest.approx(16.80, abs=1e-2)
 
