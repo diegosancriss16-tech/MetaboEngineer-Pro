@@ -16,7 +16,6 @@ modelos/_index.json
 
 # Reportes (excepto los diseños clave)
 reportes/*.json
-!reportes/design_*.json
 reportes/*.md
 !reportes/REPORTE_*.md
 reportes/historial.csv
@@ -33,3 +32,6 @@ benchmark/results/*.json
 *.swp
 .DS_Store
 *.zip
+
+# Resultados (rastreados)
+!resultados/**
