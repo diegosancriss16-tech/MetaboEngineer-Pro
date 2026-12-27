@@ -78,3 +78,25 @@ class TestTraducirGen:
         # Pero sí que NO devuelva "Nombre comun" para genes tipo bXXXX
         nombre, funcion = me.traducir_gen_uniprot("b0001", "83333")
         assert funcion != "Nombre comun"
+
+
+class TestCacheEsencialidad:
+    def test_pfk_prohibido_invalida_cache_y_recalcula(self, modelo_textbook, tmp_path, monkeypatch):
+        """El hash de caché debe incluir las cotas de reacciones internas.
+
+        Al prohibir PFK (lower_bound = upper_bound = 0) el número de genes no
+        esenciales debe caer a 112 (y no seguir siendo 130).
+        """
+        monkeypatch.chdir(tmp_path)  # el caché se escribe en ./benchmark/results
+
+        m = modelo_textbook.copy()
+        bio = me._detectar_gen_biomasa(m)
+
+        base = me.obtener_genes_no_esenciales(m, bio)
+
+        m_pfk = modelo_textbook.copy()
+        m_pfk.reactions.get_by_id("PFK").bounds = (0.0, 0.0)
+        pfk = me.obtener_genes_no_esenciales(m_pfk, bio)
+
+        assert len(pfk) == 112
+        assert len(pfk) != 130

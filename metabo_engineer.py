@@ -53,6 +53,8 @@ FRACCION_CRECIMIENTO_MIN = 0.10   # un diseno debe conservar >= 10% de mu(WT) (d
 UMBRAL_ACTIVO = 0.01
 UMBRAL_WT_VIABLE = 1e-6   # mu minimo para considerar que el organismo silvestre "crece"
 
+CACHE_SCHEMA = 2
+
 
 class ModeloNoViableError(RuntimeError):
     """El organismo silvestre (WT) no crece en el ambiente/medio configurado."""
@@ -514,8 +516,11 @@ def obtener_genes_no_esenciales(modelo, gen_biomasa):
 
     ambiente = _detectar_ambiente_modelo(modelo)
     
-    bounds_str = "".join([f"{r.id}_{r.bounds}" for r in modelo.exchanges])
-    bounds_str += f"_{UMBRAL_LETALIDAD_RELATIVA}_{__version__}"
+    partes_cache = [
+        f"{r.id}_{r.bounds}_{r.gene_reaction_rule}" for r in modelo.reactions
+    ]
+    bounds_str = "".join(partes_cache)
+    bounds_str += f"_{UMBRAL_LETALIDAD_RELATIVA}_{__version__}_{CACHE_SCHEMA}"
     bounds_hash = hashlib.md5(bounds_str.encode()).hexdigest()[:8]
 
     cache_dir = Path("benchmark/results")
