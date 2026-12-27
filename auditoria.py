@@ -26,6 +26,7 @@ from datetime import datetime
 from types import SimpleNamespace
 
 import metabo_engineer as me
+DIRECTORIO_DATOS = me.DIRECTORIO_DATOS
 from cli_experto import evaluador_de, metodo_ia
 import medios as _medios
 from medios import obtener_curacion, obtener_medio

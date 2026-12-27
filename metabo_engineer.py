@@ -85,16 +85,18 @@ ORGANISMOS = {
     "5": {"nombre": "Otro (ingresar ID)", "id": None}
 }
 
-_RUTA_HISTORIAL_CSV = "reportes/historial.csv"
-_RUTA_CACHE_UNIPROT = "cache_uniprot.json"
-_RUTA_INDICE = "modelos/_index.json"
+DIRECTORIO_DATOS = Path(__file__).resolve().parent
+_RUTA_HISTORIAL_CSV = str(DIRECTORIO_DATOS / "reportes" / "historial.csv")
+_RUTA_CACHE_UNIPROT = str(DIRECTORIO_DATOS / "cache_uniprot.json")
+_RUTA_INDICE = str(DIRECTORIO_DATOS / "modelos" / "_index.json")
 
 _MODELOS_BUNDLED = {"textbook", "e_coli_core"}
 
 
 def setup_logger():
-    if not os.path.exists("logs"): os.makedirs("logs")
-    log_file = f"logs/run_{datetime.now():%Y%m%d_%H%M%S}.log"
+    logs_dir = DIRECTORIO_DATOS / "logs"
+    if not logs_dir.exists(): logs_dir.mkdir(parents=True, exist_ok=True)
+    log_file = str(logs_dir / f"run_{datetime.now():%Y%m%d_%H%M%S}.log")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s", handlers=[logging.FileHandler(log_file, encoding="utf-8")])
     return log_file
 
@@ -538,7 +540,8 @@ def obtener_genes_no_esenciales(modelo, gen_biomasa):
     bounds_str += f"_{UMBRAL_LETALIDAD_RELATIVA}_{__version__}_{CACHE_SCHEMA}"
     bounds_hash = hashlib.md5(bounds_str.encode()).hexdigest()[:8]
 
-    cache_dir = Path("benchmark/results")
+    cache_dir = DIRECTORIO_DATOS / "cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     cache_file = cache_dir / f"essential_cache_{modelo_id}_{gen_biomasa}_{ambiente}_{bounds_hash}.json"
 
@@ -892,6 +895,7 @@ def minimizar_diseno(genes, fitness_fn, tol=1e-6, max_exhaustivo=8):
 
 
 def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=3, mutaciones=None):
+    modelo = modelo.copy()
     if mutaciones is not None:
         k = mutaciones
     gen_biomasa = _detectar_gen_biomasa(modelo)
@@ -1052,7 +1056,8 @@ def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomas
 
 def _exportar_resultado_json(modelo_id, quimico, metodo, genes, fitness, seed, parametros_extra=None,
                              metricas=None, proveniencia=None, genes_busqueda=None):
-    if not os.path.exists("reportes"): os.makedirs("reportes")
+    reportes_dir = DIRECTORIO_DATOS / "reportes"
+    if not reportes_dir.exists(): reportes_dir.mkdir(parents=True, exist_ok=True)
     fecha = datetime.now()
     resultado = {"fecha": fecha.isoformat(), "modelo": modelo_id, "quimico": quimico, "metodo": metodo, "fitness": round(fitness, 6), "genes_knockout": list(genes), "seed": seed, "parametros": parametros_extra or {}}
     if genes_busqueda is not None and list(genes_busqueda) != list(genes):
@@ -1060,10 +1065,10 @@ def _exportar_resultado_json(modelo_id, quimico, metodo, genes, fitness, seed, p
         resultado["genes_pasajeros"] = [g for g in genes_busqueda if g not in genes]
     if metricas is not None: resultado["metricas"] = metricas
     if proveniencia is not None: resultado["proveniencia"] = proveniencia
-    ruta = f"reportes/{metodo}_{modelo_id}_{quimico}_{fecha.strftime('%Y%m%d_%H%M%S')}.json"
+    ruta = str(DIRECTORIO_DATOS / "reportes" / f"{metodo}_{modelo_id}_{quimico}_{fecha.strftime('%Y%m%d_%H%M%S')}.json")
     with open(ruta, "w", encoding="utf-8") as f:
         json.dump(resultado, f, indent=2, default=lambda o: float(o) if hasattr(o, "__float__") else str(o))
-    fila = {"fecha": fecha.strftime("%Y-%m-%d %H:%M:%S"), "modelo": modelo_id, "quimico": quimico, "metodo": metodo, "fitness": round(fitness, 6), "genes": ";".join(genes), "seed": seed}
+    fila = {"fecha": fecha.strftime("%Y-%m-%d %H:%M:%S"), "modelo": modelo_id, "quimico": quimico, "metodo": metodo, "fitness": round(fitness, 6), "genes": ";".join(genes), "seed": seed, "metodo_fitness": metodo}
     df = pd.DataFrame([fila])
     df.to_csv(_RUTA_HISTORIAL_CSV, mode="a", header=not os.path.exists(_RUTA_HISTORIAL_CSV), index=False)
     return ruta

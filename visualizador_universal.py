@@ -1,4 +1,6 @@
 import os
+from pathlib import Path
+DIRECTORIO_DATOS = Path(__file__).resolve().parent
 import networkx as nx
 from pyvis.network import Network
 import cobra

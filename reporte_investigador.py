@@ -1,6 +1,8 @@
 import logging
 
 import os
+from pathlib import Path
+DIRECTORIO_DATOS = Path(__file__).resolve().parent
 import requests
 import time
 import re
