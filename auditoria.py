@@ -18,6 +18,7 @@ import io
 import json
 import math
 import os
+import random
 import statistics
 import sys
 import time
@@ -248,7 +249,8 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         return {"semilla": seed, "fitness_busqueda": mejor["fitness"], "genes_busqueda": list(mejor["genes"]),
                 "genes_minimos": minimos, "fitness_minimo": fit_min,
                 "exito": exito, "mejora_sobre_wt": (fit_min - ctx["linea_base"]) if exito else 0.0,
-                "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], minimos, ctx["bio"], ctx["mu_wt"]) if exito else None}
+                "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], minimos, ctx["bio"], ctx["mu_wt"]) if exito else None,
+                "evaluaciones_unicas": res["evaluaciones_unicas"]}
 
     def busqueda():
         filas, errores = [], []
@@ -387,7 +389,56 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     else:
         registrar(_omitido("10. Dependencia de la reversibilidad", "requiere los chequeos 6 o 7"))
 
-    # ---- 11. (opcional) Parejas exhaustivas: el mejor KO unico + cada gen del modelo ----
+    # ---- 11. Control de busqueda aleatoria (mismo presupuesto promedio que el GA) ----
+    CONTROL_REPETICIONES = 5
+
+    def control_aleatorio():
+        filas = ctx.get("filas")
+        if not filas:
+            return OMITIDO, "requiere el chequeo 7 (busqueda multi-semilla)", {}
+        evaluaciones = [f["evaluaciones_unicas"] for f in filas]
+        if not evaluaciones:
+            return OMITIDO, "sin datos de presupuesto del GA", {}
+        presupuesto = round(statistics.mean(evaluaciones))
+        k = mutaciones
+        mejor_ga = max((f["fitness_minimo"] for f in filas), default=0.0)
+
+        ejecuciones = []
+        master = random.Random(1)
+        for rep in range(CONTROL_REPETICIONES):
+            rep_rng = random.Random(master.randint(0, 999999))
+            with _silencio():
+                res = me.busqueda_aleatoria(ctx["cfg"].copy(), quimico, k, presupuesto, rep_rng)
+            ejecuciones.append({"repeticion": rep + 1, "fitness": res["fitness"],
+                                "genes": list(res["genes_minimos"]),
+                                "exito": res["fitness"] > ctx["linea_base"] + TOL,
+                                "evaluaciones_unicas": res["evaluaciones_unicas"]})
+
+        exitos = sum(1 for e in ejecuciones if e["exito"])
+        tasa = exitos / len(ejecuciones)
+        mejor = max(ejecuciones, key=lambda e: e["fitness"])
+        datos = {"k": k, "presupuesto_evaluaciones": presupuesto,
+                 "evaluaciones_ga_por_semilla": evaluaciones,
+                 "repeticiones": CONTROL_REPETICIONES, "exitos": exitos,
+                 "tasa_exito_aleatorio": tasa,
+                 "mejor_fitness_aleatorio": mejor["fitness"],
+                 "mejores_genes_aleatorio": mejor["genes"],
+                 "fitness_mediano_aleatorio": statistics.median([e["fitness"] for e in ejecuciones]),
+                 "linea_base_wt": ctx["linea_base"],
+                 "mejor_fitness_ga": mejor_ga,
+                 "ventaja_ga_sobre_aleatorio": mejor_ga - mejor["fitness"],
+                 "ejecuciones": ejecuciones}
+        det = (f"control aleatorio k={k}, presupuesto={presupuesto} evaluaciones unicas: "
+               f"tasa de exito {100 * tasa:.0f} % ({exitos}/{len(ejecuciones)}), "
+               f"mejor fitness aleatorio {mejor['fitness']:.4f} vs GA {mejor_ga:.4f} "
+               f"(linea base WT {ctx['linea_base']:.4f})")
+        return OK, det, datos
+    if ctx.get("filas"):
+        registrar(_ejecutar("11. Control de busqueda aleatoria", control_aleatorio))
+    else:
+        registrar(_omitido("11. Control de busqueda aleatoria", "requiere el chequeo 7"))
+
+    # ---- 12. (opcional) Parejas exhaustivas: el mejor KO unico + cada gen del modelo ----
     def pareja_exhaustiva():
         res, base = ctx["escaneo"], ctx["linea_base"]
         g1, f1 = sorted(res.items(), key=lambda kv: (-kv[1], kv[0]))[0]
@@ -410,9 +461,9 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         return OK, det, datos
     if parejas:
         if ctx.get("escaneo"):
-            registrar(_ejecutar("11. Parejas exhaustivas con el mejor KO unico", pareja_exhaustiva))
+            registrar(_ejecutar("12. Parejas exhaustivas con el mejor KO unico", pareja_exhaustiva))
         else:
-            registrar(_omitido("11. Parejas exhaustivas con el mejor KO unico", "requiere el escaneo de KO unicos (chequeo 6)"))
+            registrar(_omitido("12. Parejas exhaustivas con el mejor KO unico", "requiere el escaneo de KO unicos (chequeo 6)"))
 
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
                   "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas}
@@ -496,7 +547,13 @@ def escribir_reporte(resultado, directorio="reportes"):
                              f"{x['linea_base_si_irreversible']:.2f} | {x['mejora_si_irreversible']:+.2f} | {100 * x['persistencia']:.0f} % | "
                              f"{dg} | {x.get('veredicto') or '-'} |")
             L.append("")
-        if c["nombre"].startswith("11.") and d.get("top10"):
+        if c["nombre"].startswith("11.") and d:
+            L += ["## Control de busqueda aleatoria", "",
+                  f"- Genes a apagar (k): {d['k']} | presupuesto (promedio del GA): {d['presupuesto_evaluaciones']} evaluaciones unicas",
+                  f"- Repeticiones: {d['repeticiones']} | tasa de exito aleatoria: {100 * d['tasa_exito_aleatorio']:.0f} % ({d['exitos']}/{d['repeticiones']})",
+                  f"- Mejor fitness aleatorio: {d['mejor_fitness_aleatorio']:.4f} | mejor fitness GA: {d['mejor_fitness_ga']:.4f} | linea base WT: {d['linea_base_wt']:.4f}",
+                  f"- Genes del mejor control aleatorio: {', '.join(d['mejores_genes_aleatorio']) or '-'}", ""]
+        if c["nombre"].startswith("12.") and d.get("top10"):
             L += [f"## Parejas exhaustivas con {d['gen_base']}", "", "| Socio | Fitness | mu / mu(WT) |", "|---|---|---|"]
             L += [f"| {t['gen']} | {t['fitness']:.4f} | {t['fraccion_mu_wt']:.2f} |" for t in d["top10"]]
             L.append("")

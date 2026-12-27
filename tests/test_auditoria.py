@@ -27,10 +27,12 @@ def _estados(res):
 def test_auditoria_completa_sobre_textbook():
     res = auditoria.auditar("textbook", "EX_succ_e", ambiente="aerobio", **RAPIDO)
     e = _estados(res)
-    assert len(res["checks"]) == 10
+    assert len(res["checks"]) == 11
     assert res["veredicto"] in ("OK", "CON AVISOS")
     assert e["1"] == e["2"] == e["3"] == e["4"] == e["5"] == "OK"
     assert e["9"] == "OK"                                           # reproducibilidad
+    c11 = next(c for c in res["checks"] if c["nombre"].startswith("11."))
+    assert c11["estado"] in ("OK", "AVISO") and "tasa_exito_aleatorio" in c11["datos"]
     assert "proveniencia" in res and res["proveniencia"]["modelo"]["id"] == "textbook"
     assert isinstance(res["proveniencia"]["termodinamica_disponible"], bool)
     c10 = next(c for c in res["checks"] if c["nombre"].startswith("10."))
@@ -93,7 +95,7 @@ def test_reporte_markdown_y_json(tmp_path):
     texto = Path(md).read_text(encoding="utf-8")
     assert "Veredicto" in texto and "Chequeos" in texto and "Busqueda por semilla" in texto
     datos = json.loads(Path(js).read_text(encoding="utf-8"))
-    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 10
+    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 11
 
 
 def test_escribir_reporte_no_sobrescribe_medios_distintos(tmp_path):

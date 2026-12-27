@@ -973,6 +973,68 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
             "fallos_solver": cache.get("fallos_solver", 0)}
 
 
+def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaciones=None, cache=None):
+    """Busqueda aleatoria no interactiva de disenos de k knockouts (control aleatorio).
+
+    Muestra combinaciones aleatorias UNICAS de k genes del pool de candidatos
+    (`obtener_genes_no_esenciales`) hasta completar exactamente
+    `presupuesto_evaluaciones` evaluaciones unicas (o agotar el espacio
+    combinatorio), aplica `minimizar_diseno` al mejor hallado y devuelve un
+    diccionario con el mismo formato que `buscar_diseno`.
+    """
+    if rng is None:
+        rng = random.Random(random.getrandbits(64))
+    modelo = modelo.copy()
+    if mutaciones is not None:
+        k = mutaciones
+    gen_biomasa = _detectar_gen_biomasa(modelo)
+    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+
+    todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
+    mu_min = _anunciar_umbral(modelo, gen_biomasa)
+
+    pool = todos_los_genes
+    espacio = math.comb(len(pool), k) if k > 0 and len(pool) >= k else 0
+    tope = min(presupuesto_evaluaciones, espacio)
+
+    vistos = set()
+    cache = {} if cache is None else cache
+    mejor_genes = None
+    mejor_fitness = -1e6
+    evaluaciones = 0
+
+    def _eval(genes):
+        nonlocal evaluaciones
+        clave = tuple(sorted(genes))
+        vistos.add(clave)
+        evaluaciones += 1
+        return evaluar_bacteria(modelo, list(genes), quimico, gen_biomasa, _cache=cache, mu_min=mu_min)
+
+    while evaluaciones < tope:
+        combo = tuple(sorted(rng.sample(pool, k)))
+        if combo in vistos:
+            continue
+        f = _eval(list(combo))
+        if f > mejor_fitness:
+            mejor_fitness = f
+            mejor_genes = list(combo)
+
+    if mejor_genes is None:
+        mejor_genes, mejor_fitness = [], -1e6
+
+    linea_base = linea_base_wt(modelo, quimico, gen_biomasa)
+    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min)
+    if mejor_genes:
+        genes_minimos = minimizar_diseno(mejor_genes, ev)
+        fitness = ev(genes_minimos)
+    else:
+        genes_minimos, fitness = [], -1e6
+    return {"genes_busqueda": mejor_genes, "genes_minimos": genes_minimos, "fitness": fitness,
+            "fitness_busqueda": mejor_fitness,
+            "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": evaluaciones,
+            "fallos_solver": cache.get("fallos_solver", 0)}
+
+
 def _diseno_supera_linea_base(res, tolerancia=1e-6):
     """True si el diseno (ya minimizado) supera la linea base del WT por mas de `tolerancia`."""
     return res["fitness"] > res.get("linea_base", 0.0) + tolerancia

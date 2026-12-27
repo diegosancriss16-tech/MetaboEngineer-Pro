@@ -1,4 +1,4 @@
-"""Escaneo exhaustivo de parejas (chequeo 11): verdad de referencia para validar la busqueda estocastica."""
+"""Escaneo exhaustivo de parejas (chequeo 12): verdad de referencia para validar la busqueda estocastica."""
 import json
 import shutil
 from pathlib import Path
@@ -57,7 +57,7 @@ def test_los_valores_de_referencia_del_modelo_de_juguete():
 
 
 def test_la_pareja_exhaustiva_encuentra_el_optimo():
-    c = _chk(_auditar(parejas=True), "11.")
+    c = _chk(_auditar(parejas=True), "12.")
     d = c["datos"]
     assert d["gen_base"] == "gD1" and d["fitness_base"] == pytest.approx(6.0)
     assert d["mejor_pareja"]["genes"] == ["gD1", "gD2"] and d["mejor_pareja"]["fitness"] == pytest.approx(10.0)
@@ -67,23 +67,23 @@ def test_la_pareja_exhaustiva_encuentra_el_optimo():
 
 def test_avisa_si_la_busqueda_no_alcanza_la_mejor_pareja():
     res = _auditar(parejas=True, mutaciones=1)                    # k = 1: la busqueda no puede formar la pareja
-    c = _chk(res, "11.")
+    c = _chk(res, "12.")
     assert c["estado"] == "AVISO" and "NO alcanzo esa pareja" in c["detalle"]
     assert c["datos"]["mejor_busqueda"] == pytest.approx(6.0)
 
 
 def test_ok_si_la_busqueda_si_alcanza_la_pareja():
-    c = _chk(_auditar(parejas=True, mutaciones=2, semillas=3, generaciones=4, poblacion=8), "11.")
+    c = _chk(_auditar(parejas=True, mutaciones=2, semillas=3, generaciones=4, poblacion=8), "12.")
     assert c["estado"] == "OK" and c["datos"]["mejor_busqueda"] == pytest.approx(10.0)
 
 
 def test_no_se_ejecuta_si_no_se_pide():
     res = _auditar()
-    assert _chk(res, "11.") is None and res["parametros"]["parejas"] is False
+    assert _chk(res, "12.") is None and res["parametros"]["parejas"] is False
 
 
 def test_se_omite_sin_escaneo():
-    c = _chk(_auditar(parejas=True, escaneo=False), "11.")
+    c = _chk(_auditar(parejas=True, escaneo=False), "12.")
     assert c["estado"] == "OMITIDO" and "chequeo 6" in c["detalle"]
 
 
@@ -101,7 +101,7 @@ def test_icn900_la_mejor_pareja_con_la_atpasa_supera_al_mejor_ko_unico():
     shutil.copy(Path(__file__).resolve().parent.parent / ICN900, "modelos/iCN900.xml")
     res = auditoria.auditar("iCN900", "EX_ac_e", ambiente="anaerobio", nombre_medio="glucosa_definido", semillas=2,
                             generaciones=2, poblacion=6, mutaciones=2, parejas=True)
-    d = _chk(res, "11.")["datos"]
+    d = _chk(res, "12.")["datos"]
     assert d["gen_base"].startswith("CD630_295") or d["gen_base"] == "CD630_34670"          # una subunidad de la ATP sintasa
     assert d["fitness_base"] == pytest.approx(13.3209, abs=1e-3)
     assert d["mejor_pareja"]["fitness"] == pytest.approx(29.9761, abs=1e-3)
