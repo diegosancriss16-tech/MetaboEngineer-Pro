@@ -59,7 +59,7 @@ def test_producto_inexistente_es_fallo_claro(modelo_textbook):
 
 def test_detecta_el_falso_negativo_de_cero_esenciales(modelo_textbook, monkeypatch):
     """Reproduce el sintoma original: una herramienta que reporta 0 genes esenciales."""
-    monkeypatch.setattr(me, "obtener_genes_no_esenciales", lambda m, bio: [g.id for g in m.genes])
+    monkeypatch.setattr(me, "genes_esenciales_keio", lambda m, bio: [])
     res = auditoria.auditar("textbook", "EX_succ_e", ambiente="aerobio", modelo=modelo_textbook.copy(), escaneo=False, **RAPIDO)
     chk = next(c for c in res["checks"] if c["nombre"].startswith("5."))
     assert chk["estado"] == "FALLO" and "discrepan" in chk["detalle"]

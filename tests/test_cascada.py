@@ -154,3 +154,42 @@ def test_taxon_por_defecto_avisa(capsys):
     assert "WARN" in capsys.readouterr().out
     assert me._taxon_uniprot("iCN900") == "272563"
     assert "WARN" not in capsys.readouterr().out
+
+
+# ---------- Paso 3.1 (A2): pool de candidatos del GA ----------
+def test_pool_genes_conservan_minimo_10pct_wt(modelo_textbook):
+    """Todo gen del pool de candidatos conserva >= 10% de mu(WT) al apagarse solo."""
+    m = modelo_textbook.copy()
+    m.reactions.get_by_id(PROD).bounds = (0, 1000.0)
+    bio = me._detectar_gen_biomasa(m)
+    mu_wt = me.crecimiento_wt(m, bio)
+    mu_min = me.FRACCION_CRECIMIENTO_MIN * mu_wt
+    pool = me.obtener_genes_no_esenciales(m, bio)
+    assert len(pool) > 0, "El pool de candidatos esta vacio"
+    for g in pool:
+        with m:
+            m.genes.get_by_id(g).knock_out()
+            m.objective = bio
+            growth = m.slim_optimize(error_value=0.0)
+        assert growth is not None and growth >= mu_min, (
+            f"Gen {g} cae por debajo del 10% de mu(WT): {growth:.4f} < {mu_min:.4f}"
+        )
+
+
+def test_genes_esenciales_keio_umbral_5pct(modelo_textbook):
+    """genes_esenciales_keio usa el umbral del 5% (FRACCION_LETAL_KEIO), independiente del pool del GA."""
+    m = modelo_textbook.copy()
+    m.reactions.get_by_id(PROD).bounds = (0, 1000.0)
+    bio = me._detectar_gen_biomasa(m)
+    mu_wt = me.crecimiento_wt(m, bio)
+    umbral_keio = me.FRACCION_LETAL_KEIO * mu_wt
+    umbral_pool = me.FRACCION_CRECIMIENTO_MIN * mu_wt
+    assert umbral_keio < umbral_pool, "El umbral Keio (5%) debe ser menor que el del pool (10%)"
+    esenciales_keio = set(me.genes_esenciales_keio(m, bio))
+    pool = set(me.obtener_genes_no_esenciales(m, bio))
+    todos = {g.id for g in m.genes}
+    # Los genes esenciales al 5% no deben estar en el pool (que usa el 10%)
+    assert esenciales_keio.isdisjoint(pool), "Un gen esencial al 5% esta en el pool del GA"
+    # Los no esenciales al 5% = todos - esenciales_keio
+    no_esenciales_keio = todos - esenciales_keio
+    assert pool <= no_esenciales_keio, "El pool contiene genes esenciales al 5%"

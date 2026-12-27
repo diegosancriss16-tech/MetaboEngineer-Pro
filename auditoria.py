@@ -178,9 +178,9 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         cfg, bio = ctx["cfg"], ctx["bio"]
         todos = [g.id for g in cfg.genes]
         with _silencio():
-            no_esenciales = set(me.obtener_genes_no_esenciales(cfg, bio))
+            no_esenciales = set(todos) - set(me.genes_esenciales_keio(cfg, bio))
         esenciales_herramienta = set(todos) - no_esenciales
-        umbral = ctx["mu_wt"] * me.UMBRAL_LETALIDAD_RELATIVA
+        umbral = ctx["mu_wt"] * me.FRACCION_LETAL_KEIO
         independiente = set()
         for g in cfg.genes:
             with cfg:

@@ -41,8 +41,8 @@ console = Console()
 
 __version__ = "0.3.0"
 
-UMBRAL_LETALIDAD_RELATIVA = 0.05
-FRACCION_CRECIMIENTO_MIN = 0.10   # un diseno debe conservar >= 10% de mu(WT) (decision de modelado; se reporta)
+FRACCION_CRECIMIENTO_MIN = 0.10   # umbral del pool de candidatos del GA: ningun gen que reduzca el crecimiento por debajo del 10% de mu(WT) entra al pool de candidatos
+FRACCION_LETAL_KEIO = 0.05        # umbral de esencialidad para comparaciones con Keio y la auditoria: un gen es letal si mu(KO) < 5% de mu(WT). Independiente del pool del GA (que usa FRACCION_CRECIMIENTO_MIN).
 UMBRAL_ACTIVO = 0.01
 UMBRAL_WT_VIABLE = 1e-6   # mu minimo para considerar que el organismo silvestre "crece"
 
@@ -526,22 +526,26 @@ def inyectar_ruta_heterologa(modelo, quimico):
     return None, None
 
 
-def obtener_genes_no_esenciales(modelo, gen_biomasa):
+def _clasificar_esencialidad(modelo, gen_biomasa, fraccion):
+    """Ejecuta single_gene_deletion y clasifica genes segun un fraccion de mu(WT).
+
+    Un gen se considera letal (esencial) si su crecimiento tras el knockout es None/NaN o
+    esta por debajo de `fraccion * mu(WT)`. Devuelve (set(esenciales), lista_no_esenciales).
+    """
     modelo_id = getattr(modelo, 'id', 'modelo_desconocido')
     if not modelo_id:
         modelo_id = "iML1515" if len(modelo.reactions) > 2000 else f"modelo_{len(modelo.reactions)}rxns"
 
     ambiente = _detectar_ambiente_modelo(modelo)
-    
+
     partes_cache = [
         f"{r.id}_{r.bounds}_{r.gene_reaction_rule}" for r in modelo.reactions
     ]
     bounds_str = "".join(partes_cache)
-    bounds_str += f"_{UMBRAL_LETALIDAD_RELATIVA}_{__version__}_{CACHE_SCHEMA}"
+    bounds_str += f"_{fraccion}_{__version__}_{CACHE_SCHEMA}"
     bounds_hash = hashlib.md5(bounds_str.encode()).hexdigest()[:8]
 
     cache_dir = DIRECTORIO_DATOS / "cache"
-    cache_dir.mkdir(parents=True, exist_ok=True)
     cache_dir.mkdir(parents=True, exist_ok=True)
     cache_file = cache_dir / f"essential_cache_{modelo_id}_{gen_biomasa}_{ambiente}_{bounds_hash}.json"
 
@@ -570,7 +574,7 @@ def obtener_genes_no_esenciales(modelo, gen_biomasa):
     for idx, row in resultados.iterrows():
         gene_id = list(row['ids'])[0] if isinstance(row['ids'], (set, frozenset, list)) else row['ids']
         growth = row['growth']
-        if growth is None or pd.isna(growth) or growth < (sol_wt * UMBRAL_LETALIDAD_RELATIVA):
+        if growth is None or pd.isna(growth) or growth < (sol_wt * fraccion):
             letales.append(gene_id)
 
     todos = [g.id for g in modelo.genes]
@@ -584,6 +588,27 @@ def obtener_genes_no_esenciales(modelo, gen_biomasa):
         console.print(f"[yellow]WARN[/yellow] No se pudo guardar el caché: {e}")
 
     return no_esenciales
+
+
+def obtener_genes_no_esenciales(modelo, gen_biomasa):
+    """Pool de genes candidatos para el GA.
+
+    Usa FRACCION_CRECIMIENTO_MIN (10% de mu(WT)): ningun gen que mate el diseno por debajo
+    del 10% entra al pool. Los genes con crecimiento entre 5% y 10% se excluyen del pool
+    del GA pero no se consideran esenciales para Keio/auditoria (ver genes_esenciales_keio).
+    """
+    return _clasificar_esencialidad(modelo, gen_biomasa, FRACCION_CRECIMIENTO_MIN)
+
+
+def genes_esenciales_keio(modelo, gen_biomasa):
+    """Genes esenciales al umbral del 5% (FRACCION_LETAL_KEIO) para comparaciones con Keio y la auditoria.
+
+    Independiente del pool de candidatos del GA: un gen es esencial si su knockout reduce el
+    crecimiento por debajo del 5% de mu(WT). Devuelve una lista ordenada de IDs de genes esenciales.
+    """
+    no_esenciales = set(_clasificar_esencialidad(modelo, gen_biomasa, FRACCION_LETAL_KEIO))
+    todos = [g.id for g in modelo.genes]
+    return sorted(g for g in todos if g not in no_esenciales)
 
 
 def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _cache=None, mu_min=None):
@@ -669,12 +694,25 @@ def evaluar_acoplamiento_fva(modelo_base, genes_apagados, quimico, gen_biomasa, 
     return resultado
 
 
-def _evolucionar(pool_genes, k, generaciones, pop_size, fitness_fn, crossover_split=3, descripcion="Evolucionando...", semillas=None, rng=None):
+def _evolucionar(pool_genes, k, generaciones, pop_size, fitness_fn, crossover_split=None, descripcion="Evolucionando...", semillas=None, rng=None):
     if rng is None:
         rng = random.Random(random.getrandbits(64))
-        
+    if crossover_split is None:
+        crossover_split = max(1, k // 2)
+
     poblacion = []
-    
+    vistos = set()
+    evaluaciones_unicas = 0
+
+    def _eval(genes):
+        nonlocal evaluaciones_unicas
+        clave = tuple(sorted(genes))
+        if clave in vistos:
+            return fitness_fn(genes)
+        vistos.add(clave)
+        evaluaciones_unicas += 1
+        return fitness_fn(genes)
+
     if semillas:
         semillas_validas = 0
         for s in semillas[:pop_size]:
@@ -682,17 +720,17 @@ def _evolucionar(pool_genes, k, generaciones, pop_size, fitness_fn, crossover_sp
             if not s_list:
                 continue
             try:
-                poblacion.append({"genes": s_list, "fitness": fitness_fn(s_list)})
+                poblacion.append({"genes": s_list, "fitness": _eval(s_list)})
                 semillas_validas += 1
             except ValueError as e:
                 logging.warning(f"Semilla descartada: {e}")
-                
+
         if semillas_validas == 0:
-            raise ValueError("Se proporcionaron semillas, pero NINGUNA es válida para este modelo.")
-            
+            raise ValueError("Se proporcionaron semillas, pero NINGUNA es v\u00e1lida para este modelo.")
+
     while len(poblacion) < pop_size:
         gm = rng.sample(pool_genes, min(k, len(pool_genes)))
-        poblacion.append({"genes": gm, "fitness": fitness_fn(gm)})
+        poblacion.append({"genes": gm, "fitness": _eval(gm)})
 
     for _ in track(range(generaciones), description=descripcion):
         poblacion.sort(key=lambda x: x["fitness"], reverse=True)
@@ -715,10 +753,24 @@ def _evolucionar(pool_genes, k, generaciones, pop_size, fitness_fn, crossover_sp
                     hijo[idx] = nuevo_gen
                     hijo = list(dict.fromkeys(hijo))
 
-            nueva.append({"genes": hijo, "fitness": fitness_fn(hijo)})
+            # vistos: si el hijo ya fue evaluado, forzar mutaciones adicionales (max 20 intentos) para evitar clones
+            clave_hijo = tuple(sorted(hijo))
+            intentos = 0
+            while clave_hijo in vistos and intentos < 20:
+                idx = rng.randint(0, len(hijo) - 1)
+                nuevo_gen = rng.choice(pool_genes)
+                if nuevo_gen not in hijo:
+                    hijo[idx] = nuevo_gen
+                    hijo = list(dict.fromkeys(hijo))
+                clave_hijo = tuple(sorted(hijo))
+                intentos += 1
+
+            nueva.append({"genes": hijo, "fitness": _eval(hijo)})
         poblacion = nueva
 
-    return max(poblacion, key=lambda x: x["fitness"])
+    mejor = max(poblacion, key=lambda x: x["fitness"])
+    mejor["evaluaciones_unicas"] = evaluaciones_unicas
+    return mejor
 
 
 def analizar_termodinamica_cepa(modelo, solucion, quimico):
@@ -894,7 +946,7 @@ def minimizar_diseno(genes, fitness_fn, tol=1e-6, max_exhaustivo=8):
     return actuales
 
 
-def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=3, mutaciones=None):
+def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None):
     modelo = modelo.copy()
     if mutaciones is not None:
         k = mutaciones

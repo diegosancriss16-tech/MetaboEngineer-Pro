@@ -165,6 +165,9 @@ def main():
 
     try:
         parametros = {"metodo": args.metodo, "generaciones": args.generaciones, "poblacion": args.poblacion, "mutaciones": args.mutaciones}
+        res = getattr(modelo, "_buscar_diseno_result", None)
+        if res is not None and "evaluaciones_unicas" in res:
+            parametros["evaluaciones_unicas"] = res["evaluaciones_unicas"]
         prov = construir_proveniencia(args.modelo, modelo, args.ambiente, nombre_medio, gen_biomasa, args.seed, parametros,
                                       nombre_curacion=nombre_curacion, curacion=curacion)
         ruta = _exportar_resultado_json(args.modelo, args.quimico, args.metodo, mejor["genes"], mejor["fitness"], args.seed,
