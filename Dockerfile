@@ -2,7 +2,7 @@
 
 LABEL maintainer="Diego San Cristobal"
 LABEL description="MetaboEngineer Pro - Suite de Ingenieria Metabolica"
-LABEL version="0.2.8"
+LABEL version="0.3.0"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

@@ -1,15 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-MetaboEngineer Pro v0.2.8
+MetaboEngineer Pro v0.3.0
 [FIX-1] Hash del caché ahora incluye umbral de letalidad y versión del código.
-[FIX-2] RNG aislado + pool_genes ordenado (sorted). La reproducibilidad exacta 
+[FIX-2] RNG aislado + pool_genes ordenado (sorted). La reproducibilidad exacta
         está garantizada dentro de la misma combinación de versiones (Python,
-        COBRApy, numpy, scipy, swiglpk, GLPK). Entre combinaciones distintas,
-        pequeñas variaciones numéricas pueden cambiar qué individuo gana en la
-        última generación del GA. Ejemplo real: semilla 2024, k=4, pop=50,
-        gens=15 da el núcleo ptsH+atpD (10.80) en Python 3.12 y el núcleo
-        pgi+atpD (10.39) en Python 3.11 (Docker). Ambos son soluciones de
-        2 genes con ATP sintasa y son biológicamente equivalentes.
+        COBRApy, numpy, scipy, swiglpk, GLPK).
 [FIX-3] Renombrado optknock_exacto (ya no dice MILP).
 [FIX-4] Termodinámica evalúa el sentido del flujo (viable si dg * flujo < 0).
 [FIX-5] Alias optknock_exacto_milp restaurado (compatibilidad) y textos honestos.
@@ -46,7 +41,7 @@ from medios import obtener_medio
 
 console = Console()
 
-__version__ = "0.2.8"
+__version__ = "0.3.0"
 
 UMBRAL_LETALIDAD_RELATIVA = 0.05
 FRACCION_CRECIMIENTO_MIN = 0.10   # un diseno debe conservar >= 10% de mu(WT) (decision de modelado; se reporta)
