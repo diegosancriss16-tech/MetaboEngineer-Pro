@@ -1,0 +1,560 @@
+[
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": null,
+    "disenos": [],
+    "tiempo_s": 0.0
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": null,
+    "disenos": [
+      {}
+    ],
+    "tiempo_s": 4.546010971069336
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": null,
+    "disenos": [
+      {
+        "genes_busqueda": [
+          "CD630_07300",
+          "CD630_29670",
+          "CD630_35980",
+          "CD630_03000"
+        ],
+        "genes_minimos": [
+          "CD630_07300",
+          "CD630_29670",
+          "CD630_35980",
+          "CD630_03000"
+        ],
+        "fitness": 0.0,
+        "fitness_busqueda": 0.0,
+        "linea_base": 0.0,
+        "mu_min": 0.018641259320629672,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_07300": "frozenset({'FNRR2', 'FldAct', 'CODH_ACS', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_29670": "frozenset({'26DPAi', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_35980": "frozenset({'FNRR2', 'FldAct', 'RHCCE', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_03000": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_22770",
+          "CD630_27340",
+          "CD630_08820",
+          "CD630_29540"
+        ],
+        "genes_minimos": [
+          "CD630_29540"
+        ],
+        "fitness": 4.196106,
+        "fitness_busqueda": 4.196106,
+        "linea_base": 0.0,
+        "mu_min": 0.018641259320629672,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_29540": "frozenset({'FNRR2', 'FldAct', 'CMH2', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'NAabcO', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_14010",
+          "CD630_30580",
+          "CD630_28350",
+          "CD630_07260"
+        ],
+        "genes_minimos": [
+          "CD630_14010",
+          "CD630_30580",
+          "CD630_28350",
+          "CD630_07260"
+        ],
+        "fitness": 0.0,
+        "fitness_busqueda": 0.0,
+        "linea_base": 0.0,
+        "mu_min": 0.018641259320629672,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_14010": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_30580": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_28350": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_07260": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_13860",
+          "CD630_16910",
+          "CD630_04920",
+          "CD630_34560"
+        ],
+        "genes_minimos": [
+          "CD630_13860",
+          "CD630_16910",
+          "CD630_04920",
+          "CD630_34560"
+        ],
+        "fitness": 0.0,
+        "fitness_busqueda": 0.0,
+        "linea_base": 0.0,
+        "mu_min": 0.018641259320629672,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_13860": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'ALPHNH', 'CMH2', 'SPTc'})",
+          "CD630_16910": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_04920": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_34560": "frozenset({'FTHFCL', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_31270",
+          "CD630_15130",
+          "CD630_35270",
+          "CD630_20590"
+        ],
+        "genes_minimos": [
+          "CD630_31270",
+          "CD630_15130",
+          "CD630_35270",
+          "CD630_20590"
+        ],
+        "fitness": 0.0,
+        "fitness_busqueda": 0.0,
+        "linea_base": 0.0,
+        "mu_min": 0.018641259320629672,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_31270": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_15130": "frozenset({'MOHMT', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', '2DHPFALDL', 'CMH2', 'SPTc'})",
+          "CD630_35270": "frozenset({'FNRR2', 'FE3abc', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_20590": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'GLNTRS', 'CMH2', 'SPTc'})"
+        }
+      }
+    ],
+    "tiempo_s": 6.534965753555298
+  },
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": "amid_irreversible",
+    "disenos": [],
+    "tiempo_s": 0.0
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": "amid_irreversible",
+    "disenos": [
+      {}
+    ],
+    "tiempo_s": 5.357992887496948
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": "amid_irreversible",
+    "disenos": [
+      {
+        "genes_busqueda": [
+          "CD630_07300",
+          "CD630_29670",
+          "CD630_35980",
+          "CD630_03000"
+        ],
+        "genes_minimos": [
+          "CD630_03000"
+        ],
+        "fitness": 14.743165,
+        "fitness_busqueda": 14.743165,
+        "linea_base": 14.743164,
+        "mu_min": 0.018641259320629704,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_03000": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_22770",
+          "CD630_27340",
+          "CD630_08820",
+          "CD630_29540"
+        ],
+        "genes_minimos": [
+          "CD630_29540"
+        ],
+        "fitness": 49.48322,
+        "fitness_busqueda": 49.48322,
+        "linea_base": 14.743164,
+        "mu_min": 0.018641259320629704,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_29540": "frozenset({'FNRR2', 'FldAct', 'CMH2', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'NAabcO', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_20860",
+          "CD630_30800",
+          "CD630_2179",
+          "CD630_12120"
+        ],
+        "genes_minimos": [
+          "CD630_20860",
+          "CD630_2179"
+        ],
+        "fitness": 15.796805,
+        "fitness_busqueda": 15.796805,
+        "linea_base": 14.743164,
+        "mu_min": 0.018641259320629704,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_20860": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'FMNRx', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_2179": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc', 'FDH'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_13860",
+          "CD630_16910",
+          "CD630_04920",
+          "CD630_34560"
+        ],
+        "genes_minimos": [
+          "CD630_04920"
+        ],
+        "fitness": 14.743165,
+        "fitness_busqueda": 14.743165,
+        "linea_base": 14.743164,
+        "mu_min": 0.018641259320629704,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_04920": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_01160",
+          "CD630_24310",
+          "CD630_36470",
+          "CD630_14890"
+        ],
+        "genes_minimos": [
+          "CD630_24310"
+        ],
+        "fitness": 24.88853,
+        "fitness_busqueda": 24.88853,
+        "linea_base": 14.743164,
+        "mu_min": 0.018641259320629704,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_24310": "frozenset({'NOR_syn_2', 'FNRR2', 'FldAct', 'NTRIR2x', 'G6PI_1_2', 'CPS_1', 'SULR_syn_1', 'PGI1c', 'NTRIRy_1', 'CMH2', 'SPTc'})"
+        }
+      }
+    ],
+    "tiempo_s": 5.902122497558594
+  },
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": null,
+    "disenos": [],
+    "tiempo_s": 0.0
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": null,
+    "disenos": [
+      {}
+    ],
+    "tiempo_s": 5.124417066574097
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": null,
+    "disenos": [
+      {
+        "genes_busqueda": [
+          "CD630_01120",
+          "CD630_32410",
+          "CD630_28490",
+          "CD630_00390"
+        ],
+        "genes_minimos": [
+          "CD630_01120"
+        ],
+        "fitness": 4.634044,
+        "fitness_busqueda": 4.634044,
+        "linea_base": 3.834848,
+        "mu_min": 0.006212121212121212,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_01120": "frozenset({'PTA2E', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'PIBT', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_02850",
+          "CD630_04430",
+          "CD630_03980",
+          "CD630_20770"
+        ],
+        "genes_minimos": [
+          "CD630_03980"
+        ],
+        "fitness": 4.814433,
+        "fitness_busqueda": 4.814433,
+        "linea_base": 3.834848,
+        "mu_min": 0.006212121212121212,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_03980": "frozenset({'FNRR2', 'FldAct', 'H2CD', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_27370",
+          "CD630_21680",
+          "CD630_35350",
+          "CD630_00500"
+        ],
+        "genes_minimos": [
+          "CD630_27370"
+        ],
+        "fitness": 7.013636,
+        "fitness_busqueda": 7.013636,
+        "linea_base": 3.834848,
+        "mu_min": 0.006212121212121212,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_27370": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'AMID_1', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_03950",
+          "CD630_19040",
+          "CD630_33140",
+          "CD630_21640"
+        ],
+        "genes_minimos": [
+          "CD630_03950",
+          "CD630_21640"
+        ],
+        "fitness": 5.064816,
+        "fitness_busqueda": 5.064816,
+        "linea_base": 3.834848,
+        "mu_min": 0.006212121212121212,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_03950": "frozenset({'ICCT', 'FNRR2', 'FldAct', 'H2CT', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})",
+          "CD630_21640": "frozenset({'MDH', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'LDH_L', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_31350",
+          "CD630_15170",
+          "CD630_35350",
+          "CD630_20740"
+        ],
+        "genes_minimos": [
+          "CD630_15170"
+        ],
+        "fitness": 3.834848,
+        "fitness_busqueda": 3.834848,
+        "linea_base": 3.834848,
+        "mu_min": 0.006212121212121212,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_15170": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      }
+    ],
+    "tiempo_s": 5.545895576477051
+  },
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": "amid_irreversible",
+    "disenos": [],
+    "tiempo_s": 0.0
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": "amid_irreversible",
+    "disenos": [
+      {}
+    ],
+    "tiempo_s": 5.304810047149658
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": "amid_irreversible",
+    "disenos": [
+      {
+        "genes_busqueda": [
+          "CD630_01120",
+          "CD630_32410",
+          "CD630_28490",
+          "CD630_00390"
+        ],
+        "genes_minimos": [
+          "CD630_01120"
+        ],
+        "fitness": 7.444402,
+        "fitness_busqueda": 7.444402,
+        "linea_base": 7.013636,
+        "mu_min": 0.00621212121212122,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_01120": "frozenset({'PTA2E', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'PIBT', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_02850",
+          "CD630_04430",
+          "CD630_03980",
+          "CD630_20770"
+        ],
+        "genes_minimos": [
+          "CD630_03980"
+        ],
+        "fitness": 7.154639,
+        "fitness_busqueda": 7.154639,
+        "linea_base": 7.013636,
+        "mu_min": 0.00621212121212122,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_03980": "frozenset({'FNRR2', 'FldAct', 'H2CD', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_14460",
+          "CD630_30650",
+          "CD630_28700",
+          "CD630_07280"
+        ],
+        "genes_minimos": [
+          "CD630_07280"
+        ],
+        "fitness": 7.013636,
+        "fitness_busqueda": 7.013636,
+        "linea_base": 7.013636,
+        "mu_min": 0.00621212121212122,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_07280": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_01120",
+          "CD630_32220",
+          "CD630_33140",
+          "CD630_21640"
+        ],
+        "genes_minimos": [
+          "CD630_01120",
+          "CD630_21640"
+        ],
+        "fitness": 7.727067,
+        "fitness_busqueda": 7.727067,
+        "linea_base": 7.013636,
+        "mu_min": 0.00621212121212122,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_01120": "frozenset({'PTA2E', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'PIBT', 'CMH2', 'SPTc'})",
+          "CD630_21640": "frozenset({'MDH', 'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'LDH_L', 'CMH2', 'SPTc'})"
+        }
+      },
+      {
+        "genes_busqueda": [
+          "CD630_31350",
+          "CD630_15170",
+          "CD630_35350",
+          "CD630_20740"
+        ],
+        "genes_minimos": [
+          "CD630_15170"
+        ],
+        "fitness": 7.013636,
+        "fitness_busqueda": 7.013636,
+        "linea_base": 7.013636,
+        "mu_min": 0.00621212121212122,
+        "evaluaciones_unicas": 35,
+        "fallos_solver": 0,
+        "grupos_equivalentes_colapsados": {},
+        "reacciones_bloqueadas": {
+          "CD630_15170": "frozenset({'FNRR2', 'FldAct', 'G6PI_1_2', 'CPS_1', 'PGI1c', 'CMH2', 'SPTc'})"
+        }
+      }
+    ],
+    "tiempo_s": 5.591402530670166
+  }
+]
