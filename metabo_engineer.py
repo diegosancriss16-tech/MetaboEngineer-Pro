@@ -591,6 +591,15 @@ def _clasificar_esencialidad(modelo, gen_biomasa, fraccion):
     return no_esenciales
 
 
+def obtener_genes_no_esenciales(modelo, gen_biomasa, fraccion=FRACCION_CRECIMIENTO_MIN):
+    """Genes cuyo knockout no es letal: grupo de candidatos validos para un diseno.
+
+    Un gen es no esencial si su knockout conserva al menos `fraccion` de mu(WT).
+    Por defecto usa FRACCION_CRECIMIENTO_MIN (10 %), el mismo criterio del pool del GA.
+    """
+    return _clasificar_esencialidad(modelo, gen_biomasa, fraccion)
+
+
 def agrupar_genes_equivalentes(modelo, genes_candidatos):
     """Agrupa genes que, al apagarse solos, bloquean exactamente el mismo conjunto
     no vacio de reacciones (lower==0 y upper==0). Devuelve {representante: [genes]}."""
@@ -1154,7 +1163,7 @@ def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaci
         mejor_genes, mejor_fitness = [], -1e6
 
     linea_base = linea_base_wt(modelo, quimico, gen_biomasa)
-    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min, modo_fitness=modo_fitness)
+    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min)
     if mejor_genes:
         genes_minimos = minimizar_diseno(mejor_genes, ev)
         fitness = ev(genes_minimos)
@@ -1486,6 +1495,114 @@ def optknock_exacto(modelo, nombre_organismo, modelo_id, seed=None):
 
 # Alias retrocompatible para scripts antiguos
 optknock_exacto_milp = optknock_exacto
+
+
+def _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones):
+    """Enumeracion exhaustiva acotada (k <= 3 y comb <= 2_000_000) como referencia exacta de OptKnock.
+
+    Reutiliza `evaluar_bacteria` (contexto reversible: no copia el modelo en cada
+    combinacion). Devuelve (genes_exactos, fitness_exacto, "optknock_exacto").
+    """
+    if k > 3:
+        raise ValueError(f"k={k} excede el tope k <= 3 de optknock_exacto.")
+    pool = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
+    n = math.comb(len(pool), k) if len(pool) >= k else 0
+    if n > max_combinaciones:
+        raise ValueError(
+            f"Demasiadas combinaciones exactas ({n:,} > {max_combinaciones:,}) para k={k} "
+            f"sobre {len(pool)} genes no esenciales: reduce k o aumenta max_combinaciones."
+        )
+    mejor_fitness = -1e6
+    mejor_combo = ()
+    for combo in itertools.combinations(pool, k):
+        # evaluar_bacteria usa un contexto reversible: no copia el modelo en cada iteracion.
+        fitness = evaluar_bacteria(modelo, list(combo), quimico, gen_biomasa, mu_min=mu_min)
+        if fitness > mejor_fitness:
+            mejor_fitness = fitness
+            mejor_combo = combo
+    return list(mejor_combo), mejor_fitness, "optknock_exacto"
+
+
+def _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time):
+    """Busqueda exacta OptKnock/MCS con straindesign si esta instalado.
+
+    Devuelve (genes_exactos, fitness_exacto, "straindesign") o lanza si straindesign
+    no esta disponible / falla (el llamante cae a optknock_exacto).
+    """
+    import straindesign as _sd
+
+    compute = getattr(_sd, "compute_strain_designs", None)
+    if compute is None:
+        raise RuntimeError("straindesign no expone compute_strain_designs")
+
+    diseños = None
+    for kwargs in ({"target": quimico, "max_time": max_time},
+                   {"objective": quimico, "max_time": max_time},
+                   {"product": quimico, "max_time": max_time}):
+        try:
+            diseños = compute(modelo, **kwargs)
+            break
+        except TypeError:
+            continue
+    if diseños is None:
+        diseños = compute(modelo, quimico, max_time)
+
+    mejor = None
+    for d in diseños or []:
+        genes = list(getattr(d, "genes", d.get("genes", [])) if not isinstance(d, dict) else d.get("genes", []))
+        fitness = float(getattr(d, "fitness", d.get("fitness", -1e6)) if not isinstance(d, dict) else d.get("fitness", -1e6))
+        if mejor is None or fitness > mejor[1]:
+            mejor = (genes, fitness)
+    if mejor is None:
+        return [], -1e6, "straindesign"
+    return list(mejor[0]), mejor[1], "straindesign"
+
+
+def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_time=60,
+                               max_combinaciones=2_000_000, gen_biomasa=None):
+    """Compara el diseno del GA (genes_ga) frente al optimo exacto de k knockouts.
+
+    a) Si straindedesign está instalado, ejecuta una busqueda exacta OptKnock/MCS
+       (straindesign.compute_strain_designs) con max_time sobre el mismo medio y mu_min.
+    b) Si no, usa optknock_exacto acotado (k <= 3 y comb <= 2_000_000) como referencia
+       exacta en modelos pequeños (p. ej. textbook).
+
+    Devuelve {"metodo_exacto", "genes_exactos", "fitness_exacto", "fitness_ga",
+    "brecha_optimalidad"} donde brecha_optimalidad = fitness_exacto - fitness_ga.
+    """
+    if gen_biomasa is None:
+        gen_biomasa = _detectar_gen_biomasa(modelo)
+    if mu_min is None:
+        mu_min = crecimiento_minimo(modelo, gen_biomasa)
+    if quimico not in modelo.reactions:
+        raise ValueError(f"El quimico objetivo '{quimico}' no existe en el modelo.")
+    modelo = modelo.copy()
+    modelo.reactions.get_by_id(quimico).bounds = (0.0, 1000.0)
+
+    fitness_ga = evaluar_bacteria(modelo, list(genes_ga), quimico, gen_biomasa, mu_min=mu_min)
+
+    try:
+        import straindesign as _sd  # noqa: F401
+    except Exception:
+        _sd = None
+
+    if _sd is not None:
+        try:
+            genes_exactos, fitness_exacto, metodo = _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time)
+        except Exception as e:
+            logging.warning(f"straindens fallo ({e}): se usa optknock_exacto como referencia exacta.")
+            genes_exactos, fitness_exacto, metodo = _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones)
+    else:
+        genes_exactos, fitness_exacto, metodo = _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones)
+
+    brecha = round(float(fitness_exacto) - float(fitness_ga), 6)
+    return {
+        "metodo_exacto": metodo,
+        "genes_exactos": [str(g) for g in genes_exactos],
+        "fitness_exacto": round(float(fitness_exacto), 6),
+        "fitness_ga": round(float(fitness_ga), 6),
+        "brecha_optimalidad": brecha,
+    }
 
 
 def analisis_integral(modelo, nombre_organismo, modelo_id, seed=None):

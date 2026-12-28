@@ -90,7 +90,7 @@ def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
 
 def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semillas=10, generaciones=10,
             poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False,
-            parejas_completas=False):
+            parejas_completas=False, config_medios=None, comparar_exacto=False):
     """Ejecuta la auditoria completa y devuelve un dict con los chequeos, los datos y el veredicto.
 
     `modelo` permite inyectar un modelo ya cargado (pruebas); si es None se carga con cargar_modelo_universal.
@@ -132,16 +132,42 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
 
     # ---- 2. Medio y crecimiento del WT ----
     def medio_wt():
-        nombre, med = obtener_medio(modelo_id, nombre_medio)
-        ctx["nombre_medio"] = nombre
-        ctx["nombre_curacion"], ctx["curacion"] = obtener_curacion(modelo_id, nombre_curacion)
+        if config_medios:
+            from medios import cargar_configuracion_yaml
+            cfg_yaml = cargar_configuracion_yaml(config_medios, ctx["base"])
+            medios_yaml = cfg_yaml["medios"]
+            if not medios_yaml:
+                raise ValueError(f"El YAML '{config_medios}' no define ningun medio.")
+            nombre_yaml = nombre_medio or next(iter(medios_yaml))
+            if nombre_yaml not in medios_yaml:
+                raise ValueError(f"Medio '{nombre_medio}' no esta en el YAML '{config_medios}'. "
+                                 f"Disponibles: {', '.join(sorted(medios_yaml))}.")
+            med = medios_yaml[nombre_yaml]["limites"]
+            ctx["nombre_medio"] = f"{nombre_yaml} (yaml: {config_medios})"
+            curaciones_yaml = cfg_yaml["curaciones"]
+            if curaciones_yaml:
+                nombre_cur = nombre_curacion or next(iter(curaciones_yaml))
+                if nombre_cur not in curaciones_yaml:
+                    raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{config_medios}'. "
+                                     f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
+                curacion = curaciones_yaml[nombre_cur]["reacciones"]
+                ctx["nombre_curacion"] = f"{nombre_cur} (yaml: {config_medios})"
+                ctx["config_medios_usado"] = config_medios
+            else:
+                curacion = None
+                ctx["nombre_curacion"] = None
+                ctx["config_medios_usado"] = config_medios
+        else:
+            nombre, med = obtener_medio(modelo_id, nombre_medio)
+            ctx["nombre_medio"] = nombre
+            ctx["nombre_curacion"], ctx["curacion"] = obtener_curacion(modelo_id, nombre_curacion)
         with _silencio():
-            ctx["cfg"] = me.configurar_ambiente(ctx["base"], ambiente, medio=med, nombre_medio=nombre,
+            ctx["cfg"] = me.configurar_ambiente(ctx["base"], ambiente, medio=med, nombre_medio=ctx["nombre_medio"],
                                                 curacion=ctx["curacion"], nombre_curacion=ctx["nombre_curacion"])
         ctx["mu_wt"] = me.crecimiento_wt(ctx["cfg"], ctx["bio"])
         n = len(me.medio_efectivo(ctx["cfg"]))
         cur = f", curacion '{ctx['nombre_curacion']}'" if ctx["nombre_curacion"] else ""
-        return OK, f"medio '{nombre or 'del archivo SBML'}'{cur}, mu(WT) = {ctx['mu_wt']:.4f} h-1, {n} intercambios con captacion", \
+        return OK, f"medio '{ctx['nombre_medio'] or 'del archivo SBML'}'{cur}, mu(WT) = {ctx['mu_wt']:.4f} h-1, {n} intercambios con captacion", \
             {"mu_wt": ctx["mu_wt"], "intercambios_con_captacion": n}
     wt_chk = registrar(_ejecutar("2. Medio y WT viable", medio_wt))
     wt_ok = wt_chk["estado"] == OK
@@ -512,9 +538,36 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         else:
             registrar(_omitido("13. Parejas exhaustivas completas (k=2)", "requiere el escaneo de KO unicos (chequeo 6)"))
 
+    # ---- 14. Comparacion con metodo exacto (OptKnock/MCS vs GA) ----
+    def comparacion_exacto():
+        filas = ctx.get("filas")
+        if not filas:
+            return OMITIDO, "requiere el chequeo 7 (busqueda multi-semilla)", {}
+        mejor = max(filas, key=lambda f: f["fitness_minimo"])
+        k = mutaciones
+        with _silencio():
+            cmp_res = me.comparar_con_metodo_exacto(
+                ctx["cfg"], quimico, mejor["genes_minimos"], k,
+                mu_min=ctx["mu_min"], gen_biomasa=ctx["bio"])
+        ctx["comparacion_exacto"] = cmp_res
+        gap = cmp_res["brecha_optimalidad"]
+        datos = {"comparacion_exacto": cmp_res,
+                 "genes_exactos": cmp_res["genes_exactos"], "fitness_exacto": cmp_res["fitness_exacto"],
+                 "fitness_ga": cmp_res["fitness_ga"], "brecha_optimalidad": cmp_res["brecha_optimalidad"],
+                 "metodo_exacto": cmp_res["metodo_exacto"]}
+        if gap <= TOL:
+            return OK, (f"el metodo exacto ({cmp_res['metodo_exacto']}) iguala al GA: "
+                        f"{cmp_res['fitness_exacto']:.4f} = {cmp_res['fitness_ga']:.4f} mmol/gDW/h"), datos
+        return AVISO, (f"brecha de optimalidad {gap:.4f} mmol/gDW/h: exacto {cmp_res['fitness_exacto']:.4f} "
+                       f"({', '.join(cmp_res['genes_exactos'])}) vs GA {cmp_res['fitness_ga']:.4f} "
+                       f"({', '.join(mejor['genes_minimos'])})"), datos
+    if comparar_exacto:
+        registrar(_ejecutar("14. Comparacion con metodo exacto", comparacion_exacto))
+
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
                   "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas,
-                  "parejas_completas": parejas_completas}
+                  "parejas_completas": parejas_completas, "config_medios": config_medios,
+                  "comparar_exacto": comparar_exacto}
     return _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
 
 
@@ -531,8 +584,12 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
             resultado["proveniencia"] = me.construir_proveniencia(modelo_id, ctx["cfg"], ambiente, ctx.get("nombre_medio"),
                                                                   ctx["bio"], None, parametros,
                                                                   nombre_curacion=ctx.get("nombre_curacion"), curacion=ctx.get("curacion"))
+            if ctx.get("config_medios_usado"):
+                resultado["proveniencia"].setdefault("medio", {})["origen"] = f"yaml:{ctx['config_medios_usado']}"
         except Exception as e:                                # noqa: BLE001
             resultado["proveniencia"] = {"error": f"{type(e).__name__}: {e}"}
+    if ctx.get("comparacion_exacto") is not None:
+        resultado["comparacion_exacto"] = ctx["comparacion_exacto"]
     return resultado
 
 
@@ -616,6 +673,14 @@ def escribir_reporte(resultado, directorio="reportes"):
                 L += ["| Pareja | Fitness | Supera linea base |", "|---|---|---|"]
                 L += [f"| { '+'.join(t['genes']) } | {t['fitness']:.4f} | {'si' if t['fitness'] > d['umbral'] else 'no'} |" for t in d["top10"]]
                 L.append("")
+        if c["nombre"].startswith("14.") and d.get("comparacion_exacto"):
+            x = d["comparacion_exacto"]
+            L += ["## Comparacion con metodo exacto", "",
+                  f"- Metodo exacto: {x['metodo_exacto']}",
+                  f"- Genes exactos (k={len(x['genes_exactos'])}): {', '.join(x['genes_exactos']) or '-'}",
+                  f"- Fitness exacto: {x['fitness_exacto']:.4f} mmol/gDW/h",
+                  f"- Fitness GA: {x['fitness_ga']:.4f} mmol/gDW/h",
+                  f"- Brecha de optimalidad (exacto - GA): {x['brecha_optimalidad']:+.4f} mmol/gDW/h", ""]
         if c["nombre"].startswith("7.") and d.get("por_semilla"):
             lo, hi = d["ic95_tasa_exito"]
             L += ["## Busqueda por semilla", "",
@@ -745,6 +810,8 @@ def main(argv=None):
     p.add_argument("--parejas", action="store_true", help="Anade el escaneo exhaustivo de parejas (mejor KO unico + cada gen)")
     p.add_argument("--parejas-completas", action="store_true", help="Anade el escaneo exhaustivo de parejas k=2 (optimo real de k=2) y lo compara con la busqueda (GA)")
     p.add_argument("--sensibilidad", action="store_true", help="Ejecuta analisis de sensibilidad sobre el mejor diseno")
+    p.add_argument("--config-medios", default=None, help="Ruta a un YAML con medios y curaciones personalizados (config/medios_personalizados.yaml).")
+    p.add_argument("--comparar-exacto", action="store_true", help="Compara el mejor diseno de la busqueda con el optimo exacto de k knockouts (straindesign si esta instalado, optknock_exacto acotado en caso contrario).")
     a = p.parse_args(argv)
 
     mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
@@ -757,7 +824,9 @@ def main(argv=None):
         print(f"COMPARACION DE MEDIOS: {a.modelo} -> {a.quimico} ({a.ambiente}), {len(nombres)} medios x {a.semillas} semillas")
         resultados = comparar_medios(a.modelo, a.quimico, a.ambiente, nombres, progreso=mostrar, semillas=a.semillas,
                                      generaciones=a.generaciones, poblacion=a.poblacion, mutaciones=a.mutaciones,
-                                      escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, nombre_curacion=a.curacion)
+                                      escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas,
+                                      nombre_curacion=a.curacion, config_medios=a.config_medios,
+                                      comparar_exacto=a.comparar_exacto)
         for r in resultados:
             escribir_reporte(r)
         md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
@@ -767,7 +836,8 @@ def main(argv=None):
 
     print(f"AUDITORIA: {a.modelo} -> {a.quimico} ({a.ambiente}), {a.semillas} semillas\n")
     res = auditar(a.modelo, a.quimico, a.ambiente, a.medio, a.semillas, a.generaciones, a.poblacion, a.mutaciones,
-                   escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, progreso=mostrar, nombre_curacion=a.curacion)
+                   escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, progreso=mostrar, nombre_curacion=a.curacion,
+                   config_medios=a.config_medios, comparar_exacto=a.comparar_exacto)
     md, js = escribir_reporte(res)
     print(f"\nVEREDICTO: {res['veredicto']}\nReporte: {md}\nDatos:   {js}")
     return 1 if res["veredicto"] == "FALLO" else 0

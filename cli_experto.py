@@ -18,7 +18,7 @@ from metabo_engineer import (
     analisis_profundo,
     inyectar_ruta_heterologa
 )
-from medios import obtener_medio, obtener_curacion
+from medios import obtener_medio, obtener_curacion, cargar_configuracion_yaml
 from metabo_engineer import (_taxon_uniprot, minimizar_diseno, construir_proveniencia,
                              _exportar_resultado_json, crecimiento_minimo, linea_base_wt, buscar_diseno)
 
@@ -35,6 +35,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Nombre de un medio definido en medios.py (por defecto: el del modelo, si existe).")
     parser.add_argument("--curacion", default=None,
                         help="Nombre de una curacion de reacciones definida en medios.py (opcional; nunca se aplica sola).")
+    parser.add_argument("--config-medios", default=None,
+                        help="Ruta a un YAML con medios y curaciones personalizados (ej. config/medios_personalizados.yaml). "
+                             "--medio/--curacion seleccionan la entrada dentro del YAML (por defecto la primera entrada).")
     parser.add_argument("--generaciones", type=int, default=10)
     parser.add_argument("--poblacion", type=int, default=20)
     parser.add_argument("--mutaciones", type=int, default=4)
@@ -106,8 +109,34 @@ def main():
 
     print(f"[INFO] Configurando ambiente: {args.ambiente.upper()}...")
     try:
-        nombre_medio, medio = obtener_medio(args.modelo, args.medio)
-        nombre_curacion, curacion = obtener_curacion(args.modelo, args.curacion)
+        config_yaml_usado = None
+        curacion_desde_yaml = False
+        if args.config_medios:
+            config_yaml_usado = args.config_medios
+            cfg = cargar_configuracion_yaml(args.config_medios, modelo)
+            medios_yaml = cfg["medios"]
+            if not medios_yaml:
+                raise ValueError(f"El YAML '{args.config_medios}' no define ningun medio.")
+            nombre_yaml = args.medio or next(iter(medios_yaml))
+            if nombre_yaml not in medios_yaml:
+                raise ValueError(f"Medio '{nombre_yaml}' no esta en el YAML '{args.config_medios}'. "
+                                 f"Disponibles: {', '.join(sorted(medios_yaml))}.")
+            medio = medios_yaml[nombre_yaml]["limites"]
+            nombre_medio = f"{nombre_yaml} (yaml: {args.config_medios})"
+            curaciones_yaml = cfg["curaciones"]
+            if curaciones_yaml:
+                nombre_cur = args.curacion or next(iter(curaciones_yaml))
+                if nombre_cur not in curaciones_yaml:
+                    raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{args.config_medios}'. "
+                                     f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
+                curacion = curaciones_yaml[nombre_cur]["reacciones"]
+                nombre_curacion = f"{nombre_cur} (yaml: {args.config_medios})"
+                curacion_desde_yaml = True
+            else:
+                nombre_curacion, curacion = None, None
+        else:
+            nombre_medio, medio = obtener_medio(args.modelo, args.medio)
+            nombre_curacion, curacion = obtener_curacion(args.modelo, args.curacion)
         modelo = configurar_ambiente(modelo, args.ambiente, medio=medio, nombre_medio=nombre_medio,
                                      curacion=curacion, nombre_curacion=nombre_curacion)
     except Exception as e:
@@ -183,6 +212,10 @@ def main():
             parametros["evaluaciones_unicas"] = res["evaluaciones_unicas"]
         prov = construir_proveniencia(args.modelo, modelo, args.ambiente, nombre_medio, gen_biomasa, args.seed, parametros,
                                       nombre_curacion=nombre_curacion, curacion=curacion)
+        if config_yaml_usado:
+            prov.setdefault("medio", {})["origen"] = f"yaml:{config_yaml_usado}"
+            if curacion_desde_yaml and prov.get("curacion"):
+                prov["curacion"]["origen"] = f"yaml:{config_yaml_usado}"
         ruta = _exportar_resultado_json(args.modelo, args.quimico, args.metodo, mejor["genes"], mejor["fitness"], args.seed,
                                         parametros_extra=parametros, metricas=metricas, proveniencia=prov,
                                         genes_busqueda=genes_busqueda)

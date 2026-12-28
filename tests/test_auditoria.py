@@ -27,7 +27,7 @@ def _estados(res):
 def test_auditoria_completa_sobre_textbook():
     res = auditoria.auditar("textbook", "EX_succ_e", ambiente="aerobio", **RAPIDO)
     e = _estados(res)
-    assert len(res["checks"]) == 11
+    assert len(res["checks"]) == 12   # chequeos 0. a 11.
     assert res["veredicto"] in ("OK", "CON AVISOS")
     assert e["1"] == e["2"] == e["3"] == e["4"] == e["5"] == "OK"
     assert e["9"] == "OK"                                           # reproducibilidad
@@ -95,7 +95,7 @@ def test_reporte_markdown_y_json(tmp_path):
     texto = Path(md).read_text(encoding="utf-8")
     assert "Veredicto" in texto and "Chequeos" in texto and "Busqueda por semilla" in texto
     datos = json.loads(Path(js).read_text(encoding="utf-8"))
-    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 11
+    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 12
 
 
 def test_escribir_reporte_no_sobrescribe_medios_distintos(tmp_path):
