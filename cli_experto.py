@@ -8,19 +8,21 @@ import sys
 import random
 import traceback
 from datetime import datetime
+from pathlib import Path
 
 from metabo_engineer import (
     _detectar_gen_biomasa,
     cargar_modelo_universal,
     evaluar_bacteria,
     configurar_ambiente,
-    obtener_genes_no_esenciales,
     traducir_gen_uniprot,
     analisis_profundo,
-    inyectar_ruta_heterologa
+    inyectar_ruta_heterologa,
+    exportar_cepa_sbml,
+    __version__,
 )
-from medios import obtener_medio, obtener_curacion
-from metabo_engineer import (_anunciar_umbral, _taxon_uniprot, minimizar_diseno, construir_proveniencia,
+from medios import obtener_medio, obtener_curacion, cargar_configuracion_yaml
+from metabo_engineer import (_taxon_uniprot, minimizar_diseno, construir_proveniencia,
                              _exportar_resultado_json, crecimiento_minimo, linea_base_wt, buscar_diseno)
 
 def build_parser() -> argparse.ArgumentParser:
@@ -36,11 +38,18 @@ def build_parser() -> argparse.ArgumentParser:
                         help="Nombre de un medio definido en medios.py (por defecto: el del modelo, si existe).")
     parser.add_argument("--curacion", default=None,
                         help="Nombre de una curacion de reacciones definida en medios.py (opcional; nunca se aplica sola).")
+    parser.add_argument("--config-medios", default=None,
+                        help="Ruta a un YAML con medios y curaciones personalizados (ej. config/medios_personalizados.yaml). "
+                             "--medio/--curacion seleccionan la entrada dentro del YAML (por defecto la primera entrada).")
     parser.add_argument("--generaciones", type=int, default=10)
     parser.add_argument("--poblacion", type=int, default=20)
     parser.add_argument("--mutaciones", type=int, default=4)
     parser.add_argument("--seed", type=int, default=None)
     parser.add_argument("--inyectar", action="store_true")
+    parser.add_argument("--parejas-completas", action="store_true",
+                        help="Ejecuta el escaneo exhaustivo de parejas k=2 (optimo exacto) y lo compara con el diseno del GA.")
+    parser.add_argument("--exportar-sbml", action="store_true",
+                        help="Exporta la mejor cepa disenada a SBML dentro de reportes/ (knockouts aplicados sobre copia del modelo).")
     return parser
 
 def setup_logging():
@@ -105,8 +114,34 @@ def main():
 
     print(f"[INFO] Configurando ambiente: {args.ambiente.upper()}...")
     try:
-        nombre_medio, medio = obtener_medio(args.modelo, args.medio)
-        nombre_curacion, curacion = obtener_curacion(args.modelo, args.curacion)
+        config_yaml_usado = None
+        curacion_desde_yaml = False
+        if args.config_medios:
+            config_yaml_usado = args.config_medios
+            cfg = cargar_configuracion_yaml(args.config_medios, modelo)
+            medios_yaml = cfg["medios"]
+            if not medios_yaml:
+                raise ValueError(f"El YAML '{args.config_medios}' no define ningun medio.")
+            nombre_yaml = args.medio or next(iter(medios_yaml))
+            if nombre_yaml not in medios_yaml:
+                raise ValueError(f"Medio '{nombre_yaml}' no esta en el YAML '{args.config_medios}'. "
+                                 f"Disponibles: {', '.join(sorted(medios_yaml))}.")
+            medio = medios_yaml[nombre_yaml]["limites"]
+            nombre_medio = f"{nombre_yaml} (yaml: {args.config_medios})"
+            curaciones_yaml = cfg["curaciones"]
+            if curaciones_yaml:
+                nombre_cur = args.curacion or next(iter(curaciones_yaml))
+                if nombre_cur not in curaciones_yaml:
+                    raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{args.config_medios}'. "
+                                     f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
+                curacion = curaciones_yaml[nombre_cur]["reacciones"]
+                nombre_curacion = f"{nombre_cur} (yaml: {args.config_medios})"
+                curacion_desde_yaml = True
+            else:
+                nombre_curacion, curacion = None, None
+        else:
+            nombre_medio, medio = obtener_medio(args.modelo, args.medio)
+            nombre_curacion, curacion = obtener_curacion(args.modelo, args.curacion)
         modelo = configurar_ambiente(modelo, args.ambiente, medio=medio, nombre_medio=nombre_medio,
                                      curacion=curacion, nombre_curacion=nombre_curacion)
     except Exception as e:
@@ -147,6 +182,20 @@ def main():
         print(f"\n[INFO] Diseno minimizado: bastan {len(genes_min)} de {len(genes_busqueda)} genes. "
               f"Pasajeros (no aportan): {', '.join(pasajeros)}")
 
+    if args.exportar_sbml:
+        try:
+            ruta_sbml = exportar_cepa_sbml(
+                modelo, mejor["genes"],
+                str(Path("reportes") / f"cepa_{args.modelo}_{args.quimico}_{datetime.now():%Y%m%d_%H%M%S}.xml"),
+                metadatos={"quimico": args.quimico, "ambiente": args.ambiente,
+                           "medio": nombre_medio, "curacion": nombre_curacion,
+                           "semilla": args.seed, "fitness": mejor["fitness"],
+                           "version": __version__},
+            )
+            print(f"\n[OK] Cepa disenada exportada a SBML: {ruta_sbml}")
+        except Exception as e:
+            print(f"\n[WARN] No se pudo exportar la cepa a SBML: {e}")
+
     print(f"     Fitness: {mejor['fitness']:.4f} mmol/gDW/h" + (f"  (linea base del WT: {linea_base:.4f})" if linea_base > 0 else ""))
     print(f"     Genes ({len(mejor['genes'])}): {', '.join(mejor['genes'])}")
 
@@ -157,6 +206,18 @@ def main():
         print(f"       {g:>15} | {nombre:<15} | {funcion[:50]}")
 
     metricas = None
+    if args.parejas_completas:
+        try:
+            gen_biomasa = _detectar_gen_biomasa(modelo)
+            res_pc = me.escanear_parejas_completas(modelo, args.quimico, gen_biomasa=gen_biomasa)
+            print(f"\n[INFO] Parejas exhaustivas (k=2): {res_pc['evaluadas']:,} pares evaluados, "
+                  f"mejor pareja = {', '.join(res_pc['mejor_pareja']['genes'])} = {res_pc['mejor_pareja']['fitness']:.4f} "
+                  f"({res_pc['superan_linea_base']} superan la linea base del WT)")
+            if metricas is None:
+                metricas = {}
+            metricas["parejas_completas"] = res_pc
+        except Exception as e:
+            print(f"[WARN] Parejas exhaustivas fallo: {e}")
     try:
         print("\n[INFO] Analisis profundo + termodinamica...")
         metricas = analisis_profundo(modelo, gen_biomasa, mejor["genes"], args.quimico)
@@ -170,6 +231,10 @@ def main():
             parametros["evaluaciones_unicas"] = res["evaluaciones_unicas"]
         prov = construir_proveniencia(args.modelo, modelo, args.ambiente, nombre_medio, gen_biomasa, args.seed, parametros,
                                       nombre_curacion=nombre_curacion, curacion=curacion)
+        if config_yaml_usado:
+            prov.setdefault("medio", {})["origen"] = f"yaml:{config_yaml_usado}"
+            if curacion_desde_yaml and prov.get("curacion"):
+                prov["curacion"]["origen"] = f"yaml:{config_yaml_usado}"
         ruta = _exportar_resultado_json(args.modelo, args.quimico, args.metodo, mejor["genes"], mejor["fitness"], args.seed,
                                         parametros_extra=parametros, metricas=metricas, proveniencia=prov,
                                         genes_busqueda=genes_busqueda)

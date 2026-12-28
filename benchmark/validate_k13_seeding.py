@@ -92,7 +92,7 @@ def main():
         semillas=[semilla_real]
     )
     
-    console.print(f"\n[green]OK[/green] Evolución completada.")
+    console.print("\n[green]OK[/green] Evolución completada.")
     console.print(f"  Fitness final: {mejor['fitness']:.4f}")
     console.print(f"  Genes finales ({len(mejor['genes'])}): {', '.join(mejor['genes'])}")
     

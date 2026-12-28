@@ -22,6 +22,7 @@ reportes/historial.csv
 
 # Logs y cachés
 logs/
+cache/
 cache_uniprot.json
 cinetica_local.json
 benchmark/results/*.json

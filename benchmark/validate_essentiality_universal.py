@@ -45,12 +45,12 @@ def main():
             if rxn.id != "EX_glc__D_e":
                 rxn.lower_bound = -1000.0
                 rxn.upper_bound = 1000.0
-        print(f"[medio] Rico: todos los exchanges abiertos (excepto glucosa)")
+        print("[medio] Rico: todos los exchanges abiertos (excepto glucosa)")
     elif args.default_medium:
-        print(f"[medio] Por defecto del modelo")
+        print("[medio] Por defecto del modelo")
     else:
         me.configurar_ambiente(model, "aerobio")
-        print(f"[medio] configurar_ambiente(aerobio)")
+        print("[medio] configurar_ambiente(aerobio)")
 
     # --- Chequeo WT: abortar con error si no crece (revision-base) ---
     wt_growth = model.slim_optimize()

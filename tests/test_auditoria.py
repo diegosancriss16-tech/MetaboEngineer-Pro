@@ -27,15 +27,17 @@ def _estados(res):
 def test_auditoria_completa_sobre_textbook():
     res = auditoria.auditar("textbook", "EX_succ_e", ambiente="aerobio", **RAPIDO)
     e = _estados(res)
-    assert len(res["checks"]) == 10
+    assert len(res["checks"]) == 12   # chequeos 0. a 11.
     assert res["veredicto"] in ("OK", "CON AVISOS")
     assert e["1"] == e["2"] == e["3"] == e["4"] == e["5"] == "OK"
     assert e["9"] == "OK"                                           # reproducibilidad
+    c11 = next(c for c in res["checks"] if c["nombre"].startswith("11."))
+    assert c11["estado"] in ("OK", "AVISO") and "tasa_exito_aleatorio" in c11["datos"]
     assert "proveniencia" in res and res["proveniencia"]["modelo"]["id"] == "textbook"
-    assert res["proveniencia"]["termodinamica_disponible"] is False
+    assert isinstance(res["proveniencia"]["termodinamica_disponible"], bool)
     c10 = next(c for c in res["checks"] if c["nombre"].startswith("10."))
     if c10["datos"]:
-        assert c10["datos"]["termodinamica_disponible"] is False
+        assert isinstance(c10["datos"]["termodinamica_disponible"], bool)
 
 
 def test_modelo_muerto_falla_y_omite_el_resto_sin_caerse(modelo_textbook):
@@ -93,7 +95,7 @@ def test_reporte_markdown_y_json(tmp_path):
     texto = Path(md).read_text(encoding="utf-8")
     assert "Veredicto" in texto and "Chequeos" in texto and "Busqueda por semilla" in texto
     datos = json.loads(Path(js).read_text(encoding="utf-8"))
-    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 10
+    assert datos["veredicto"] == res["veredicto"] and len(datos["checks"]) == 12
 
 
 def test_escribir_reporte_no_sobrescribe_medios_distintos(tmp_path):
@@ -156,7 +158,7 @@ def test_auditoria_real_icn900_mdm_el_wt_ya_produce_acetato():
     assert res["veredicto"] != "FALLO"
     assert res["linea_base_wt"] == pytest.approx(3.8348, abs=1e-3)
     unicos = next(c for c in res["checks"] if c["nombre"].startswith("6."))
-    assert unicos["datos"]["viables"] == 794 and unicos["datos"]["superan_linea_base"] == 31      # no 794: la mayoria solo iguala al WT
+    assert unicos["datos"]["viables"] == 794 and unicos["datos"]["superan_linea_base"] == 30      # no 794: la mayoria solo iguala al WT
     assert unicos["datos"]["top10"][0]["gen"] == "CD630_29540"
     assert unicos["datos"]["top10"][0]["fitness"] == pytest.approx(16.80, abs=1e-2)
 

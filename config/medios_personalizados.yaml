@@ -1,0 +1,58 @@
+# Medios y curaciones personalizados para MetaboEngineer Pro
+# ==========================================================
+#
+# Este archivo es EDITABLE: define medios de cultivo y curaciones de reacciones
+# que se aplican sobre el SBML del modelo. Se carga con
+#     from medios import cargar_configuracion_yaml
+#     cfg = cargar_configuracion_yaml("config/medios_personalizados.yaml", modelo)
+#
+# Se usa desde la linea de comandos con --config-medios (cli_experto.py y auditoria.py):
+#     python cli_experto.py -m textbook -q EX_succ_e --config-medios config/medios_personalizados.yaml --medio glucosa_limitada
+#
+# Esquema (validado por cargar_configuracion_yaml):
+#
+#   version: 1
+#   medios:
+#     - nombre: <id del medio>               # obligatorio
+#       descripcion: <texto libre>            # obligatorio
+#       referencia: <citacion bibliografica>  # obligatorio
+#       limites:                              # obligatorio: {id_intercambio: cota <= 0}
+#           EX_glc__D_e: -10.0
+#   curaciones:
+#     - nombre: <id de la curacion>           # obligatorio
+#       descripcion: <texto libre>            # obligatorio
+#       referencia: <citacion bibliografica>  # obligatorio
+#       reacciones:                           # obligatorio: {id_reaccion: [lb, ub], lb <= ub}
+#           AMID_1: [0.0, 1000.0]
+#
+# Reglas de validacion:
+#   - nombre, descripcion y referencia son obligatorios en cada entrada.
+#   - los limites de medio son cotas de captacion (<= 0); una cota positiva se rechaza.
+#   - en las curaciones, lb <= ub; una cota invertida se rechaza.
+#   - si se pasa el modelo a cargar_configuracion_yaml, los IDs de intercambio y
+#     de reaccion deben existir en el modelo (error con sugerencia si no).
+#
+# Los IDs de intercambio y reaccion son específicos de cada modelo (SBML).
+# Este ejemplo usa IDs de E. coli core (textbook): adapta los IDs a tu modelo.
+
+version: 1
+medios:
+  - nombre: glucosa_limitada
+    descripcion: "Glucosa a -5 mmol/gDW/h (cenotico) con oxigeno ilimitado; medio definido por el usuario, no por el SBML."
+    referencia: "Definido por el usuario (MetaboEngineer Pro, config/medios_personalizados.yaml). La tasa de captacion es un parametro de modelado, no un valor medido."
+    limites:
+      EX_glc__D_e: -5.0
+
+  - nombre: glucosa_amonio
+    descripcion: "Glucosa + amonio a -10 mmol/gDW/h cada uno; medio definido mínimo por el usuario."
+    referencia: "Valores de captura como parametro de modelado (no medidos). Modelo: E. coli core (textbook)."
+    limites:
+      EX_glc__D_e: -10.0
+      EX_nh4_e: -10.0
+
+curaciones:
+  - nombre: cs_irreversible
+    descripcion: "Citato sintasa (CS) solo en sentido de sintesis de citrato; bloquea el ciclo hacia atrás (escenario de sensibilidad)."
+    referencia: "Ajuste de modelado (sensibilidad), no citado en la literatura. ID valido para E. coli core (textbook)."
+    reacciones:
+      CS: [0.0, 1000.0]

@@ -28,6 +28,9 @@ requests>=2.28.0
 # --- Interfaz de terminal ---
 rich>=13.0.0
 
+# --- YAML (medios y curaciones editables en config/) ---
+pyyaml>=6.0
+
 # --- Interfaz web (opcional; instalar con: pip install metaboengineer[web]) ---
 
 # --- Testing (opcional, para tests/) ---

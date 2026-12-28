@@ -97,8 +97,8 @@ def main():
             outer_objective=args.target,
             constraints=f"{args.biomass} >= {min_growth}" if min_growth > 0 else None
         )
-    except Exception as e:
-        print(f"⚠️ Restricción de crecimiento inviable. Reintentando sin restricción...")
+    except Exception:
+        print("⚠️ Restricción de crecimiento inviable. Reintentando sin restricción...")
         module = sd.SDModule(
             model,
             'optknock',
@@ -160,7 +160,7 @@ def main():
                 "ratio_at_100pct": m100["ratio"],
                 "mutant_growth_90pct": m90["growth"],
             })
-        except Exception as e:
+        except Exception:
             pass
 
     rows_sorted = sorted(rows, key=lambda r: r["prod_max_at_90pct"], reverse=True)

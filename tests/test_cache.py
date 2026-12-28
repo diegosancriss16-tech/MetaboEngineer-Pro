@@ -93,7 +93,7 @@ class TestCacheEsencialidad:
         m = modelo_textbook.copy()
         bio = me._detectar_gen_biomasa(m)
 
-        base = me.obtener_genes_no_esenciales(m, bio)
+        me.obtener_genes_no_esenciales(m, bio)
 
         m_pfk = modelo_textbook.copy()
         m_pfk.reactions.get_by_id("PFK").bounds = (0.0, 0.0)

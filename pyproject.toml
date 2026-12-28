@@ -31,6 +31,7 @@ dependencies = [
     "pyvis>=0.3.2",
     "requests>=2.28.0",
     "rich>=13.0.0",
+    "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
@@ -46,10 +47,14 @@ py-modules = [
     "medios",
     "auditoria",
     "cli_experto",
+    "cli_unificado",
     "modulo_termodinamica_v2",
     "reporte_investigador",
     "visualizador_universal",
 ]
+
+[project.scripts]
+metabo = "cli_unificado:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "metabo_engineer.__version__"}

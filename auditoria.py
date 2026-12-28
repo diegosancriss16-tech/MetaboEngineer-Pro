@@ -18,16 +18,17 @@ import io
 import json
 import math
 import os
+import random
 import statistics
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
-from types import SimpleNamespace
 
 import metabo_engineer as me
 DIRECTORIO_DATOS = me.DIRECTORIO_DATOS
-from cli_experto import evaluador_de, metodo_ia
+from cli_experto import evaluador_de
 import medios as _medios
 from medios import obtener_curacion, obtener_medio
 
@@ -88,12 +89,101 @@ def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
         return modelo.slim_optimize(error_value=0.0) / mu_wt
 
 
+def _resolver_medio_curacion(modelo_id, nombre_medio, nombre_curacion, config_medios, base):
+    """Resuelve medio y curacion con la misma logica del chequeo '2. Medio y WT viable'."""
+    if config_medios:
+        from medios import cargar_configuracion_yaml
+        cfg_yaml = cargar_configuracion_yaml(config_medios, base)
+        medios_yaml = cfg_yaml["medios"]
+        if not medios_yaml:
+            raise ValueError(f"El YAML '{config_medios}' no define ningun medio.")
+        nombre_yaml = nombre_medio or next(iter(medios_yaml))
+        if nombre_yaml not in medios_yaml:
+            raise ValueError(f"Medio '{nombre_yaml}' no esta en el YAML '{config_medios}'. "
+                             f"Disponibles: {', '.join(sorted(medios_yaml))}.")
+        med = medios_yaml[nombre_yaml]["limites"]
+        nombre_medio_eff = f"{nombre_yaml} (yaml: {config_medios})"
+        curaciones_yaml = cfg_yaml["curaciones"]
+        if curaciones_yaml:
+            nombre_cur = nombre_curacion or next(iter(curaciones_yaml))
+            if nombre_cur not in curaciones_yaml:
+                raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{config_medios}'. "
+                                 f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
+            curacion = curaciones_yaml[nombre_cur]["reacciones"]
+            nombre_curacion_eff = f"{nombre_cur} (yaml: {config_medios})"
+        else:
+            nombre_cur, curacion = None, None
+            nombre_curacion_eff = None
+    else:
+        nombre_medio_eff, med = obtener_medio(modelo_id, nombre_medio)
+        nombre_cur, curacion = obtener_curacion(modelo_id, nombre_curacion)
+        nombre_curacion_eff = nombre_cur
+    return nombre_medio_eff, med, nombre_curacion_eff, curacion
+
+
+def _reconstruir_ctx_auditoria(modelo_id, quimico, ambiente, nombre_medio, nombre_curacion, config_medios):
+    """Reconstruye (y configura) el modelo de auditoria desde cero.
+
+    Recibe solo primitivas serializables: lo usan los trabajadores de
+    ProcessPoolExecutor, para que cada procese tenga su propia copia del modelo
+    y los resultados sean deterministas por semilla.
+    """
+    base = me.cargar_modelo_universal(modelo_id)[0]
+    bio = me._detectar_gen_biomasa(base)
+    nombre_medio_eff, med, nombre_curacion_eff, curacion = _resolver_medio_curacion(
+        modelo_id, nombre_medio, nombre_curacion, config_medios, base)
+    with _silencio():
+        cfg = me.configurar_ambiente(base, ambiente, medio=med, nombre_medio=nombre_medio_eff,
+                                     curacion=curacion, nombre_curacion=nombre_curacion_eff)
+    mu_wt = me.crecimiento_wt(cfg, bio)
+    mu_min = me.crecimiento_minimo(cfg, bio)
+    linea_base = me.linea_base_wt(cfg, quimico, bio)
+    return cfg, bio, mu_wt, mu_min, linea_base, nombre_medio_eff, nombre_curacion_eff, curacion
+
+
+def _fila_semilla(cfg, bio, mu_wt, mu_min, linea_base, quimico, semilla, generaciones, poblacion, mutaciones):
+    """Una semilla de la busqueda multi-semilla (mismo codigo que la antigua una_semilla)."""
+    with _silencio():
+        rng = random.Random(semilla)
+        res = me.buscar_diseno(cfg.copy(), quimico, mutaciones, generaciones, poblacion, rng)
+    mejor = {"genes": res["genes_busqueda"], "fitness": res["fitness_busqueda"]}
+    ev = evaluador_de("ia", cfg, quimico, bio, mu_min)
+    exito = mejor["fitness"] > linea_base + TOL
+    minimos = me.minimizar_diseno(mejor["genes"], ev) if exito else list(mejor["genes"])
+    fit_min = ev(minimos) if exito else mejor["fitness"]
+    return {"semilla": semilla, "fitness_busqueda": mejor["fitness"], "genes_busqueda": list(mejor["genes"]),
+            "genes_minimos": minimos, "fitness_minimo": fit_min,
+            "exito": exito, "mejora_sobre_wt": (fit_min - linea_base) if exito else 0.0,
+            "fraccion_mu_wt": _fraccion_mu(cfg, minimos, bio, mu_wt) if exito else None,
+            "evaluaciones_unicas": res["evaluaciones_unicas"]}
+
+
+def _audit_worker_semilla(payload):
+    """Worker de ProcessPoolExecutor: recibe un payload serializable y devuelve una fila."""
+    (modelo_id, quimico, ambiente, nombre_medio, nombre_curacion, config_medios,
+     semilla, generaciones, poblacion, mutaciones) = payload
+    try:
+        cfg, bio, mu_wt, mu_min, linea_base, nombre_medio_eff, nombre_curacion_eff, curacion = \
+            _reconstruir_ctx_auditoria(modelo_id, quimico, ambiente, nombre_medio,
+                                       nombre_curacion, config_medios)
+        fila = _fila_semilla(cfg, bio, mu_wt, mu_min, linea_base, quimico,
+                             semilla, generaciones, poblacion, mutaciones)
+        fila["_medio"] = nombre_medio_eff
+        fila["_curacion"] = nombre_curacion_eff
+        return fila
+    except Exception as e:  # noqa: BLE001 - una semilla fallida no tumba las demas
+        return {"semilla": semilla, "error": f"{type(e).__name__}: {e}", "exito": False}
+
+
 def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semillas=10, generaciones=10,
-            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False):
+            poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False,
+            parejas_completas=False, config_medios=None, comparar_exacto=False, workers=1, exportar_sbml=False):
     """Ejecuta la auditoria completa y devuelve un dict con los chequeos, los datos y el veredicto.
 
     `modelo` permite inyectar un modelo ya cargado (pruebas); si es None se carga con cargar_modelo_universal.
     `progreso` es una funcion opcional que recibe cada chequeo al terminar (para mostrarlo en vivo).
+    `workers` ejecuta las semillas en paralelo con ProcessPoolExecutor cuando > 1 (determinismo por semilla).
+    `exportar_sbml` guarda la mejor cepa disenada como SBML en reportes/.
     """
     ctx = {}                                   # estado compartido entre chequeos
     checks = []
@@ -104,9 +194,20 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
             progreso(chk)
         return chk
 
+    # ---- 0. Preflight de calidad del modelo ----
+    def preflight():
+        m = modelo if modelo is not None else me.cargar_modelo_universal(modelo_id)[0]
+        ctx["base"] = m
+        ctx["bio"] = me._detectar_gen_biomasa(m)
+        res = me.preflight_modelo(m)
+        estado = OK if res["resumen_estado"] == "OK" else AVISO
+        det = "; ".join(res["mensajes"]) if res["mensajes"] else "Modelo sin incidencias detectadas"
+        return estado, det, res
+    registrar(_ejecutar("0. Preflight de calidad del modelo", preflight))
+
     # ---- 1. Carga e integridad del modelo ----
     def carga():
-        m = modelo if modelo is not None else me.cargar_modelo_universal(modelo_id)[0]
+        m = ctx.get("base", modelo if modelo is not None else me.cargar_modelo_universal(modelo_id)[0])
         ctx["base"] = m
         ctx["bio"] = me._detectar_gen_biomasa(m)
         en_objetivo = m.reactions.get_by_id(ctx["bio"]).objective_coefficient != 0
@@ -120,16 +221,42 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
 
     # ---- 2. Medio y crecimiento del WT ----
     def medio_wt():
-        nombre, med = obtener_medio(modelo_id, nombre_medio)
-        ctx["nombre_medio"] = nombre
-        ctx["nombre_curacion"], ctx["curacion"] = obtener_curacion(modelo_id, nombre_curacion)
+        if config_medios:
+            from medios import cargar_configuracion_yaml
+            cfg_yaml = cargar_configuracion_yaml(config_medios, ctx["base"])
+            medios_yaml = cfg_yaml["medios"]
+            if not medios_yaml:
+                raise ValueError(f"El YAML '{config_medios}' no define ningun medio.")
+            nombre_yaml = nombre_medio or next(iter(medios_yaml))
+            if nombre_yaml not in medios_yaml:
+                raise ValueError(f"Medio '{nombre_medio}' no esta en el YAML '{config_medios}'. "
+                                 f"Disponibles: {', '.join(sorted(medios_yaml))}.")
+            med = medios_yaml[nombre_yaml]["limites"]
+            ctx["nombre_medio"] = f"{nombre_yaml} (yaml: {config_medios})"
+            curaciones_yaml = cfg_yaml["curaciones"]
+            if curaciones_yaml:
+                nombre_cur = nombre_curacion or next(iter(curaciones_yaml))
+                if nombre_cur not in curaciones_yaml:
+                    raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{config_medios}'. "
+                                     f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
+                curacion = curaciones_yaml[nombre_cur]["reacciones"]
+                ctx["nombre_curacion"] = f"{nombre_cur} (yaml: {config_medios})"
+                ctx["config_medios_usado"] = config_medios
+            else:
+                curacion = None
+                ctx["nombre_curacion"] = None
+                ctx["config_medios_usado"] = config_medios
+        else:
+            nombre, med = obtener_medio(modelo_id, nombre_medio)
+            ctx["nombre_medio"] = nombre
+            ctx["nombre_curacion"], ctx["curacion"] = obtener_curacion(modelo_id, nombre_curacion)
         with _silencio():
-            ctx["cfg"] = me.configurar_ambiente(ctx["base"], ambiente, medio=med, nombre_medio=nombre,
+            ctx["cfg"] = me.configurar_ambiente(ctx["base"], ambiente, medio=med, nombre_medio=ctx["nombre_medio"],
                                                 curacion=ctx["curacion"], nombre_curacion=ctx["nombre_curacion"])
         ctx["mu_wt"] = me.crecimiento_wt(ctx["cfg"], ctx["bio"])
         n = len(me.medio_efectivo(ctx["cfg"]))
         cur = f", curacion '{ctx['nombre_curacion']}'" if ctx["nombre_curacion"] else ""
-        return OK, f"medio '{nombre or 'del archivo SBML'}'{cur}, mu(WT) = {ctx['mu_wt']:.4f} h-1, {n} intercambios con captacion", \
+        return OK, f"medio '{ctx['nombre_medio'] or 'del archivo SBML'}'{cur}, mu(WT) = {ctx['mu_wt']:.4f} h-1, {n} intercambios con captacion", \
             {"mu_wt": ctx["mu_wt"], "intercambios_con_captacion": n}
     wt_chk = registrar(_ejecutar("2. Medio y WT viable", medio_wt))
     wt_ok = wt_chk["estado"] == OK
@@ -211,7 +338,8 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         ctx["escaneo"] = res
         viables = {g: f for g, f in res.items() if f > NO_VIABLE}
         base = ctx["linea_base"]
-        acoplados = {g: f for g, f in viables.items() if f > base + TOL}
+        umbral = base + max(1e-6, 0.01 * abs(base))
+        acoplados = {g: f for g, f in viables.items() if f > umbral}
         top = sorted(acoplados.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
         niveles = Counter(round(f, 4) for f in acoplados.values()).most_common(5)
         pool = set(me.obtener_genes_no_esenciales(ctx["cfg"], ctx["bio"]))
@@ -235,35 +363,50 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         registrar(_omitido("6. Escaneo exhaustivo de KO unicos", "falló un chequeo base"))
 
     # ---- 7. Busqueda multi-semilla (misma funcion que el CLI) + minimizacion ----
-    def una_semilla(seed):
-        args = SimpleNamespace(mutaciones=mutaciones, generaciones=generaciones, poblacion=poblacion, seed=seed)
-        with _silencio():
-            import random
-            rng = random.Random(seed)
-            res = me.buscar_diseno(ctx["cfg"].copy(), quimico, mutaciones, generaciones, poblacion, rng)
-            mejor = {"genes": res["genes_busqueda"], "fitness": res["fitness_busqueda"]}
-        ev = evaluador_de("ia", ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
-        exito = mejor["fitness"] > ctx["linea_base"] + TOL
-        minimos = me.minimizar_diseno(mejor["genes"], ev) if exito else list(mejor["genes"])
-        fit_min = ev(minimos) if exito else mejor["fitness"]
-        return {"semilla": seed, "fitness_busqueda": mejor["fitness"], "genes_busqueda": list(mejor["genes"]),
-                "genes_minimos": minimos, "fitness_minimo": fit_min,
-                "exito": exito, "mejora_sobre_wt": (fit_min - ctx["linea_base"]) if exito else 0.0,
-                "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], minimos, ctx["bio"], ctx["mu_wt"]) if exito else None}
-
     def busqueda():
         filas, errores = [], []
-        for s in range(1, semillas + 1):
+        if workers > 1:
+            # Medio/curacion resueltos una vez para la proveniencia del reporte.
             try:
-                filas.append(una_semilla(s))
-            except Exception as e:                            # noqa: BLE001 - una semilla fallida no tumba las demas
-                errores.append({"semilla": s, "error": f"{type(e).__name__}: {e}"})
+                _nm_res, _med_res, _nc_res, _cur_res = _resolver_medio_curacion(
+                    modelo_id, nombre_medio, nombre_curacion, config_medios, ctx["base"])
+                ctx["nombre_medio"] = _nm_res
+                ctx["nombre_curacion"] = _nc_res
+                ctx["curacion"] = _cur_res
+            except Exception:
+                pass
+            payloads = [(modelo_id, quimico, ambiente, nombre_medio, nombre_curacion, config_medios,
+                         s, generaciones, poblacion, mutaciones) for s in range(1, semillas + 1)]
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                for res in pool.map(_audit_worker_semilla, payloads):
+                    if isinstance(res, dict) and res.get("error"):
+                        errores.append({"semilla": res["semilla"], "error": res["error"]})
+                    else:
+                        filas.append(res)
+        else:
+            for s in range(1, semillas + 1):
+                try:
+                    filas.append(_fila_semilla(ctx["cfg"], ctx["bio"], ctx["mu_wt"], ctx["mu_min"],
+                                               ctx["linea_base"], quimico, s,
+                                               generaciones, poblacion, mutaciones))
+                except Exception as e:  # noqa: BLE001 - una semilla fallida no tumba las demas
+                    errores.append({"semilla": s, "error": f"{type(e).__name__}: {e}"})
         ctx["filas"] = filas
         if not filas:
             return FALLO, f"todas las semillas fallaron (p. ej. {errores[0]['error'] if errores else 'sin detalle'})", {"errores": errores}
         exitosas = [f for f in filas if f["exito"]]
         valores = [f["fitness_minimo"] if f["exito"] else ctx["linea_base"] for f in filas]
-        disenos = Counter(tuple(sorted(f["genes_minimos"])) for f in exitosas)
+        grupos = None
+        if exitosas:
+            grupos = exitosas[0].get("grupos") if isinstance(exitosas[0], dict) else None
+        # intentar obtener grupos del resultado de buscar_diseno guardado? no guardado. Recalcular.
+        import metabo_engineer as me2
+        try:
+            todos = me2.obtener_genes_no_esenciales(ctx["cfg"].copy(), ctx["bio"])
+            grupos = me2.agrupar_genes_equivalentes(ctx["cfg"].copy(), todos)
+        except Exception:
+            grupos = {}
+        disenos = Counter(me2.normalizar_diseno_equivalente(f["genes_minimos"], grupos) for f in exitosas)
         lo, hi = _wilson(len(exitosas), len(filas))
         datos = {"semillas": semillas, "exitosas": len(exitosas), "tasa_exito": len(exitosas) / len(filas),
                  "ic95_tasa_exito": [lo, hi], "linea_base_wt": ctx["linea_base"], "errores": errores,
@@ -303,7 +446,9 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     # ---- 9. Reproducibilidad: misma semilla, mismo resultado ----
     def reproducibilidad():
         primera = ctx["filas"][0]
-        otra = una_semilla(primera["semilla"])
+        otra = _fila_semilla(ctx["cfg"], ctx["bio"], ctx["mu_wt"], ctx["mu_min"],
+                             ctx["linea_base"], quimico, primera["semilla"],
+                             generaciones, poblacion, mutaciones)
         iguales = (otra["genes_busqueda"] == primera["genes_busqueda"]
                    and abs(otra["fitness_busqueda"] - primera["fitness_busqueda"]) <= TOL)
         if iguales:
@@ -388,7 +533,56 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     else:
         registrar(_omitido("10. Dependencia de la reversibilidad", "requiere los chequeos 6 o 7"))
 
-    # ---- 11. (opcional) Parejas exhaustivas: el mejor KO unico + cada gen del modelo ----
+    # ---- 11. Control de busqueda aleatoria (mismo presupuesto promedio que el GA) ----
+    CONTROL_REPETICIONES = 5
+
+    def control_aleatorio():
+        filas = ctx.get("filas")
+        if not filas:
+            return OMITIDO, "requiere el chequeo 7 (busqueda multi-semilla)", {}
+        evaluaciones = [f["evaluaciones_unicas"] for f in filas]
+        if not evaluaciones:
+            return OMITIDO, "sin datos de presupuesto del GA", {}
+        presupuesto = round(statistics.mean(evaluaciones))
+        k = mutaciones
+        mejor_ga = max((f["fitness_minimo"] for f in filas), default=0.0)
+
+        ejecuciones = []
+        master = random.Random(1)
+        for rep in range(CONTROL_REPETICIONES):
+            rep_rng = random.Random(master.randint(0, 999999))
+            with _silencio():
+                res = me.busqueda_aleatoria(ctx["cfg"].copy(), quimico, k, presupuesto, rep_rng)
+            ejecuciones.append({"repeticion": rep + 1, "fitness": res["fitness"],
+                                "genes": list(res["genes_minimos"]),
+                                "exito": res["fitness"] > ctx["linea_base"] + TOL,
+                                "evaluaciones_unicas": res["evaluaciones_unicas"]})
+
+        exitos = sum(1 for e in ejecuciones if e["exito"])
+        tasa = exitos / len(ejecuciones)
+        mejor = max(ejecuciones, key=lambda e: e["fitness"])
+        datos = {"k": k, "presupuesto_evaluaciones": presupuesto,
+                 "evaluaciones_ga_por_semilla": evaluaciones,
+                 "repeticiones": CONTROL_REPETICIONES, "exitos": exitos,
+                 "tasa_exito_aleatorio": tasa,
+                 "mejor_fitness_aleatorio": mejor["fitness"],
+                 "mejores_genes_aleatorio": mejor["genes"],
+                 "fitness_mediano_aleatorio": statistics.median([e["fitness"] for e in ejecuciones]),
+                 "linea_base_wt": ctx["linea_base"],
+                 "mejor_fitness_ga": mejor_ga,
+                 "ventaja_ga_sobre_aleatorio": mejor_ga - mejor["fitness"],
+                 "ejecuciones": ejecuciones}
+        det = (f"control aleatorio k={k}, presupuesto={presupuesto} evaluaciones unicas: "
+               f"tasa de exito {100 * tasa:.0f} % ({exitos}/{len(ejecuciones)}), "
+               f"mejor fitness aleatorio {mejor['fitness']:.4f} vs GA {mejor_ga:.4f} "
+               f"(linea base WT {ctx['linea_base']:.4f})")
+        return OK, det, datos
+    if ctx.get("filas"):
+        registrar(_ejecutar("11. Control de busqueda aleatoria", control_aleatorio))
+    else:
+        registrar(_omitido("11. Control de busqueda aleatoria", "requiere el chequeo 7"))
+
+    # ---- 12. (opcional) Parejas exhaustivas: el mejor KO unico + cada gen del modelo ----
     def pareja_exhaustiva():
         res, base = ctx["escaneo"], ctx["linea_base"]
         g1, f1 = sorted(res.items(), key=lambda kv: (-kv[1], kv[0]))[0]
@@ -409,14 +603,84 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         if mb is not None and mb < mejor_f - TOL:
             return AVISO, det + f" La busqueda ({mb:.4f}) NO alcanzo esa pareja: presupuesto insuficiente.", datos
         return OK, det, datos
+    def parejas_exhaustivas_completas():
+        filas = ctx.get("filas")
+        if not filas:
+            return OMITIDO, "requiere el chequeo 7 (busqueda multi-semilla)", {}
+        with _silencio():
+            res = me.escanear_parejas_completas(ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
+        mejor_ga = max((f["fitness_minimo"] for f in filas), default=0.0)
+        mejor = res["mejor_pareja"]
+        datos = {"evaluadas": res["evaluadas"], "pool": res["pool"], "linea_base_wt": res["linea_base"],
+                 "umbral": res["umbral"], "superan_linea_base": res["superan_linea_base"],
+                 "mejor_pareja": mejor, "top10": res["top10"], "mejor_busqueda": mejor_ga,
+                 "parejas": res["parejas"]}
+        det = (f"{res['evaluadas']:,} parejas (k=2) evaluadas sobre {res['pool']} genes no esenciales; "
+               f"mejor pareja = {', '.join(mejor['genes'])} = {mejor['fitness']:.4f} "
+               f"({res['superan_linea_base']} superan la linea base del WT). ")
+        if mejor is not None and mejor["fitness"] > mejor_ga + TOL:
+            det += f"La busqueda ({mejor_ga:.4f}) NO alcanzo el optimo exacto de parejas ({mejor['fitness']:.4f})."
+            return AVISO, det, datos
+        return OK, det + f"La busqueda iguala o supera el optimo exacto ({mejor_ga:.4f}).", datos
     if parejas:
         if ctx.get("escaneo"):
-            registrar(_ejecutar("11. Parejas exhaustivas con el mejor KO unico", pareja_exhaustiva))
+            registrar(_ejecutar("12. Parejas exhaustivas con el mejor KO unico", pareja_exhaustiva))
         else:
-            registrar(_omitido("11. Parejas exhaustivas con el mejor KO unico", "requiere el escaneo de KO unicos (chequeo 6)"))
+            registrar(_omitido("12. Parejas exhaustivas con el mejor KO unico", "requiere el escaneo de KO unicos (chequeo 6)"))
+
+    if parejas_completas:
+        if ctx.get("escaneo"):
+            registrar(_ejecutar("13. Parejas exhaustivas completas (k=2)", parejas_exhaustivas_completas))
+        else:
+            registrar(_omitido("13. Parejas exhaustivas completas (k=2)", "requiere el escaneo de KO unicos (chequeo 6)"))
+
+    # ---- 14. Comparacion con metodo exacto (OptKnock/MCS vs GA) ----
+    def comparacion_exacto():
+        filas = ctx.get("filas")
+        if not filas:
+            return OMITIDO, "requiere el chequeo 7 (busqueda multi-semilla)", {}
+        mejor = max(filas, key=lambda f: f["fitness_minimo"])
+        k = mutaciones
+        with _silencio():
+            cmp_res = me.comparar_con_metodo_exacto(
+                ctx["cfg"], quimico, mejor["genes_minimos"], k,
+                mu_min=ctx["mu_min"], gen_biomasa=ctx["bio"])
+        ctx["comparacion_exacto"] = cmp_res
+        gap = cmp_res["brecha_optimalidad"]
+        datos = {"comparacion_exacto": cmp_res,
+                 "genes_exactos": cmp_res["genes_exactos"], "fitness_exacto": cmp_res["fitness_exacto"],
+                 "fitness_ga": cmp_res["fitness_ga"], "brecha_optimalidad": cmp_res["brecha_optimalidad"],
+                 "metodo_exacto": cmp_res["metodo_exacto"]}
+        if gap <= TOL:
+            return OK, (f"el metodo exacto ({cmp_res['metodo_exacto']}) iguala al GA: "
+                        f"{cmp_res['fitness_exacto']:.4f} = {cmp_res['fitness_ga']:.4f} mmol/gDW/h"), datos
+        return AVISO, (f"brecha de optimalidad {gap:.4f} mmol/gDW/h: exacto {cmp_res['fitness_exacto']:.4f} "
+                       f"({', '.join(cmp_res['genes_exactos'])}) vs GA {cmp_res['fitness_ga']:.4f} "
+                       f"({', '.join(mejor['genes_minimos'])})"), datos
+    if comparar_exacto:
+        registrar(_ejecutar("14. Comparacion con metodo exacto", comparacion_exacto))
 
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
-                  "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas}
+                  "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas,
+                  "parejas_completas": parejas_completas, "config_medios": config_medios,
+                  "comparar_exacto": comparar_exacto, "workers": workers}
+    if exportar_sbml:
+        try:
+            exitosas = [f for f in ctx.get("filas", []) if f.get("exito")]
+            if exitosas:
+                mejor = max(exitosas, key=lambda f: f["fitness_minimo"])
+                ruta_sbml = os.path.join("reportes", f"cepa_{modelo_id}_{quimico}_{datetime.now():%Y%m%d_%H%M%S}.xml")
+                me.exportar_cepa_sbml(
+                    ctx["cfg"], mejor["genes_minimos"], ruta_sbml,
+                    metadatos={"semilla": mejor["semilla"], "fitness": mejor["fitness_minimo"],
+                               "quimico": quimico, "ambiente": ambiente,
+                               "medio": ctx.get("nombre_medio"), "curacion": ctx.get("nombre_curacion"),
+                               "version": me.__version__},
+                )
+                parametros["exportar_sbml"] = ruta_sbml
+                print(f"\n[OK] Cepa disenada exportada a SBML: {ruta_sbml}")
+        except Exception as e:  # noqa: BLE001
+            print(f"\n[WARN] No se pudo exportar la cepa a SBML: {e}")
     return _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
 
 
@@ -433,8 +697,12 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
             resultado["proveniencia"] = me.construir_proveniencia(modelo_id, ctx["cfg"], ambiente, ctx.get("nombre_medio"),
                                                                   ctx["bio"], None, parametros,
                                                                   nombre_curacion=ctx.get("nombre_curacion"), curacion=ctx.get("curacion"))
+            if ctx.get("config_medios_usado"):
+                resultado["proveniencia"].setdefault("medio", {})["origen"] = f"yaml:{ctx['config_medios_usado']}"
         except Exception as e:                                # noqa: BLE001
             resultado["proveniencia"] = {"error": f"{type(e).__name__}: {e}"}
+    if ctx.get("comparacion_exacto") is not None:
+        resultado["comparacion_exacto"] = ctx["comparacion_exacto"]
     return resultado
 
 
@@ -497,10 +765,35 @@ def escribir_reporte(resultado, directorio="reportes"):
                              f"{x['linea_base_si_irreversible']:.2f} | {x['mejora_si_irreversible']:+.2f} | {100 * x['persistencia']:.0f} % | "
                              f"{dg} | {x.get('veredicto') or '-'} |")
             L.append("")
-        if c["nombre"].startswith("11.") and d.get("top10"):
+        if c["nombre"].startswith("11.") and d:
+            L += ["## Control de busqueda aleatoria", "",
+                  f"- Genes a apagar (k): {d['k']} | presupuesto (promedio del GA): {d['presupuesto_evaluaciones']} evaluaciones unicas",
+                  f"- Repeticiones: {d['repeticiones']} | tasa de exito aleatoria: {100 * d['tasa_exito_aleatorio']:.0f} % ({d['exitos']}/{d['repeticiones']})",
+                  f"- Mejor fitness aleatorio: {d['mejor_fitness_aleatorio']:.4f} | mejor fitness GA: {d['mejor_fitness_ga']:.4f} | linea base WT: {d['linea_base_wt']:.4f}",
+                  f"- Genes del mejor control aleatorio: {', '.join(d['mejores_genes_aleatorio']) or '-'}", ""]
+        if c["nombre"].startswith("12.") and d.get("top10"):
             L += [f"## Parejas exhaustivas con {d['gen_base']}", "", "| Socio | Fitness | mu / mu(WT) |", "|---|---|---|"]
             L += [f"| {t['gen']} | {t['fitness']:.4f} | {t['fraccion_mu_wt']:.2f} |" for t in d["top10"]]
             L.append("")
+        if c["nombre"].startswith("13.") and d:
+            L += ["## Parejas exhaustivas completas (k=2)", "",
+                  f"- Pares evaluados: {d['evaluadas']:,} (k=2 sobre {d['pool']} genes no esenciales)",
+                  f"- Linea base WT: {d['linea_base_wt']:.4f} | umbral de mejora: {d['umbral']:.4f}",
+                  f"- Parejas que superan la linea base: {d['superan_linea_base']}",
+                  f"- Mejor pareja (optimo exacto): {', '.join(d['mejor_pareja']['genes'])} = {d['mejor_pareja']['fitness']:.4f}",
+                  f"- Mejor diseno encontrado por la busqueda (GA): {d['mejor_busqueda']:.4f}", ""]
+            if d.get("top10"):
+                L += ["| Pareja | Fitness | Supera linea base |", "|---|---|---|"]
+                L += [f"| { '+'.join(t['genes']) } | {t['fitness']:.4f} | {'si' if t['fitness'] > d['umbral'] else 'no'} |" for t in d["top10"]]
+                L.append("")
+        if c["nombre"].startswith("14.") and d.get("comparacion_exacto"):
+            x = d["comparacion_exacto"]
+            L += ["## Comparacion con metodo exacto", "",
+                  f"- Metodo exacto: {x['metodo_exacto']}",
+                  f"- Genes exactos (k={len(x['genes_exactos'])}): {', '.join(x['genes_exactos']) or '-'}",
+                  f"- Fitness exacto: {x['fitness_exacto']:.4f} mmol/gDW/h",
+                  f"- Fitness GA: {x['fitness_ga']:.4f} mmol/gDW/h",
+                  f"- Brecha de optimalidad (exacto - GA): {x['brecha_optimalidad']:+.4f} mmol/gDW/h", ""]
         if c["nombre"].startswith("7.") and d.get("por_semilla"):
             lo, hi = d["ic95_tasa_exito"]
             L += ["## Busqueda por semilla", "",
@@ -628,6 +921,12 @@ def main(argv=None):
     p.add_argument("--mutaciones", type=int, default=4)
     p.add_argument("--sin-escaneo", action="store_true", help="Omite el escaneo exhaustivo de KO unicos")
     p.add_argument("--parejas", action="store_true", help="Anade el escaneo exhaustivo de parejas (mejor KO unico + cada gen)")
+    p.add_argument("--parejas-completas", action="store_true", help="Anade el escaneo exhaustivo de parejas k=2 (optimo real de k=2) y lo compara con la busqueda (GA)")
+    p.add_argument("--sensibilidad", action="store_true", help="Ejecuta analisis de sensibilidad sobre el mejor diseno")
+    p.add_argument("--config-medios", default=None, help="Ruta a un YAML con medios y curaciones personalizados (config/medios_personalizados.yaml).")
+    p.add_argument("--comparar-exacto", action="store_true", help="Compara el mejor diseno de la busqueda con el optimo exacto de k knockouts (straindesign si esta instalado, optknock_exacto acotado en caso contrario).")
+    p.add_argument("--workers", type=int, default=1, help="Ejecuta las semillas en paralelo con ProcessPoolExecutor cuando > 1 (determinismo por semilla).")
+    p.add_argument("--exportar-sbml", action="store_true", help="Exporta la mejor cepa disenada a SBML en reportes/.")
     a = p.parse_args(argv)
 
     mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
@@ -640,17 +939,22 @@ def main(argv=None):
         print(f"COMPARACION DE MEDIOS: {a.modelo} -> {a.quimico} ({a.ambiente}), {len(nombres)} medios x {a.semillas} semillas")
         resultados = comparar_medios(a.modelo, a.quimico, a.ambiente, nombres, progreso=mostrar, semillas=a.semillas,
                                      generaciones=a.generaciones, poblacion=a.poblacion, mutaciones=a.mutaciones,
-                                     escaneo=not a.sin_escaneo, parejas=a.parejas, nombre_curacion=a.curacion)
+                                      escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas,
+                                     nombre_curacion=a.curacion, config_medios=a.config_medios,
+                                     comparar_exacto=a.comparar_exacto, workers=a.workers,
+                                     exportar_sbml=a.exportar_sbml)
         for r in resultados:
             escribir_reporte(r)
         md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
-        print(f"\nVEREDICTOS: " + ", ".join(f"{r['medio']}={r['veredicto']}" for r in resultados))
+        print("\nVEREDICTOS: " + ", ".join(f"{r['medio']}={r['veredicto']}" for r in resultados))
         print(f"Tabla comparativa: {md}\nDatos:            {js}")
         return 1 if any(r["veredicto"] == "FALLO" for r in resultados) else 0
 
     print(f"AUDITORIA: {a.modelo} -> {a.quimico} ({a.ambiente}), {a.semillas} semillas\n")
     res = auditar(a.modelo, a.quimico, a.ambiente, a.medio, a.semillas, a.generaciones, a.poblacion, a.mutaciones,
-                  escaneo=not a.sin_escaneo, parejas=a.parejas, progreso=mostrar, nombre_curacion=a.curacion)
+                   escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, progreso=mostrar, nombre_curacion=a.curacion,
+                   config_medios=a.config_medios, comparar_exacto=a.comparar_exacto, workers=a.workers,
+                   exportar_sbml=a.exportar_sbml)
     md, js = escribir_reporte(res)
     print(f"\nVEREDICTO: {res['veredicto']}\nReporte: {md}\nDatos:   {js}")
     return 1 if res["veredicto"] == "FALLO" else 0

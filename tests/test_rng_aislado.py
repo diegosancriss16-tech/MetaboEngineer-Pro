@@ -4,7 +4,6 @@
 import random
 import uuid
 
-import pytest
 
 import metabo_engineer as me
 

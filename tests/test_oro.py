@@ -22,7 +22,7 @@ GOLDEN = {
 def test_oro_textbook_succ_e():
     modelo = load_model("textbook")
     cfg = me.configurar_ambiente(modelo, "aerobio")
-    bio = me._detectar_gen_biomasa(cfg)
+    me._detectar_gen_biomasa(cfg)
     cfg.reactions.get_by_id("EX_succ_e").bounds = (0, 1000.0)
 
     for seed in (1, 2, 3):
