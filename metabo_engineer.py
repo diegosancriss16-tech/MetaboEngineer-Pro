@@ -1543,3 +1543,58 @@ def analizar_sensibilidad(modelo, quimico, genes_diseno, captaciones=(5.0, 10.0,
     return {"escenarios": escenarios, "mu_wt": None, "mu_diseno": None,
             "produccion_garantizada": None, "supera_linea_base": None}
 
+def preflight_modelo(modelo, verificar_bloqueadas=True):
+    """Chequeo 0: inspecciona el modelo sin modificarlo y devuelve dict de calidad."""
+    internas = []
+    excluidas = set(list(getattr(modelo, "exchanges", [])) + list(getattr(modelo, "demands", [])) + list(getattr(modelo, "sinks", [])))
+    for r in modelo.reactions:
+        if r in excluidas:
+            continue
+        if "biomass" in r.id.lower():
+            continue
+        internas.append(r)
+
+    from cobra.manipulation.validate import check_mass_balance as _cmb
+    desbalance = _cmb(modelo)
+    desb_ids = []
+    for r in internas:
+        if r in desbalance:
+            desb_ids.append(r.id)
+
+    bloqueadas = []
+    if verificar_bloqueadas:
+        try:
+            from cobra.flux_analysis import find_blocked_reactions
+            bloqueadas = list(find_blocked_reactions(modelo))
+        except Exception:
+            bloqueadas = []
+
+    ciclos = []
+    for r in internas:
+        if r.lower_bound < 0 and r.upper_bound > 0:
+            met_ids = " ".join(m.id for m in r.metabolites).lower()
+            if ("atp" in met_ids or "nad" in met_ids or "amid" in r.id.lower()
+                    or "hydrol" in r.id.lower() or "amidase" in r.id.lower()):
+                ciclos.append(r.id)
+
+    resumen = "OK"
+    msgs = []
+    if desb_ids:
+        resumen = "WARN"
+        msgs.append(f"{len(desb_ids)} reacciones internas desbalanceadas")
+    if bloqueadas:
+        if resumen == "OK":
+            resumen = "WARN"
+        msgs.append(f"{len(bloqueadas)} reacciones bloqueadas")
+    if ciclos:
+        if resumen == "OK":
+            resumen = "WARN"
+        msgs.append(f"{len(ciclos)} posibles ciclos futiles")
+
+    return {
+        "reacciones_desbalanceadas": desb_ids,
+        "reacciones_bloqueadas": {"cantidad": len(bloqueadas), "ids": list(bloqueadas)},
+        "posibles_ciclos_futiles": ciclos,
+        "resumen_estado": resumen,
+        "mensajes": msgs,
+    }

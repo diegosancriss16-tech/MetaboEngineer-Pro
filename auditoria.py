@@ -105,9 +105,20 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
             progreso(chk)
         return chk
 
+    # ---- 0. Preflight de calidad del modelo ----
+    def preflight():
+        m = modelo if modelo is not None else me.cargar_modelo_universal(modelo_id)[0]
+        ctx["base"] = m
+        ctx["bio"] = me._detectar_gen_biomasa(m)
+        res = me.preflight_modelo(m)
+        estado = OK if res["resumen_estado"] == "OK" else AVISO
+        det = "; ".join(res["mensajes"]) if res["mensajes"] else "Modelo sin incidencias detectadas"
+        return estado, det, res
+    registrar(_ejecutar("0. Preflight de calidad del modelo", preflight))
+
     # ---- 1. Carga e integridad del modelo ----
     def carga():
-        m = modelo if modelo is not None else me.cargar_modelo_universal(modelo_id)[0]
+        m = ctx.get("base", modelo if modelo is not None else me.cargar_modelo_universal(modelo_id)[0])
         ctx["base"] = m
         ctx["bio"] = me._detectar_gen_biomasa(m)
         en_objetivo = m.reactions.get_by_id(ctx["bio"]).objective_coefficient != 0
