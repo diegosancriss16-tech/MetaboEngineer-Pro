@@ -49,7 +49,7 @@ ESCENARIOS = {
 def linea_base(modelo, producto, ambiente, medio, curacion):
     if curacion:
         modelo = me.curar_modelo(modelo, curacion) if hasattr(me, "curar_modelo") else modelo
-    lb = me.linea_base_wt(modelo, producto, "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS_Cdifficile_iCN900")
+    lb = me.linea_base_wt(modelo, producto, "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS__5")
     return modelo, lb
 
 
@@ -86,7 +86,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
     for medio in cfg["medios"]:
         for cur in cfg["curaciones"]:
             modelo = me.cargar_modelo_universal(modelo_path)[0]
-            biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in cfg["modelo"] else "BIOMASS_Cdifficile_iCN900"
+            biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in cfg["modelo"] else "BIOMASS__5"
             modelo, lb = linea_base(modelo, cfg["producto"], cfg["ambiente"], medio, cur)
             mu_wt = lb["mu_wt"] if isinstance(lb, dict) else lb
             mu_min = 0.1 * mu_wt
@@ -98,7 +98,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                     print(f"[cameo semilla {s}/{semillas}]...", flush=True)
                     try:
                         # best-effort invocation
-                        res = cameo.optimize(modelo, target=cfg["producto"], max_evaluations=1000)
+                        res = cameo.optimize(modelo, target=cfg["producto"], max_evaluations=150, max_time=30, seed=s)
                         if res is not None:
                             disenos_cameo.append(res)
                     except Exception:
@@ -146,7 +146,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--escenario", choices=["icn900", "iml1515", "todos"], default="todos")
-    ap.add_argument("--semillas", type=int, default=10)
+    ap.add_argument("--semillas", type=int, default=5)
     args = ap.parse_args()
     escenarios = ["icn900", "iml1515"] if args.escenario == "todos" else [args.escenario]
     all_res = []
