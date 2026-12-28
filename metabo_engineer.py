@@ -13,6 +13,7 @@ MetaboEngineer Pro v0.3.0
 from cobra import Reaction, Metabolite
 from cobra.io import load_model, read_sbml_model, write_sbml_model
 from cobra.flux_analysis import flux_variability_analysis as fva, single_gene_deletion
+from cobra.flux_analysis import pfba as _pfba, moma as _moma
 import random
 import os
 import requests
@@ -656,7 +657,9 @@ def genes_esenciales_keio(modelo, gen_biomasa):
     return sorted(g for g in todos if g not in no_esenciales)
 
 
-def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _cache=None, mu_min=None):
+def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _cache=None, mu_min=None, modo_fitness="estandar"):
+    if modo_fitness not in ("estandar", "robusto_90"):
+        raise ValueError(f"modo_fitness desconocido: {modo_fitness}")
     if not genes_apagados:
         raise ValueError("La lista de genes a apagar está vacía. El GA necesita al menos un gen.")
     if gen_objetivo not in modelo_base.reactions:
@@ -686,15 +689,22 @@ def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _ca
 
             if sol_biomasa.status == 'optimal' and sol_biomasa.objective_value is not None and sol_biomasa.objective_value >= mu_min:
                 max_biomasa_mut = sol_biomasa.objective_value
-                modelo.reactions.get_by_id(gen_biomasa).lower_bound = max_biomasa_mut * 1.0
-                modelo.objective = gen_objetivo
-                modelo.objective_direction = 'min'
-                sol_prod = modelo.optimize()
+                if modo_fitness == "robusto_90":
+                    modelo.reactions.get_by_id(gen_biomasa).lower_bound = max_biomasa_mut * 0.9
+                    try:
+                        fva_res = fva(modelo, [gen_objetivo], fraction_of_optimum=0.9)
+                        resultado = round(max(0.0, float(fva_res.minimum.iloc[0])), 6)
+                    except EXCEPCIONES_SOLVER as e:
+                        logging.warning(f"FVA robusto fallo para {genes_apagados}: {e}")
+                        resultado = -1e6
+                else:
+                    modelo.reactions.get_by_id(gen_biomasa).lower_bound = max_biomasa_mut * 1.0
+                    modelo.objective = gen_objetivo
+                    modelo.objective_direction = 'min'
+                    sol_prod = modelo.optimize()
 
-                if sol_prod.status == 'optimal' and sol_prod.objective_value is not None:
-                    # Redondeo a 1e-6: disenos equivalentes dan valores que difieren ~1e-12 segun el punto de partida
-                    # del solver; sin redondear, esos empates se rompen al azar y la busqueda deja de ser reproducible.
-                    resultado = round(max(0.0, sol_prod.objective_value), 6)
+                    if sol_prod.status == 'optimal' and sol_prod.objective_value is not None:
+                        resultado = round(max(0.0, sol_prod.objective_value), 6)
     except EXCEPCIONES_SOLVER as e:
         logging.warning(f"evaluar_bacteria: fallo del solver para {genes_apagados}: {e}")
         if _cache is not None:
@@ -711,6 +721,67 @@ def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO):
         raise ModeloNoViableError("El organismo salvaje no crece: no hay flujos activos de los que elegir genes candidatos.")
     activas = [r for r, v in sol.fluxes.items() if abs(v) > umbral and not r.startswith("EX_")]
     return sorted({g.id for r in activas if r in modelo.reactions for g in modelo.reactions.get_by_id(r).genes})
+
+
+    if _cache is not None:
+        _cache[clave] = resultado
+    return resultado
+
+
+def calcular_envolvente_produccion(modelo, quimico, genes_diseno, puntos=6):
+    import copy
+    modelo = modelo.copy()
+    gen_biomasa = _detectar_gen_biomasa(modelo)
+    for gen in genes_diseno:
+        if gen in modelo.genes:
+            modelo.genes.get_by_id(gen).knock_out()
+    sol = modelo.optimize()
+    mu_max = sol.objective_value if (sol is not None and sol.status == 'optimal' and sol.objective_value is not None) else 0.0
+    # WT reference model for MOMA not needed here
+    puntos_out = []
+    for i in range(puntos):
+        frac = (i / (puntos - 1)) if puntos > 1 else 1.0
+        mu = mu_max * frac
+        if mu < 1e-9:
+            mu = 1e-9
+        modelo2 = modelo.copy()
+        modelo2.reactions.get_by_id(gen_biomasa).lower_bound = mu
+        modelo2.reactions.get_by_id(gen_biomasa).upper_bound = mu
+        fva_res = fva(modelo2, [quimico])
+        puntos_out.append({"fraccion_mu": frac, "mu": float(mu),
+                          "prod_min": float(max(0.0, fva_res.minimum.iloc[0])),
+                          "prod_max": float(max(0.0, fva_res.maximum.iloc[0]))})
+    return puntos_out
+
+
+def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
+    modelo_orig = modelo.copy()
+    gen_biomasa = _detectar_gen_biomasa(modelo_orig)
+    # WT reference
+    wt_modelo = modelo_orig.copy()
+    # mutant
+    mut = modelo_orig.copy()
+    for gen in genes_diseno:
+        if gen in mut.genes:
+            mut.genes.get_by_id(gen).knock_out()
+    mut.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+    # pFBA
+    mut.objective = quimico
+    mut.objective_direction = 'max'
+    sol_pfba = _pfba(mut)
+    prod_pfba = float(sol_pfba.fluxes[quimico]) if sol_pfba is not None else 0.0
+    # MOMA linear vs WT
+    wt_modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+    wt_modelo.objective = gen_biomasa
+    wt_sol = wt_modelo.optimize()
+    try:
+        moma_sol = _moma(mut, wt_sol, linear=True)
+        prod_moma = float(moma_sol.fluxes[quimico]) if moma_sol is not None else 0.0
+    except Exception:
+        # fallback: optimize mutant with MOMA not available
+        prod_moma = 0.0
+    return {"pfba": prod_pfba, "moma_lineal": prod_moma,
+            "pfba_produccion": prod_pfba, "moma_lineal_produccion": prod_moma}
 
 
 def evaluar_acoplamiento_fva(modelo_base, genes_apagados, quimico, gen_biomasa, _cache=None, mu_min=None):
@@ -991,7 +1062,7 @@ def minimizar_diseno(genes, fitness_fn, tol=1e-6, max_exhaustivo=8):
     return actuales
 
 
-def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None, colapsar_equivalentes=True):
+def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None, colapsar_equivalentes=True, modo_fitness="estandar"):
     modelo = modelo.copy()
     if mutaciones is not None:
         k = mutaciones
@@ -1016,13 +1087,13 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
     cache = {}
     mejor = _evolucionar(
         pool, k, generaciones, poblacion,
-        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
+        lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min, modo_fitness=modo_fitness),
         crossover_split=crossover_split,
         rng=rng,
     )
     linea_base = linea_base_wt(modelo, quimico, gen_biomasa)
     genes_busqueda = list(mejor["genes"])
-    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min)
+    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min, modo_fitness=modo_fitness)
     genes_minimos = minimizar_diseno(genes_busqueda, ev)
     fitness = ev(genes_minimos)
     return {"genes_busqueda": genes_busqueda, "genes_minimos": genes_minimos, "fitness": fitness,
@@ -1083,7 +1154,7 @@ def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaci
         mejor_genes, mejor_fitness = [], -1e6
 
     linea_base = linea_base_wt(modelo, quimico, gen_biomasa)
-    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min)
+    ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min, modo_fitness=modo_fitness)
     if mejor_genes:
         genes_minimos = minimizar_diseno(mejor_genes, ev)
         fitness = ev(genes_minimos)
