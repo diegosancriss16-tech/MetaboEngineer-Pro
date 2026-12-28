@@ -276,7 +276,17 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
             return FALLO, f"todas las semillas fallaron (p. ej. {errores[0]['error'] if errores else 'sin detalle'})", {"errores": errores}
         exitosas = [f for f in filas if f["exito"]]
         valores = [f["fitness_minimo"] if f["exito"] else ctx["linea_base"] for f in filas]
-        disenos = Counter(tuple(sorted(f["genes_minimos"])) for f in exitosas)
+        grupos = None
+        if exitosas:
+            grupos = exitosas[0].get("grupos") if isinstance(exitosas[0], dict) else None
+        # intentar obtener grupos del resultado de buscar_diseno guardado? no guardado. Recalcular.
+        import metabo_engineer as me2
+        try:
+            todos = me2.obtener_genes_no_esenciales(ctx["cfg"].copy(), ctx["bio"])
+            grupos = me2.agrupar_genes_equivalentes(ctx["cfg"].copy(), todos)
+        except Exception:
+            grupos = {}
+        disenos = Counter(me2.normalizar_diseno_equivalente(f["genes_minimos"], grupos) for f in exitosas)
         lo, hi = _wilson(len(exitosas), len(filas))
         datos = {"semillas": semillas, "exitosas": len(exitosas), "tasa_exito": len(exitosas) / len(filas),
                  "ic95_tasa_exito": [lo, hi], "linea_base_wt": ctx["linea_base"], "errores": errores,

@@ -590,14 +590,59 @@ def _clasificar_esencialidad(modelo, gen_biomasa, fraccion):
     return no_esenciales
 
 
-def obtener_genes_no_esenciales(modelo, gen_biomasa):
-    """Pool de genes candidatos para el GA.
+def agrupar_genes_equivalentes(modelo, genes_candidatos):
+    """Agrupa genes que, al apagarse solos, bloquean exactamente el mismo conjunto
+    no vacio de reacciones (lower==0 y upper==0). Devuelve {representante: [genes]}."""
+    grupos = {}
+    firma_por_gen = {}
+    for gen in genes_candidatos:
+        m = modelo.copy()
+        try:
+            m.genes.get_by_id(gen).knock_out()
+        except Exception:
+            continue
+        bloqueadas = frozenset(
+            r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0
+        )
+        if not bloqueadas:
+            firma_por_gen[gen] = None
+            continue
+        firma_por_gen[gen] = bloqueadas
 
-    Usa FRACCION_CRECIMIENTO_MIN (10% de mu(WT)): ningun gen que mate el diseno por debajo
-    del 10% entra al pool. Los genes con crecimiento entre 5% y 10% se excluyen del pool
-    del GA pero no se consideran esenciales para Keio/auditoria (ver genes_esenciales_keio).
-    """
-    return _clasificar_esencialidad(modelo, gen_biomasa, FRACCION_CRECIMIENTO_MIN)
+    # agrupar por firma
+    por_firma = {}
+    for gen, firma in firma_por_gen.items():
+        if firma is None:
+            continue
+        por_firma.setdefault(firma, []).append(gen)
+
+    for firma, genes in por_firma.items():
+        if len(genes) == 0:
+            continue
+        genes_sorted = sorted(genes)
+        rep = genes_sorted[0]
+        grupos[rep] = genes_sorted
+
+    # genes unicos (sin equivalente) tambien representantes de si mismos con un solo miembro?
+    # Solo grupos de equivalencia con >? Especificacion: agrupa genes que producen mismo conjunto.
+    # Incluimos grupos de un solo gen para que el mapa cubra todos los candidatos con firma no vacia.
+    for gen, firma in firma_por_gen.items():
+        if firma is None:
+            continue
+        # si no esta en ningun grupo de >1, agregar singleton si no presente
+        ya = any(gen in v for v in grupos.values())
+        if not ya:
+            grupos[gen] = [gen]
+    return grupos
+
+
+def normalizar_diseno_equivalente(genes, mapa_equivalencia):
+    """Traduce un diseño a su firma canónica (frozenset de representantes)."""
+    rep_por_gen = {}
+    for rep, gs in mapa_equivalencia.items():
+        for g in gs:
+            rep_por_gen[g] = rep
+    return frozenset(sorted(rep_por_gen.get(g, g) for g in genes))
 
 
 def genes_esenciales_keio(modelo, gen_biomasa):
@@ -946,7 +991,7 @@ def minimizar_diseno(genes, fitness_fn, tol=1e-6, max_exhaustivo=8):
     return actuales
 
 
-def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None):
+def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None, colapsar_equivalentes=True):
     modelo = modelo.copy()
     if mutaciones is not None:
         k = mutaciones
@@ -954,10 +999,23 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
     modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
 
     todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
+    reacciones_bloqueadas = {}
+    for gen in todos_los_genes:
+        m = modelo.copy()
+        try:
+            m.genes.get_by_id(gen).knock_out()
+            reacciones_bloqueadas[gen] = frozenset(r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0)
+        except Exception:
+            reacciones_bloqueadas[gen] = frozenset()
+    grupos = agrupar_genes_equivalentes(modelo, todos_los_genes) if colapsar_equivalentes else {}
+    if colapsar_equivalentes and grupos:
+        pool = sorted(grupos.keys())
+    else:
+        pool = todos_los_genes
     mu_min = _anunciar_umbral(modelo, gen_biomasa)
     cache = {}
     mejor = _evolucionar(
-        todos_los_genes, k, generaciones, poblacion,
+        pool, k, generaciones, poblacion,
         lambda g: evaluar_bacteria(modelo, g, quimico, gen_biomasa, _cache=cache, mu_min=mu_min),
         crossover_split=crossover_split,
         rng=rng,
@@ -970,7 +1028,9 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
     return {"genes_busqueda": genes_busqueda, "genes_minimos": genes_minimos, "fitness": fitness,
             "fitness_busqueda": mejor["fitness"],
             "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": len(cache),
-            "fallos_solver": cache.get("fallos_solver", 0)}
+            "fallos_solver": cache.get("fallos_solver", 0),
+            "grupos_equivalentes_colapsados": grupos,
+            "reacciones_bloqueadas": reacciones_bloqueadas}
 
 
 def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaciones=None, cache=None):
@@ -1035,7 +1095,7 @@ def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaci
             "fallos_solver": cache.get("fallos_solver", 0)}
 
 
-def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, max_combinaciones=1_000_000):
+def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, max_combinaciones=1_000_000, colapsar_equivalentes=True):
     """Escaneo exhaustivo no interactivo de parejas (k=2) sobre el pool de genes no esenciales.
 
     Evalua TODAS las combinaciones de 2 genes del pool con `evaluar_bacteria` (contexto
@@ -1054,6 +1114,9 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, m
         mu_min = crecimiento_minimo(m, gen_biomasa)
 
     pool = sorted(obtener_genes_no_esenciales(m, gen_biomasa))
+    grupos = agrupar_genes_equivalentes(m, pool) if colapsar_equivalentes else {}
+    if colapsar_equivalentes and grupos:
+        pool = sorted(grupos.keys())
     n = math.comb(len(pool), 2) if len(pool) >= 2 else 0
     if n > max_combinaciones:
         raise ValueError(
