@@ -8,6 +8,7 @@ import sys
 import random
 import traceback
 from datetime import datetime
+from pathlib import Path
 
 from metabo_engineer import (
     _detectar_gen_biomasa,
@@ -16,7 +17,9 @@ from metabo_engineer import (
     configurar_ambiente,
     traducir_gen_uniprot,
     analisis_profundo,
-    inyectar_ruta_heterologa
+    inyectar_ruta_heterologa,
+    exportar_cepa_sbml,
+    __version__,
 )
 from medios import obtener_medio, obtener_curacion, cargar_configuracion_yaml
 from metabo_engineer import (_taxon_uniprot, minimizar_diseno, construir_proveniencia,
@@ -45,6 +48,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--inyectar", action="store_true")
     parser.add_argument("--parejas-completas", action="store_true",
                         help="Ejecuta el escaneo exhaustivo de parejas k=2 (optimo exacto) y lo compara con el diseno del GA.")
+    parser.add_argument("--exportar-sbml", action="store_true",
+                        help="Exporta la mejor cepa disenada a SBML dentro de reportes/ (knockouts aplicados sobre copia del modelo).")
     return parser
 
 def setup_logging():
@@ -176,6 +181,20 @@ def main():
         pasajeros = [g for g in genes_busqueda if g not in genes_min]
         print(f"\n[INFO] Diseno minimizado: bastan {len(genes_min)} de {len(genes_busqueda)} genes. "
               f"Pasajeros (no aportan): {', '.join(pasajeros)}")
+
+    if args.exportar_sbml:
+        try:
+            ruta_sbml = exportar_cepa_sbml(
+                modelo, mejor["genes"],
+                str(Path("reportes") / f"cepa_{args.modelo}_{args.quimico}_{datetime.now():%Y%m%d_%H%M%S}.xml"),
+                metadatos={"quimico": args.quimico, "ambiente": args.ambiente,
+                           "medio": nombre_medio, "curacion": nombre_curacion,
+                           "semilla": args.seed, "fitness": mejor["fitness"],
+                           "version": __version__},
+            )
+            print(f"\n[OK] Cepa disenada exportada a SBML: {ruta_sbml}")
+        except Exception as e:
+            print(f"\n[WARN] No se pudo exportar la cepa a SBML: {e}")
 
     print(f"     Fitness: {mejor['fitness']:.4f} mmol/gDW/h" + (f"  (linea base del WT: {linea_base:.4f})" if linea_base > 0 else ""))
     print(f"     Genes ({len(mejor['genes'])}): {', '.join(mejor['genes'])}")

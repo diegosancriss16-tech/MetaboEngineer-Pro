@@ -23,6 +23,7 @@ import statistics
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 from datetime import datetime
 
 import metabo_engineer as me
@@ -88,13 +89,101 @@ def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
         return modelo.slim_optimize(error_value=0.0) / mu_wt
 
 
+def _resolver_medio_curacion(modelo_id, nombre_medio, nombre_curacion, config_medios, base):
+    """Resuelve medio y curacion con la misma logica del chequeo '2. Medio y WT viable'."""
+    if config_medios:
+        from medios import cargar_configuracion_yaml
+        cfg_yaml = cargar_configuracion_yaml(config_medios, base)
+        medios_yaml = cfg_yaml["medios"]
+        if not medios_yaml:
+            raise ValueError(f"El YAML '{config_medios}' no define ningun medio.")
+        nombre_yaml = nombre_medio or next(iter(medios_yaml))
+        if nombre_yaml not in medios_yaml:
+            raise ValueError(f"Medio '{nombre_yaml}' no esta en el YAML '{config_medios}'. "
+                             f"Disponibles: {', '.join(sorted(medios_yaml))}.")
+        med = medios_yaml[nombre_yaml]["limites"]
+        nombre_medio_eff = f"{nombre_yaml} (yaml: {config_medios})"
+        curaciones_yaml = cfg_yaml["curaciones"]
+        if curaciones_yaml:
+            nombre_cur = nombre_curacion or next(iter(curaciones_yaml))
+            if nombre_cur not in curaciones_yaml:
+                raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{config_medios}'. "
+                                 f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
+            curacion = curaciones_yaml[nombre_cur]["reacciones"]
+            nombre_curacion_eff = f"{nombre_cur} (yaml: {config_medios})"
+        else:
+            nombre_cur, curacion = None, None
+            nombre_curacion_eff = None
+    else:
+        nombre_medio_eff, med = obtener_medio(modelo_id, nombre_medio)
+        nombre_cur, curacion = obtener_curacion(modelo_id, nombre_curacion)
+        nombre_curacion_eff = nombre_cur
+    return nombre_medio_eff, med, nombre_curacion_eff, curacion
+
+
+def _reconstruir_ctx_auditoria(modelo_id, quimico, ambiente, nombre_medio, nombre_curacion, config_medios):
+    """Reconstruye (y configura) el modelo de auditoria desde cero.
+
+    Recibe solo primitivas serializables: lo usan los trabajadores de
+    ProcessPoolExecutor, para que cada procese tenga su propia copia del modelo
+    y los resultados sean deterministas por semilla.
+    """
+    base = me.cargar_modelo_universal(modelo_id)[0]
+    bio = me._detectar_gen_biomasa(base)
+    nombre_medio_eff, med, nombre_curacion_eff, curacion = _resolver_medio_curacion(
+        modelo_id, nombre_medio, nombre_curacion, config_medios, base)
+    with _silencio():
+        cfg = me.configurar_ambiente(base, ambiente, medio=med, nombre_medio=nombre_medio_eff,
+                                     curacion=curacion, nombre_curacion=nombre_curacion_eff)
+    mu_wt = me.crecimiento_wt(cfg, bio)
+    mu_min = me.crecimiento_minimo(cfg, bio)
+    linea_base = me.linea_base_wt(cfg, quimico, bio)
+    return cfg, bio, mu_wt, mu_min, linea_base, nombre_medio_eff, nombre_curacion_eff, curacion
+
+
+def _fila_semilla(cfg, bio, mu_wt, mu_min, linea_base, quimico, semilla, generaciones, poblacion, mutaciones):
+    """Una semilla de la busqueda multi-semilla (mismo codigo que la antigua una_semilla)."""
+    with _silencio():
+        rng = random.Random(semilla)
+        res = me.buscar_diseno(cfg.copy(), quimico, mutaciones, generaciones, poblacion, rng)
+    mejor = {"genes": res["genes_busqueda"], "fitness": res["fitness_busqueda"]}
+    ev = evaluador_de("ia", cfg, quimico, bio, mu_min)
+    exito = mejor["fitness"] > linea_base + TOL
+    minimos = me.minimizar_diseno(mejor["genes"], ev) if exito else list(mejor["genes"])
+    fit_min = ev(minimos) if exito else mejor["fitness"]
+    return {"semilla": semilla, "fitness_busqueda": mejor["fitness"], "genes_busqueda": list(mejor["genes"]),
+            "genes_minimos": minimos, "fitness_minimo": fit_min,
+            "exito": exito, "mejora_sobre_wt": (fit_min - linea_base) if exito else 0.0,
+            "fraccion_mu_wt": _fraccion_mu(cfg, minimos, bio, mu_wt) if exito else None,
+            "evaluaciones_unicas": res["evaluaciones_unicas"]}
+
+
+def _audit_worker_semilla(payload):
+    """Worker de ProcessPoolExecutor: recibe un payload serializable y devuelve una fila."""
+    (modelo_id, quimico, ambiente, nombre_medio, nombre_curacion, config_medios,
+     semilla, generaciones, poblacion, mutaciones) = payload
+    try:
+        cfg, bio, mu_wt, mu_min, linea_base, nombre_medio_eff, nombre_curacion_eff, curacion = \
+            _reconstruir_ctx_auditoria(modelo_id, quimico, ambiente, nombre_medio,
+                                       nombre_curacion, config_medios)
+        fila = _fila_semilla(cfg, bio, mu_wt, mu_min, linea_base, quimico,
+                             semilla, generaciones, poblacion, mutaciones)
+        fila["_medio"] = nombre_medio_eff
+        fila["_curacion"] = nombre_curacion_eff
+        return fila
+    except Exception as e:  # noqa: BLE001 - una semilla fallida no tumba las demas
+        return {"semilla": semilla, "error": f"{type(e).__name__}: {e}", "exito": False}
+
+
 def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semillas=10, generaciones=10,
             poblacion=20, mutaciones=4, escaneo=True, modelo=None, progreso=None, nombre_curacion=None, parejas=False,
-            parejas_completas=False, config_medios=None, comparar_exacto=False):
+            parejas_completas=False, config_medios=None, comparar_exacto=False, workers=1, exportar_sbml=False):
     """Ejecuta la auditoria completa y devuelve un dict con los chequeos, los datos y el veredicto.
 
     `modelo` permite inyectar un modelo ya cargado (pruebas); si es None se carga con cargar_modelo_universal.
     `progreso` es una funcion opcional que recibe cada chequeo al terminar (para mostrarlo en vivo).
+    `workers` ejecuta las semillas en paralelo con ProcessPoolExecutor cuando > 1 (determinismo por semilla).
+    `exportar_sbml` guarda la mejor cepa disenada como SBML en reportes/.
     """
     ctx = {}                                   # estado compartido entre chequeos
     checks = []
@@ -274,29 +363,34 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         registrar(_omitido("6. Escaneo exhaustivo de KO unicos", "falló un chequeo base"))
 
     # ---- 7. Busqueda multi-semilla (misma funcion que el CLI) + minimizacion ----
-    def una_semilla(seed):
-        with _silencio():
-            import random
-            rng = random.Random(seed)
-            res = me.buscar_diseno(ctx["cfg"].copy(), quimico, mutaciones, generaciones, poblacion, rng)
-            mejor = {"genes": res["genes_busqueda"], "fitness": res["fitness_busqueda"]}
-        ev = evaluador_de("ia", ctx["cfg"], quimico, ctx["bio"], ctx["mu_min"])
-        exito = mejor["fitness"] > ctx["linea_base"] + TOL
-        minimos = me.minimizar_diseno(mejor["genes"], ev) if exito else list(mejor["genes"])
-        fit_min = ev(minimos) if exito else mejor["fitness"]
-        return {"semilla": seed, "fitness_busqueda": mejor["fitness"], "genes_busqueda": list(mejor["genes"]),
-                "genes_minimos": minimos, "fitness_minimo": fit_min,
-                "exito": exito, "mejora_sobre_wt": (fit_min - ctx["linea_base"]) if exito else 0.0,
-                "fraccion_mu_wt": _fraccion_mu(ctx["cfg"], minimos, ctx["bio"], ctx["mu_wt"]) if exito else None,
-                "evaluaciones_unicas": res["evaluaciones_unicas"]}
-
     def busqueda():
         filas, errores = [], []
-        for s in range(1, semillas + 1):
+        if workers > 1:
+            # Medio/curacion resueltos una vez para la proveniencia del reporte.
             try:
-                filas.append(una_semilla(s))
-            except Exception as e:                            # noqa: BLE001 - una semilla fallida no tumba las demas
-                errores.append({"semilla": s, "error": f"{type(e).__name__}: {e}"})
+                _nm_res, _med_res, _nc_res, _cur_res = _resolver_medio_curacion(
+                    modelo_id, nombre_medio, nombre_curacion, config_medios, ctx["base"])
+                ctx["nombre_medio"] = _nm_res
+                ctx["nombre_curacion"] = _nc_res
+                ctx["curacion"] = _cur_res
+            except Exception:
+                pass
+            payloads = [(modelo_id, quimico, ambiente, nombre_medio, nombre_curacion, config_medios,
+                         s, generaciones, poblacion, mutaciones) for s in range(1, semillas + 1)]
+            with ProcessPoolExecutor(max_workers=workers) as pool:
+                for res in pool.map(_audit_worker_semilla, payloads):
+                    if isinstance(res, dict) and res.get("error"):
+                        errores.append({"semilla": res["semilla"], "error": res["error"]})
+                    else:
+                        filas.append(res)
+        else:
+            for s in range(1, semillas + 1):
+                try:
+                    filas.append(_fila_semilla(ctx["cfg"], ctx["bio"], ctx["mu_wt"], ctx["mu_min"],
+                                               ctx["linea_base"], quimico, s,
+                                               generaciones, poblacion, mutaciones))
+                except Exception as e:  # noqa: BLE001 - una semilla fallida no tumba las demas
+                    errores.append({"semilla": s, "error": f"{type(e).__name__}: {e}"})
         ctx["filas"] = filas
         if not filas:
             return FALLO, f"todas las semillas fallaron (p. ej. {errores[0]['error'] if errores else 'sin detalle'})", {"errores": errores}
@@ -352,7 +446,9 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     # ---- 9. Reproducibilidad: misma semilla, mismo resultado ----
     def reproducibilidad():
         primera = ctx["filas"][0]
-        otra = una_semilla(primera["semilla"])
+        otra = _fila_semilla(ctx["cfg"], ctx["bio"], ctx["mu_wt"], ctx["mu_min"],
+                             ctx["linea_base"], quimico, primera["semilla"],
+                             generaciones, poblacion, mutaciones)
         iguales = (otra["genes_busqueda"] == primera["genes_busqueda"]
                    and abs(otra["fitness_busqueda"] - primera["fitness_busqueda"]) <= TOL)
         if iguales:
@@ -567,7 +663,24 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
     parametros = {"semillas": semillas, "generaciones": generaciones, "poblacion": poblacion,
                   "mutaciones": mutaciones, "escaneo": escaneo, "parejas": parejas,
                   "parejas_completas": parejas_completas, "config_medios": config_medios,
-                  "comparar_exacto": comparar_exacto}
+                  "comparar_exacto": comparar_exacto, "workers": workers}
+    if exportar_sbml:
+        try:
+            exitosas = [f for f in ctx.get("filas", []) if f.get("exito")]
+            if exitosas:
+                mejor = max(exitosas, key=lambda f: f["fitness_minimo"])
+                ruta_sbml = os.path.join("reportes", f"cepa_{modelo_id}_{quimico}_{datetime.now():%Y%m%d_%H%M%S}.xml")
+                me.exportar_cepa_sbml(
+                    ctx["cfg"], mejor["genes_minimos"], ruta_sbml,
+                    metadatos={"semilla": mejor["semilla"], "fitness": mejor["fitness_minimo"],
+                               "quimico": quimico, "ambiente": ambiente,
+                               "medio": ctx.get("nombre_medio"), "curacion": ctx.get("nombre_curacion"),
+                               "version": me.__version__},
+                )
+                parametros["exportar_sbml"] = ruta_sbml
+                print(f"\n[OK] Cepa disenada exportada a SBML: {ruta_sbml}")
+        except Exception as e:  # noqa: BLE001
+            print(f"\n[WARN] No se pudo exportar la cepa a SBML: {e}")
     return _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
 
 
@@ -812,6 +925,8 @@ def main(argv=None):
     p.add_argument("--sensibilidad", action="store_true", help="Ejecuta analisis de sensibilidad sobre el mejor diseno")
     p.add_argument("--config-medios", default=None, help="Ruta a un YAML con medios y curaciones personalizados (config/medios_personalizados.yaml).")
     p.add_argument("--comparar-exacto", action="store_true", help="Compara el mejor diseno de la busqueda con el optimo exacto de k knockouts (straindesign si esta instalado, optknock_exacto acotado en caso contrario).")
+    p.add_argument("--workers", type=int, default=1, help="Ejecuta las semillas en paralelo con ProcessPoolExecutor cuando > 1 (determinismo por semilla).")
+    p.add_argument("--exportar-sbml", action="store_true", help="Exporta la mejor cepa disenada a SBML en reportes/.")
     a = p.parse_args(argv)
 
     mostrar = lambda c: print(c) if isinstance(c, str) else print(f"[{c['estado']:^8}] {c['nombre']} ({c['segundos']} s)\n           {c['detalle']}")
@@ -825,8 +940,9 @@ def main(argv=None):
         resultados = comparar_medios(a.modelo, a.quimico, a.ambiente, nombres, progreso=mostrar, semillas=a.semillas,
                                      generaciones=a.generaciones, poblacion=a.poblacion, mutaciones=a.mutaciones,
                                       escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas,
-                                      nombre_curacion=a.curacion, config_medios=a.config_medios,
-                                      comparar_exacto=a.comparar_exacto)
+                                     nombre_curacion=a.curacion, config_medios=a.config_medios,
+                                     comparar_exacto=a.comparar_exacto, workers=a.workers,
+                                     exportar_sbml=a.exportar_sbml)
         for r in resultados:
             escribir_reporte(r)
         md, js = escribir_comparacion(resultados, a.modelo, a.quimico)
@@ -837,7 +953,8 @@ def main(argv=None):
     print(f"AUDITORIA: {a.modelo} -> {a.quimico} ({a.ambiente}), {a.semillas} semillas\n")
     res = auditar(a.modelo, a.quimico, a.ambiente, a.medio, a.semillas, a.generaciones, a.poblacion, a.mutaciones,
                    escaneo=not a.sin_escaneo, parejas=a.parejas, parejas_completas=a.parejas_completas, progreso=mostrar, nombre_curacion=a.curacion,
-                   config_medios=a.config_medios, comparar_exacto=a.comparar_exacto)
+                   config_medios=a.config_medios, comparar_exacto=a.comparar_exacto, workers=a.workers,
+                   exportar_sbml=a.exportar_sbml)
     md, js = escribir_reporte(res)
     print(f"\nVEREDICTO: {res['veredicto']}\nReporte: {md}\nDatos:   {js}")
     return 1 if res["veredicto"] == "FALLO" else 0

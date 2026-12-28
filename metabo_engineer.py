@@ -527,11 +527,14 @@ def inyectar_ruta_heterologa(modelo, quimico):
     return None, None
 
 
-def _clasificar_esencialidad(modelo, gen_biomasa, fraccion):
+def _clasificar_esencialidad(modelo, gen_biomasa, fraccion, processes=1):
     """Ejecuta single_gene_deletion y clasifica genes segun un fraccion de mu(WT).
 
     Un gen se considera letal (esencial) si su crecimiento tras el knockout es None/NaN o
     esta por debajo de `fraccion * mu(WT)`. Devuelve (set(esenciales), lista_no_esenciales).
+
+    `processes` se pasa directamente a single_gene_deletion(..., processes=processes) para
+    aprovechar varios nucleos en modelos grandes (p. ej. iML1515).
     """
     modelo_id = getattr(modelo, 'id', 'modelo_desconocido')
     if not modelo_id:
@@ -569,7 +572,7 @@ def _clasificar_esencialidad(modelo, gen_biomasa, fraccion):
         raise ModeloNoViableError(f"El organismo salvaje no crece en este ambiente (biomasa = {sol_wt}).")
 
     with modelo_wt:
-        resultados = single_gene_deletion(modelo_wt, modelo_wt.genes)
+        resultados = single_gene_deletion(modelo_wt, modelo_wt.genes, processes=processes)
 
     letales = []
     for idx, row in resultados.iterrows():
@@ -591,13 +594,16 @@ def _clasificar_esencialidad(modelo, gen_biomasa, fraccion):
     return no_esenciales
 
 
-def obtener_genes_no_esenciales(modelo, gen_biomasa, fraccion=FRACCION_CRECIMIENTO_MIN):
+def obtener_genes_no_esenciales(modelo, gen_biomasa, fraccion=FRACCION_CRECIMIENTO_MIN, processes=1):
     """Genes cuyo knockout no es letal: grupo de candidatos validos para un diseno.
 
     Un gen es no esencial si su knockout conserva al menos `fraccion` de mu(WT).
     Por defecto usa FRACCION_CRECIMIENTO_MIN (10 %), el mismo criterio del pool del GA.
+
+    `processes` se pasa directamente a single_gene_deletion(..., processes=processes)
+    para paralelizar el filtro de esencialidad en modelos grandes.
     """
-    return _clasificar_esencialidad(modelo, gen_biomasa, fraccion)
+    return _clasificar_esencialidad(modelo, gen_biomasa, fraccion, processes=processes)
 
 
 def agrupar_genes_equivalentes(modelo, genes_candidatos):
@@ -1382,6 +1388,39 @@ def _exportar_resultado_json(modelo_id, quimico, metodo, genes, fitness, seed, p
     df = pd.DataFrame([fila])
     df.to_csv(_RUTA_HISTORIAL_CSV, mode="a", header=not os.path.exists(_RUTA_HISTORIAL_CSV), index=False)
     return ruta
+
+
+def exportar_cepa_sbml(modelo, genes_diseno, ruta_salida, metadatos=None):
+    """Aplica los knockouts de `genes_diseno` sobre una copia del modelo, anota
+    notas (genes eliminados, medio, curacion, version y metadatos extra) y guarda
+    el modelo resultante como SBML (.xml) con cobra.io.write_sbml_model."""
+    genes_diseno = list(dict.fromkeys(genes_diseno))
+    m = modelo.copy()
+    for g in genes_diseno:
+        if g in m.genes:
+            m.genes.get_by_id(g).knock_out()
+    notas = {
+        "herramienta": "MetaboEngineer Pro",
+        "version": __version__,
+        "fecha": datetime.now().isoformat(timespec="seconds"),
+        "genes_knockout": genes_diseno,
+        "n_knockouts": len(genes_diseno),
+    }
+    if metadatos:
+        for clave, valor in metadatos.items():
+            notas[str(clave)] = valor
+    m.notes = notas
+    m.annotation = {
+        "metaboengineer_version": __version__,
+        "genes_knockout": ",".join(genes_diseno),
+        "fecha": notas["fecha"],
+    }
+    ruta = Path(ruta_salida)
+    if not ruta.suffix:
+        ruta = ruta.with_suffix(".xml")
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    write_sbml_model(m, str(ruta))
+    return str(ruta)
 
 
 def mostrar_historial():
