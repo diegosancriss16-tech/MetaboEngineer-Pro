@@ -48,6 +48,13 @@ ESCENARIOS = {
 
 
 def linea_base(modelo, producto, ambiente, medio, curacion):
+    if isinstance(medio, str):
+        medio = me.MEDIOS[medio] if hasattr(me, "MEDIOS") and medio in me.MEDIOS else (me.MEDIOS.get(medio) if hasattr(me, "MEDIOS") else None)
+    if isinstance(curacion, str):
+        try:
+            curacion = me.obtener_curacion(getattr(modelo, "id", None) or "", curacion)
+        except Exception:
+            curacion = None
     modelo = me.configurar_ambiente(modelo, ambiente, medio=medio, curacion=curacion) if hasattr(me, "configurar_ambiente") else modelo
     biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS__5"
     lb = me.linea_base_wt(modelo, producto, biomasa)

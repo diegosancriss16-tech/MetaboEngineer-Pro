@@ -36,7 +36,7 @@ from rich.progress import track
 from rich.panel import Panel
 
 from organismos import get_organism_id, taxon_conocido
-from medios import obtener_medio, obtener_curacion, listar_curaciones, listar_medios
+from medios import obtener_medio, obtener_curacion, listar_curaciones, listar_medios, MEDIOS
 
 console = Console()
 
@@ -1080,13 +1080,6 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
 
     todos_los_genes = sorted(obtener_genes_no_esenciales(modelo, gen_biomasa))
     reacciones_bloqueadas = {}
-    for gen in todos_los_genes:
-        m = modelo.copy()
-        try:
-            m.genes.get_by_id(gen).knock_out()
-            reacciones_bloqueadas[gen] = frozenset(r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0)
-        except Exception:
-            reacciones_bloqueadas[gen] = frozenset()
     grupos = agrupar_genes_equivalentes(modelo, todos_los_genes) if colapsar_equivalentes else {}
     if colapsar_equivalentes and grupos:
         pool = sorted(grupos.keys())
@@ -1105,6 +1098,13 @@ def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_sp
     ev = lambda g: evaluar_bacteria(modelo, list(g), quimico, gen_biomasa, _cache={}, mu_min=mu_min, modo_fitness=modo_fitness)
     genes_minimos = minimizar_diseno(genes_busqueda, ev)
     fitness = ev(genes_minimos)
+    for gen in genes_minimos:
+        try:
+            m = modelo.copy()
+            m.genes.get_by_id(gen).knock_out()
+            reacciones_bloqueadas[gen] = frozenset(r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0)
+        except Exception:
+            reacciones_bloqueadas[gen] = frozenset()
     return {"genes_busqueda": genes_busqueda, "genes_minimos": genes_minimos, "fitness": fitness,
             "fitness_busqueda": mejor["fitness"],
             "linea_base": linea_base, "mu_min": mu_min, "evaluaciones_unicas": len(cache),
