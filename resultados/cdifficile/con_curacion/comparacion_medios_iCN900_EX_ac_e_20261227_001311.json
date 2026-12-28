@@ -8,7 +8,7 @@
       "mu_wt": 0.11206671879072194,
       "linea_base_wt": 12.733906,
       "esenciales": 105,
-      "superan_linea_base": 789,
+      "superan_linea_base": 24,
       "mejor_ko_unico": {
         "gen": "CD630_29540",
         "fitness": 34.034086
@@ -54,7 +54,7 @@
       "mu_wt": 0.18641259320629702,
       "linea_base_wt": 14.743164,
       "esenciales": 102,
-      "superan_linea_base": 23,
+      "superan_linea_base": 22,
       "mejor_ko_unico": {
         "gen": "CD630_29540",
         "fitness": 49.48322
@@ -99,7 +99,7 @@
       "mu_wt": 0.08116334122421393,
       "linea_base_wt": 6.52418,
       "esenciales": 106,
-      "superan_linea_base": 25,
+      "superan_linea_base": 23,
       "mejor_ko_unico": {
         "gen": "CD630_29540",
         "fitness": 29.976142
@@ -145,7 +145,7 @@
       "mu_wt": 0.062121212121212195,
       "linea_base_wt": 7.013636,
       "esenciales": 106,
-      "superan_linea_base": 31,
+      "superan_linea_base": 29,
       "mejor_ko_unico": {
         "gen": "CD630_29540",
         "fitness": 24.717674
@@ -349,13 +349,13 @@
         {
           "nombre": "6. Escaneo exhaustivo de KO unicos",
           "estado": "OK",
-          "detalle": "795 KO unicos evaluados; 795 conservan el crecimiento minimo; 789 superan la linea base del WT (12.7339); mejor = 34.0341 (CD630_29540)",
+          "detalle": "795 KO unicos evaluados; 795 conservan el crecimiento minimo; 24 superan la linea base del WT (12.7339); mejor = 34.0341 (CD630_29540)",
           "segundos": 17.9,
           "datos": {
             "evaluados": 795,
             "viables": 795,
             "linea_base_wt": 12.733906,
-            "superan_linea_base": 789,
+            "superan_linea_base": 24,
             "superan": {
               "CD07280": 12.733907,
               "CD630_00140": 12.733907,
@@ -4130,13 +4130,13 @@
         {
           "nombre": "6. Escaneo exhaustivo de KO unicos",
           "estado": "OK",
-          "detalle": "798 KO unicos evaluados; 798 conservan el crecimiento minimo; 23 superan la linea base del WT (14.7432); mejor = 49.4832 (CD630_29540)",
+          "detalle": "798 KO unicos evaluados; 798 conservan el crecimiento minimo; 22 superan la linea base del WT (14.7432); mejor = 49.4832 (CD630_29540)",
           "segundos": 18.63,
           "datos": {
             "evaluados": 798,
             "viables": 798,
             "linea_base_wt": 14.743164,
-            "superan_linea_base": 23,
+            "superan_linea_base": 22,
             "superan": {
               "CD630_01080": 14.900744,
               "CD630_01790": 15.900721,
@@ -7001,13 +7001,13 @@
         {
           "nombre": "6. Escaneo exhaustivo de KO unicos",
           "estado": "OK",
-          "detalle": "794 KO unicos evaluados; 794 conservan el crecimiento minimo; 25 superan la linea base del WT (6.5242); mejor = 29.9761 (CD630_29540)",
+          "detalle": "794 KO unicos evaluados; 794 conservan el crecimiento minimo; 23 superan la linea base del WT (6.5242); mejor = 29.9761 (CD630_29540)",
           "segundos": 19.03,
           "datos": {
             "evaluados": 794,
             "viables": 794,
             "linea_base_wt": 6.52418,
-            "superan_linea_base": 25,
+            "superan_linea_base": 23,
             "superan": {
               "CD630_01120": 6.656833,
               "CD630_05800": 6.724842,
@@ -10031,13 +10031,13 @@
         {
           "nombre": "6. Escaneo exhaustivo de KO unicos",
           "estado": "OK",
-          "detalle": "794 KO unicos evaluados; 794 conservan el crecimiento minimo; 31 superan la linea base del WT (7.0136); mejor = 24.7177 (CD630_29540)",
+          "detalle": "794 KO unicos evaluados; 794 conservan el crecimiento minimo; 29 superan la linea base del WT (7.0136); mejor = 24.7177 (CD630_29540)",
           "segundos": 18.47,
           "datos": {
             "evaluados": 794,
             "viables": 794,
             "linea_base_wt": 7.013636,
-            "superan_linea_base": 31,
+            "superan_linea_base": 29,
             "superan": {
               "CD630_01120": 7.444402,
               "CD630_03940": 7.154639,

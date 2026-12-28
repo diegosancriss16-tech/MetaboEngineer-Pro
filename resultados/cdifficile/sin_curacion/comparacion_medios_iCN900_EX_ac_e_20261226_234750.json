@@ -143,7 +143,7 @@
       "mu_wt": 0.06212121212121212,
       "linea_base_wt": 3.834848,
       "esenciales": 106,
-      "superan_linea_base": 31,
+      "superan_linea_base": 30,
       "mejor_ko_unico": {
         "gen": "CD630_29540",
         "fitness": 16.796791
@@ -8121,13 +8121,13 @@
         {
           "nombre": "6. Escaneo exhaustivo de KO unicos",
           "estado": "OK",
-          "detalle": "794 KO unicos evaluados; 794 conservan el crecimiento minimo; 31 superan la linea base del WT (3.8348); mejor = 16.7968 (CD630_29540)",
+          "detalle": "794 KO unicos evaluados; 794 conservan el crecimiento minimo; 30 superan la linea base del WT (3.8348); mejor = 16.7968 (CD630_29540)",
           "segundos": 18.67,
           "datos": {
             "evaluados": 794,
             "viables": 794,
             "linea_base_wt": 3.834848,
-            "superan_linea_base": 31,
+            "superan_linea_base": 30,
             "superan": {
               "CD630_01120": 4.634044,
               "CD630_03940": 4.814433,
