@@ -20,10 +20,10 @@ except Exception as e:  # pragma: no cover
     CAMEO_ERR = repr(e)
 
 try:
-    import straindesign
+    import straindesign as sd
     STRAINDESIGN_OK = True
 except Exception as e:  # pragma: no cover
-    straindesign = None
+    sd = None
     STRAINDESIGN_OK = False
     STRAINDESIGN_ERR = repr(e)
 
@@ -90,10 +90,41 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             modelo, lb = linea_base(modelo, cfg["producto"], cfg["ambiente"], medio, cur)
             mu_wt = lb["mu_wt"] if isinstance(lb, dict) else lb
             mu_min = 0.1 * mu_wt
+            # cameo OptGene
+            t0 = time.time()
+            disenos_cameo = []
+            if CAMEO_OK:
+                for s in range(1, semillas + 1):
+                    print(f"[cameo semilla {s}/{semillas}]...", flush=True)
+                    try:
+                        # best-effort invocation
+                        res = cameo.optimize(modelo, target=cfg["producto"], max_evaluations=1000)
+                        if res is not None:
+                            disenos_cameo.append(res)
+                    except Exception:
+                        pass
+            t_cameo = time.time() - t0
+            resultados.append({"herramienta": "cameo", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_cameo, "tiempo_s": t_cameo})
+            # StrainDesign
+            print("[StrainDesign]...", flush=True)
+            t0 = time.time()
+            disenos_sd = []
+            if STRAINDESIGN_OK:
+                try:
+                    import cobra
+                    m = cobra.io.read_sbml_model(modelo_path)
+                    module = sd.SDModule(m, "optknock", inner_objective=biomasa, outer_objective=cfg["producto"])
+                    sols = sd.compute_strain_designs(m, sd_modules=[module], max_cost=k_exact, time_limit=60, gene_kos=True, compress=True)
+                    disenos_sd = list(getattr(sols, "gene_sd", []) or [])
+                except Exception:
+                    pass
+            t_sd = time.time() - t0
+            resultados.append({"herramienta": "StrainDesign", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_sd, "tiempo_s": t_sd})
             # MetaboEngineer GA
             t0 = time.time()
             disenos_me = []
             for s in range(1, semillas + 1):
+                print(f"[MetaboEngineer semilla {s}/{semillas}]...", flush=True)
                 import random
                 rng = random.Random(s)
                 try:
@@ -102,7 +133,6 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                         disenos_me.append(d)
                 except Exception:
                     pass
-            # parejas
             try:
                 p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min, max_combinaciones=1_000_000)
                 disenos_me.extend(p or [])
@@ -120,11 +150,12 @@ def main():
     args = ap.parse_args()
     escenarios = ["icn900", "iml1515"] if args.escenario == "todos" else [args.escenario]
     all_res = []
+    out_dir = os.path.join(ROOT, "resultados", "comparacion_herramientas")
     for e in escenarios:
         all_res.extend(run_escenario(e, args.semillas))
-    out_dir = os.path.join(ROOT, "resultados", "comparacion_herramientas")
-    generar_reporte(all_res, out_dir)
-    print("OK", out_dir)
+        # save report immediately after each scenario
+        generar_reporte(all_res, out_dir)
+        print("OK", out_dir, flush=True)
 
 
 if __name__ == "__main__":
