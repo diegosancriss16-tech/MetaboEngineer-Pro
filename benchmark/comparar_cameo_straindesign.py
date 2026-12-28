@@ -49,7 +49,7 @@ ESCENARIOS = {
 def linea_base(modelo, producto, ambiente, medio, curacion):
     if curacion:
         modelo = me.curar_modelo(modelo, curacion) if hasattr(me, "curar_modelo") else modelo
-    lb = me.linea_base_wt(modelo, producto, "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in modelo else "BIOMASS_Cdifficile_iCN900")
+    lb = me.linea_base_wt(modelo, producto, "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS_Cdifficile_iCN900")
     return modelo, lb
 
 
@@ -85,7 +85,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
     resultados = []
     for medio in cfg["medios"]:
         for cur in cfg["curaciones"]:
-            modelo = me.cargar_modelo(modelo_path)
+            modelo = me.cargar_modelo_universal(modelo_path)[0]
             biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in cfg["modelo"] else "BIOMASS_Cdifficile_iCN900"
             modelo, lb = linea_base(modelo, cfg["producto"], cfg["ambiente"], medio, cur)
             mu_wt = lb["mu_wt"] if isinstance(lb, dict) else lb
