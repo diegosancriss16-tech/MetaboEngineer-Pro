@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import sys
+import subprocess
 import time
 from datetime import datetime
 
@@ -47,9 +48,9 @@ ESCENARIOS = {
 
 
 def linea_base(modelo, producto, ambiente, medio, curacion):
-    if curacion:
-        modelo = me.curar_modelo(modelo, curacion) if hasattr(me, "curar_modelo") else modelo
-    lb = me.linea_base_wt(modelo, producto, "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS__5")
+    modelo = me.configurar_ambiente(modelo, ambiente, medio=medio, curacion=curacion) if hasattr(me, "configurar_ambiente") else modelo
+    biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS__5"
+    lb = me.linea_base_wt(modelo, producto, biomasa)
     return modelo, lb
 
 
@@ -105,21 +106,41 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                         pass
             t_cameo = time.time() - t0
             resultados.append({"herramienta": "cameo", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_cameo, "tiempo_s": t_cameo})
-            # StrainDesign
             print("[StrainDesign]...", flush=True)
             t0 = time.time()
             disenos_sd = []
+            estado_sd = None
+            mensaje_sd = None
             if STRAINDESIGN_OK:
+                script = (
+                    "import cobra, straindesign as sd, json, sys\n"
+                    "m = cobra.io.read_sbml_model(%r)\n"
+                    "module = sd.SDModule(m, 'optknock', inner_objective=%r, outer_objective=%r)\n"
+                    "sols = sd.compute_strain_designs(m, sd_modules=[module], max_cost=%d, time_limit=60, gene_kos=True, compress=True)\n"
+                    "print(json.dumps(list(getattr(sols, 'gene_sd', []) or [])))\n"
+                ) % (modelo_path, biomasa, cfg["producto"], k_exact)
                 try:
-                    import cobra
-                    m = cobra.io.read_sbml_model(modelo_path)
-                    module = sd.SDModule(m, "optknock", inner_objective=biomasa, outer_objective=cfg["producto"])
-                    sols = sd.compute_strain_designs(m, sd_modules=[module], max_cost=k_exact, time_limit=60, gene_kos=True, compress=True)
-                    disenos_sd = list(getattr(sols, "gene_sd", []) or [])
-                except Exception:
-                    pass
+                    cp = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=90)
+                    if cp.returncode != 0:
+                        estado_sd = "CRASH_GLPK"
+                        mensaje_sd = (cp.stderr or cp.stdout or "").strip()
+                    else:
+                        try:
+                            disenos_sd = json.loads((cp.stdout or "[]").strip() or "[]")
+                        except Exception:
+                            disenos_sd = []
+                except subprocess.TimeoutExpired:
+                    estado_sd = "CRASH_GLPK"
+                    mensaje_sd = "timeout"
+                except Exception as e:
+                    estado_sd = "CRASH_GLPK"
+                    mensaje_sd = repr(e)
             t_sd = time.time() - t0
-            resultados.append({"herramienta": "StrainDesign", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_sd, "tiempo_s": t_sd})
+            res_sd = {"herramienta": "StrainDesign", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_sd, "tiempo_s": t_sd}
+            if estado_sd:
+                res_sd["estado"] = estado_sd
+                res_sd["mensaje"] = mensaje_sd
+            resultados.append(res_sd)
             # MetaboEngineer GA
             t0 = time.time()
             disenos_me = []
