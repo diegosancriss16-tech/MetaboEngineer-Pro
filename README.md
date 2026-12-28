@@ -93,6 +93,8 @@ Comparación de 4 medios anaerobios, 100 semillas por medio, con y sin curación
 
 🔗 Fuente: [`resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.md`](resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.md)
 
+> Nota metodológica: el conteo de KOs únicos sobre la línea base (24, 22, 23, 29) se recalculó aplicando el umbral del 1 % sobre los resultados guardados de las 100 semillas, ya que la búsqueda heurística no depende de ese conteo.
+
 ### Validación Cruzada Multi-Organismo
 
 Para garantizar que el motor de diseño es **operativo en múltiples organismos**, se ejecutó el pipeline completo en tres especies filogenéticamente distantes:

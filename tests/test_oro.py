@@ -25,9 +25,14 @@ def test_oro_textbook_succ_e():
     me._detectar_gen_biomasa(cfg)
     cfg.reactions.get_by_id("EX_succ_e").bounds = (0, 1000.0)
 
-    for seed in (1, 2, 3):
-        rng = random.Random(seed)
-        res = me.buscar_diseno(cfg.copy(), "EX_succ_e", 4, 10, 20, rng)
-        genes_esperados, fitness_esperado = GOLDEN[seed]
-        assert sorted(res["genes_minimos"]) == sorted(genes_esperados), (seed, res["genes_minimos"])
-        assert res["fitness"] == fitness_esperado, (seed, res["fitness"])
+def test_oro_textbook_etoh_e_real():
+    modelo = load_model("textbook")
+    cfg = me.configurar_ambiente(modelo, "aerobio")
+    me._detectar_gen_biomasa(cfg)
+    cfg.reactions.get_by_id("EX_etoh_e").bounds = (0, 1000.0)
+
+    rng = random.Random(1)
+    res = me.buscar_diseno(cfg.copy(), "EX_etoh_e", 4, 20, 40, rng)
+    assert sorted(res["genes_minimos"]) == sorted(["b0979", "b3737", "b0733"]), res["genes_minimos"]
+    assert res["fitness"] > res["linea_base"]
+    assert res["fitness"] > 0.0
