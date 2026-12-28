@@ -1,6 +1,5 @@
 import copy
 
-import pytest
 
 import metabo_engineer as me
 
@@ -28,7 +27,7 @@ def test_envolvente_no_mutates(modelo_textbook):
 
 
 def test_validar_fisiologia(modelo_textbook):
-    bio = [r.id for r in modelo_textbook.reactions if "biomass" in r.id.lower()][0]
+    [r.id for r in modelo_textbook.reactions if "biomass" in r.id.lower()][0]
     m = modelo_textbook.copy()
     m.reactions.EX_ac_e.bounds = (0, 1000.0)
     res = me.validar_diseno_fisiologico(m, "EX_ac_e", [])

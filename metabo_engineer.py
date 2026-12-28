@@ -738,13 +738,7 @@ def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO):
     return sorted({g.id for r in activas if r in modelo.reactions for g in modelo.reactions.get_by_id(r).genes})
 
 
-    if _cache is not None:
-        _cache[clave] = resultado
-    return resultado
-
-
 def calcular_envolvente_produccion(modelo, quimico, genes_diseno, puntos=6):
-    import copy
     modelo = modelo.copy()
     gen_biomasa = _detectar_gen_biomasa(modelo)
     for gen in genes_diseno:
@@ -1077,7 +1071,7 @@ def minimizar_diseno(genes, fitness_fn, tol=1e-6, max_exhaustivo=8):
     return actuales
 
 
-def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None, colapsar_equivalentes=True, modo_fitness="estandar"):
+def buscar_diseno(modelo, quimico, k, generaciones, poblacion, rng, crossover_split=None, mutaciones=None, colapsar_equivalentes=False, modo_fitness="estandar"):
     modelo = modelo.copy()
     if mutaciones is not None:
         k = mutaciones
@@ -1181,7 +1175,7 @@ def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaci
             "fallos_solver": cache.get("fallos_solver", 0)}
 
 
-def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, max_combinaciones=1_000_000, colapsar_equivalentes=True):
+def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, max_combinaciones=1_000_000, colapsar_equivalentes=False):
     """Escaneo exhaustivo no interactivo de parejas (k=2) sobre el pool de genes no esenciales.
 
     Evalua TODAS las combinaciones de 2 genes del pool con `evaluar_bacteria` (contexto
