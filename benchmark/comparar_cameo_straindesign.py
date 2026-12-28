@@ -52,11 +52,15 @@ ESCENARIOS = {
 
 
 def linea_base(modelo, producto, ambiente, medio, curacion):
-    if isinstance(medio, str):
-        medio = me.MEDIOS[medio] if hasattr(me, "MEDIOS") and medio in me.MEDIOS else (me.MEDIOS.get(medio) if hasattr(me, "MEDIOS") else None)
+    modelo_id = getattr(modelo, "id", "") or ""
+    if isinstance(medio, str) and med is not None:
+        try:
+            _nombre_medio, medio = med.obtener_medio(modelo_id, medio)
+        except Exception:
+            medio = None
     if isinstance(curacion, str):
         try:
-            curacion = me.obtener_curacion(getattr(modelo, "id", None) or "", curacion)
+            _nombre_curacion, curacion = me.obtener_curacion(getattr(modelo, "id", None) or "", curacion)
         except Exception:
             curacion = None
     modelo = me.configurar_ambiente(modelo, ambiente, medio=medio, curacion=curacion) if hasattr(me, "configurar_ambiente") else modelo
