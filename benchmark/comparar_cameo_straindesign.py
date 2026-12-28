@@ -11,6 +11,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import metabo_engineer as me
+try:
+    import medios as med
+except Exception:
+    med=None
 
 try:
     import cameo
@@ -98,6 +102,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             modelo, lb = linea_base(modelo, cfg["producto"], cfg["ambiente"], medio, cur)
             mu_wt = lb["mu_wt"] if isinstance(lb, dict) else lb
             mu_min = 0.1 * mu_wt
+            print("[Herramienta 4/4: cameo OptGene]...", flush=True)
             # cameo OptGene
             t0 = time.time()
             disenos_cameo = []
@@ -113,7 +118,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                         pass
             t_cameo = time.time() - t0
             resultados.append({"herramienta": "cameo", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_cameo, "tiempo_s": t_cameo})
-            print("[StrainDesign]...", flush=True)
+            print("[Herramienta 1/4: StrainDesign]...", flush=True)
             t0 = time.time()
             disenos_sd = []
             estado_sd = None
@@ -148,7 +153,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 res_sd["estado"] = estado_sd
                 res_sd["mensaje"] = mensaje_sd
             resultados.append(res_sd)
-            # MetaboEngineer GA
+            print("[Herramienta 2/4: MetaboEngineer GA]...", flush=True)
             t0 = time.time()
             disenos_me = []
             for s in range(1, semillas + 1):
@@ -162,7 +167,8 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 except Exception:
                     pass
             try:
-                p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min, max_combinaciones=1_000_000)
+                print("[Herramienta 3/4: MetaboEngineer Parejas]...", flush=True)
+                p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min, max_combinaciones=50000)
                 disenos_me.extend(p or [])
             except Exception:
                 pass

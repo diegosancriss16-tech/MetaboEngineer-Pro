@@ -1209,9 +1209,28 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, m
     umbral = linea_base + max(1e-6, 0.01 * abs(linea_base))
 
     resultados = []
-    for combo in itertools.combinations(pool, 2):
-        fitness = evaluar_bacteria(m, list(combo), quimico, gen_biomasa, mu_min=mu_min)
-        resultados.append({"genes": list(combo), "fitness": fitness})
+    try:
+        from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn, ETAColumn
+        _rich = True
+    except Exception:
+        _rich = False
+    total = n
+    if _rich:
+        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), TextColumn("{task.percentage:>3.0f}%"), TimeElapsedColumn(), ETAColumn()) as progress:
+            task = progress.add_task("Escaneando parejas", total=total)
+            for combo in itertools.combinations(pool, 2):
+                fitness = evaluar_bacteria(m, list(combo), quimico, gen_biomasa, mu_min=mu_min)
+                resultados.append({"genes": list(combo), "fitness": fitness})
+                progress.advance(task)
+    else:
+        done = 0
+        pct_step = max(1, total // 20)
+        for combo in itertools.combinations(pool, 2):
+            fitness = evaluar_bacteria(m, list(combo), quimico, gen_biomasa, mu_min=mu_min)
+            resultados.append({"genes": list(combo), "fitness": fitness})
+            done += 1
+            if done % pct_step == 0 or done == total:
+                print(f"Escaneando parejas: {done}/{total} ({100*done/total:.0f}%)", flush=True)
 
     resultados.sort(key=lambda r: (-r["fitness"], tuple(r["genes"])))
     superan = [r for r in resultados if r["fitness"] > umbral]
