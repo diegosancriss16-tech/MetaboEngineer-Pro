@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-27 23:47:03
+Generado: 2026-12-28 12:11:08
 
 ## Archivos rastreados
 
@@ -9,11 +9,11 @@ Generado: 2026-12-27 23:47:03
 | resultados/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/cdifficile/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/cdifficile/con_curacion/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
-| resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.json | 2ccb10f81bd50b6030b52205a1cb03555470558a38f9c568a8a32533ac9212c1 | 426356 |
-| resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.md | cc7429941a09571e4c8c6b55b150fa0562658a7e96aa5800bde06750695d8b2b | 2345 |
+| resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.json | 0d5f86e3bf13d7be4760cbb8a87926e7a59d3dbf64a2ce9a1f963a161ffd6a7d | 426353 |
+| resultados/cdifficile/con_curacion/comparacion_medios_iCN900_EX_ac_e_20261227_001311.md | 3d5604b99d627c61a87b5ca8df4f28437ec38c1d40ee8e8b1fd84789590a9f7a | 2344 |
 | resultados/cdifficile/sin_curacion/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
-| resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.json | 1a1abb0221af3ab6bbf525fa2be20a76c4270b9965ca181b0b2a58d677ece275 | 358136 |
-| resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md | e92e33d344eb4499d3e1b7769ad52f7e4fff9e8f349caf84eda4af3b682edd71 | 1597 |
+| resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.json | 07ad86d9d8e12a4e77b48beb49cdc581de011aaa9af3e9f78e843b16bcc2db6c | 358136 |
+| resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md | d366e0221d4971b1aa75739813c1cb6c0aa4bce8e0ce1396bcc94035a1daa00c | 1597 |
 | resultados/ecoli/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.json | da2ec6128e8e21deaadeea163b12e0cc136f948cca755414b1a3c2a717347a75 | 74950 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.md | 964d86582def0e3259848c37d7636f10689b741f58618e53b6029d3d1f54213d | 10431 |

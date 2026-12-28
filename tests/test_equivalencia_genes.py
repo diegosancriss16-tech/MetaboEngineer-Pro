@@ -1,4 +1,3 @@
-import pytest
 import metabo_engineer as me
 
 

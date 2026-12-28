@@ -239,11 +239,10 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
                 if nombre_cur not in curaciones_yaml:
                     raise ValueError(f"Curacion '{nombre_cur}' no esta en el YAML '{config_medios}'. "
                                      f"Disponibles: {', '.join(sorted(curaciones_yaml))}.")
-                curacion = curaciones_yaml[nombre_cur]["reacciones"]
+                curaciones_yaml[nombre_cur]["reacciones"]
                 ctx["nombre_curacion"] = f"{nombre_cur} (yaml: {config_medios})"
                 ctx["config_medios_usado"] = config_medios
             else:
-                curacion = None
                 ctx["nombre_curacion"] = None
                 ctx["config_medios_usado"] = config_medios
         else:

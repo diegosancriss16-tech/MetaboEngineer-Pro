@@ -10,6 +10,9 @@ import traceback
 from datetime import datetime
 from pathlib import Path
 
+import metabo_engineer as me
+
+
 from metabo_engineer import (
     _detectar_gen_biomasa,
     cargar_modelo_universal,

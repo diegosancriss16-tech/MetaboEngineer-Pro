@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 
-import pytest
 
 import auditoria
 import metabo_engineer as me
@@ -13,7 +12,7 @@ def test_preflight_detecta_desbalanceada(modelo_textbook):
     assert "reacciones_desbalanceadas" in r
     assert r["resumen_estado"] in ("OK", "WARN")
     # inject synthetic unbalanced reaction
-    from cobra import Reaction, Metabolite
+    from cobra import Reaction
     rxn = Reaction("SYNTH_UNBAL")
     mets = list(modelo_textbook.metabolites)[:2]
     rxn.add_metabolites({mets[0]: -1.0, mets[1]: 1.0})

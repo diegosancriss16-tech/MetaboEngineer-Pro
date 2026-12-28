@@ -30,6 +30,13 @@ def test_metodo_optknock_rechazado_por_el_cli():
     assert excinfo.value.code == 2
 
 
+def test_cli_parejas_completas_sin_nameerror(monkeypatch, capsys):
+    monkeypatch.setattr(cli_experto, "cargar_modelo_universal", lambda m: __import__("cobra").io.load_model("textbook"))
+    import subprocess, sys
+    r = subprocess.run([sys.executable, "cli_experto.py", "-m", "textbook", "-q", "EX_succ_e", "--parejas-completas"], capture_output=True, text=True)
+    assert "NameError" not in (r.stdout + r.stderr)
+
+
 def test_metodo_ia_no_depende_del_generador_global(entorno):
     random.seed(1)
     a = cli_experto.metodo_ia(entorno.copy(), PROD, _args(7))
