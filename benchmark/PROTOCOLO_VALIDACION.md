@@ -10,8 +10,9 @@
 ### Referencia experimental
 
 - Dembek et al. (2015), *mBio*.
-- Cepa: *C. difficile* 630Δerm.
-- Genes mapeados a IDs `CD630_xxxxx` presentes en `iCN900.xml`.
+- Cepa experimental de esencialidad: *C. difficile* R20291 (datos de Tn-seq).
+- Los datos de esencialidad de R20291 se mapean contra el modelo metabólico de la cepa 630 (`iCN900.xml`).
+- Genes mapeados a IDs `CD630_xxxxx` presentes en `iCN900.xml` (vía ortología PDF + nombre enzimático).
 
 ### Parámetros del modelo (fijados de antemano)
 
@@ -72,6 +73,10 @@ Todos los diseños propuestos por las tres herramientas serán reevaluados con `
 - Mejor producción garantizada con crecimiento mínimo.
 - Reproducibilidad entre corridas.
 - Tiempo de ejecución (segundos).
+
+## Desviaciones documentadas del protocolo (29-dic-2026)
+
+- El MCC binario pre-registrado sobre los 900 genes se reemplazo por **Recall / Sensibilidad sobre los esenciales experimentales mapeados**, porque el material suplementario CSV disponible contiene unicamente la lista positiva de 402 esenciales + 33 ambiguos de R20291, no el genoma completo de ~3.800 genes. Asumir a los genes ausentes como no esenciales introduciria falsos negativos/positivos artificiales, haciendo no interpretable el MCC binario.
 
 ---
 

@@ -1,6 +1,6 @@
 # Validacion Tn-seq C. difficile - iCN900
 
-Fecha: 20261229_125317
+Fecha: 20261229_132559
 
 ## Notas metodologicas (datos de entrada)
 - `data/dembek_2015_essential_r20291.csv` es una **lista positiva**: 404 filas esenciales y 33 ambiguas de C. difficile R20291 (Dembek et al. 2015). Tras normalizar variantes de locus (1914A/B y 3473A/B -> 1914, 3473) quedan 435 genes unicos (402 esenciales + 33 ambiguos). No contiene el genoma completo (~3.800 genes), por lo que un gen ausente del CSV no se interpreta como no-esencial.
@@ -45,28 +45,28 @@ Fecha: 20261229_125317
 - cdmm_like: 0.186413 h-1
 - aminoacidos: 0.112067 h-1
 
-## Por qué NO se calcula MCC binario sobre los 900 genes
+## Por quÃ© NO se calcula MCC binario sobre los 900 genes
 El CSV de Dembek et al. (2015) es una lista positiva de esenciales y ambiguos, no el genoma completo de R20291 (~3.800 genes).
 Asumir que los genes ausentes del CSV son 'no esenciales' introduciria falsos negativos y falsos positivos artificiales,
 haciendo no interpretable una matriz de confusion binaria / MCC sobre los 900 genes de iCN900. Por ello se reporta unicamente
 el recall (sensibilidad) sobre los esenciales experimentales mapeados, que es la metrica valida con los datos disponibles.
 
 ## Falsos negativos experimentales (esenciales mapeados predichos no esenciales, cdmm_like)
-- CD630_00140 (CDR CDR20291_0003, mapeo=pdf_ortologo): SERTRS, SERTRS2
-- CD630_00150 (CDR CDR20291_0004, mapeo=pdf_ortologo): ADA, CSND, DADA
-- CD630_00520 (CDR CDR20291_0041, mapeo=nombre_enzima_unico): CYSTRS
-- CD630_00910 (CDR CDR20291_0088, mapeo=nombre_enzima_unico): ADK1, DADK
-- CD630_05560 (CDR CDR20291_0481, mapeo=pdf_ortologo): XYLI2
-- CD630_05740 (CDR CDR20291_0498, mapeo=nombre_enzima_unico): THRTRS
-- CD630_07180 (CDR CDR20291_0645, mapeo=nombre_enzima_unico): FTHFLi
-- CD630_14500 (CDR CDR20291_1299, mapeo=nombre_enzima_unico): DHPS2, DHPS2_2
-- CD630_15210 (CDR CDR20291_1370, mapeo=nombre_enzima_unico): TYRTRS
-- CD630_22450 (CDR CDR20291_2144, mapeo=nombre_enzima_unico): ASNTRS
-- CD630_25210 (CDR CDR20291_2410, mapeo=nombre_enzima_unico): LEUTRS
-- CD630_25840 (CDR CDR20291_2470, mapeo=nombre_enzima_unico): FMETTRS
-- CD630_26100 (CDR CDR20291_2493, mapeo=nombre_enzima_unico): TRPTRS
-- CD630_31700 (CDR CDR20291_3026, mapeo=nombre_enzima_unico): ENO
-- CD630_31730 (CDR CDR20291_3029, mapeo=nombre_enzima_unico): PGK
-- CD630_32560 (CDR CDR20291_3114, mapeo=nombre_enzima_unico): VALTRS
-- CD630_32850 (CDR CDR20291_3146, mapeo=nombre_enzima_unico): PGI, PGI1c
-- CD630_35400 (CDR CDR20291_3375, mapeo=nombre_enzima_unico): METTRS
+- CD630_00140 (CDR CDR20291_0003, mapeo=pdf_ortologo, categoria=limitacion_modelo_trnA_o_biomasa): SERTRS, SERTRS2
+- CD630_00150 (CDR CDR20291_0004, mapeo=pdf_ortologo, categoria=efecto_medio_o_mapeo): ADA, CSND, DADA
+- CD630_00520 (CDR CDR20291_0041, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): CYSTRS
+- CD630_00910 (CDR CDR20291_0088, mapeo=nombre_enzima_unico, categoria=redundancia_isoenzimas_o_ruta_alternativa): ADK1, DADK
+- CD630_05560 (CDR CDR20291_0481, mapeo=pdf_ortologo, categoria=efecto_medio_o_mapeo): XYLI2
+- CD630_05740 (CDR CDR20291_0498, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): THRTRS
+- CD630_07180 (CDR CDR20291_0645, mapeo=nombre_enzima_unico, categoria=efecto_medio_o_mapeo): FTHFLi
+- CD630_14500 (CDR CDR20291_1299, mapeo=nombre_enzima_unico, categoria=redundancia_isoenzimas_o_ruta_alternativa): DHPS2, DHPS2_2
+- CD630_15210 (CDR CDR20291_1370, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): TYRTRS
+- CD630_22450 (CDR CDR20291_2144, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): ASNTRS
+- CD630_25210 (CDR CDR20291_2410, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): LEUTRS
+- CD630_25840 (CDR CDR20291_2470, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): FMETTRS
+- CD630_26100 (CDR CDR20291_2493, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): TRPTRS
+- CD630_31700 (CDR CDR20291_3026, mapeo=nombre_enzima_unico, categoria=redundancia_isoenzimas_o_ruta_alternativa): ENO
+- CD630_31730 (CDR CDR20291_3029, mapeo=nombre_enzima_unico, categoria=redundancia_isoenzimas_o_ruta_alternativa): PGK
+- CD630_32560 (CDR CDR20291_3114, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): VALTRS
+- CD630_32850 (CDR CDR20291_3146, mapeo=nombre_enzima_unico, categoria=redundancia_isoenzimas_o_ruta_alternativa): PGI, PGI1c
+- CD630_35400 (CDR CDR20291_3375, mapeo=nombre_enzima_unico, categoria=limitacion_modelo_trnA_o_biomasa): METTRS

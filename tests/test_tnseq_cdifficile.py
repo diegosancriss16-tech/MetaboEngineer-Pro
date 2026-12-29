@@ -55,7 +55,10 @@ def test_norm_nombre():
     assert v._norm_nombre("nicotinate--nucleotide adenylyltransferase") == "nicotinate nucleotide adenylyltransferase"
 
 
-def test_mapear_por_nombre_enzima_unico_solo():
+def test_clasificar_falso_negativo():
+    assert v.clasificar_falso_negativo("CD630_00001", ["SERTRS"]) == "limitacion_modelo_trnA_o_biomasa"
+    assert v.clasificar_falso_negativo("CD630_00002", ["ENO"]) == "redundancia_isoenzimas_o_ruta_alternativa"
+    assert v.clasificar_falso_negativo("CD630_00003", ["ADA"]) == "efecto_medio_o_mapeo"
     unicos = {
         "thymidylate synthase": {"CD630_00140"},
         "enolase": {"CD630_31700"},

@@ -12,7 +12,7 @@
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
     "tiempo_s": 0.0,
-    "estado_notas": ""
+    "estado_notas": "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
   },
   {
     "herramienta": "StrainDesign",
@@ -26,8 +26,8 @@
     "frac_rev_artefacto": 0.0,
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
-    "tiempo_s": 5.561,
-    "estado_notas": ""
+    "tiempo_s": 5.3645,
+    "estado_notas": "1 disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
   },
   {
     "herramienta": "MetaboEngineer-Pro",
@@ -93,57 +93,13 @@
       },
       {
         "genes": [
-          "CD630_34670"
-        ],
-        "produccion": 4.196106,
-        "mejora": 4.196106,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_27370"
         ],
         "produccion": 14.743165,
         "mejora": 14.743165,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_34670"
-        ],
-        "produccion": 4.196106,
-        "mejora": 4.196106,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_23350"
-        ],
-        "produccion": 0.0,
-        "mejora": 0.0,
-        "valido": false,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_24310"
-        ],
-        "produccion": 0.0,
-        "mejora": 0.0,
-        "valido": false,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
         "error": null
       },
       {
@@ -159,40 +115,7 @@
       },
       {
         "genes": [
-          "CD630_11750"
-        ],
-        "produccion": 0.0,
-        "mejora": 0.0,
-        "valido": false,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_27370"
-        ],
-        "produccion": 14.743165,
-        "mejora": 14.743165,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": true,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_10030"
-        ],
-        "produccion": 0.0,
-        "mejora": 0.0,
-        "valido": false,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_24310"
         ],
         "produccion": 0.0,
         "mejora": 0.0,
@@ -211,25 +134,14 @@
         "rev_artefacto": false,
         "rev_dependiente": false,
         "error": null
-      },
-      {
-        "genes": [
-          "CD630_34670"
-        ],
-        "produccion": 4.196106,
-        "mejora": 4.196106,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
       }
     ],
-    "disenos_evaluados": 17,
-    "tasa_mayor_base": 41.18,
-    "frac_rev_artefacto": 0.0,
+    "disenos_evaluados": 9,
+    "tasa_mayor_base": 33.33,
+    "frac_rev_artefacto": 0.1111,
     "mejor_produccion": 14.743165,
     "reproducibilidad": 0.5556,
-    "tiempo_s": 53.9949,
+    "tiempo_s": 52.5754,
     "estado_notas": ""
   },
   {
@@ -245,7 +157,7 @@
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
     "tiempo_s": 0.0,
-    "estado_notas": ""
+    "estado_notas": "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
   },
   {
     "herramienta": "StrainDesign",
@@ -259,8 +171,8 @@
     "frac_rev_artefacto": 0.0,
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
-    "tiempo_s": 5.1148,
-    "estado_notas": ""
+    "tiempo_s": 5.0016,
+    "estado_notas": "1 disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
   },
   {
     "herramienta": "MetaboEngineer-Pro",
@@ -286,17 +198,6 @@
         ],
         "produccion": 14.743165,
         "mejora": 1e-06,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_10110"
-        ],
-        "produccion": 17.425608,
-        "mejora": 2.682444,
         "valido": true,
         "rev_artefacto": false,
         "rev_dependiente": false,
@@ -348,43 +249,10 @@
       },
       {
         "genes": [
-          "CD630_34670"
-        ],
-        "produccion": 49.48322,
-        "mejora": 34.740056,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_34670"
-        ],
-        "produccion": 49.48322,
-        "mejora": 34.740056,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_23350"
         ],
         "produccion": 15.096987,
         "mejora": 0.353823,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_24310"
-        ],
-        "produccion": 24.88853,
-        "mejora": 10.145366,
         "valido": true,
         "rev_artefacto": false,
         "rev_dependiente": false,
@@ -403,39 +271,6 @@
       },
       {
         "genes": [
-          "CD630_11750"
-        ],
-        "produccion": 9.398877,
-        "mejora": -5.344287,
-        "valido": false,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_10030"
-        ],
-        "produccion": 15.747054,
-        "mejora": 1.00389,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_24310"
-        ],
-        "produccion": 24.88853,
-        "mejora": 10.145366,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_21980"
         ],
         "produccion": 14.743165,
@@ -444,25 +279,14 @@
         "rev_artefacto": false,
         "rev_dependiente": false,
         "error": null
-      },
-      {
-        "genes": [
-          "CD630_34670"
-        ],
-        "produccion": 49.48322,
-        "mejora": 34.740056,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
       }
     ],
-    "disenos_evaluados": 17,
-    "tasa_mayor_base": 82.35,
+    "disenos_evaluados": 9,
+    "tasa_mayor_base": 77.78,
     "frac_rev_artefacto": 0.0,
     "mejor_produccion": 49.48322,
     "reproducibilidad": 0.4444,
-    "tiempo_s": 56.374,
+    "tiempo_s": 61.1861,
     "estado_notas": ""
   },
   {
@@ -478,7 +302,7 @@
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
     "tiempo_s": 0.0,
-    "estado_notas": ""
+    "estado_notas": "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
   },
   {
     "herramienta": "StrainDesign",
@@ -492,8 +316,8 @@
     "frac_rev_artefacto": 0.0,
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
-    "tiempo_s": 5.1156,
-    "estado_notas": ""
+    "tiempo_s": 7.4553,
+    "estado_notas": "1 disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
   },
   {
     "herramienta": "MetaboEngineer-Pro",
@@ -542,7 +366,7 @@
         "produccion": 5.082171,
         "mejora": 1.247323,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -570,34 +394,12 @@
       },
       {
         "genes": [
-          "CD630_12230"
-        ],
-        "produccion": 3.845828,
-        "mejora": 0.01098,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_27370"
         ],
         "produccion": 7.013636,
         "mejora": 3.178788,
         "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": true,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_33940"
-        ],
-        "produccion": 5.082171,
-        "mejora": 1.247323,
-        "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -625,28 +427,6 @@
       },
       {
         "genes": [
-          "CD630_29560"
-        ],
-        "produccion": 16.796791,
-        "mejora": 12.961943,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_23350"
-        ],
-        "produccion": 3.965943,
-        "mejora": 0.131095,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_21640"
         ],
         "produccion": 4.08487,
@@ -654,17 +434,6 @@
         "valido": true,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_27370"
-        ],
-        "produccion": 7.013636,
-        "mejora": 3.178788,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": true,
         "error": null
       },
       {
@@ -679,12 +448,12 @@
         "error": null
       }
     ],
-    "disenos_evaluados": 16,
+    "disenos_evaluados": 11,
     "tasa_mayor_base": 100.0,
-    "frac_rev_artefacto": 0.0,
+    "frac_rev_artefacto": 0.1818,
     "mejor_produccion": 16.796791,
     "reproducibilidad": 0.4545,
-    "tiempo_s": 55.4362,
+    "tiempo_s": 71.6784,
     "estado_notas": ""
   },
   {
@@ -700,7 +469,7 @@
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
     "tiempo_s": 0.0,
-    "estado_notas": ""
+    "estado_notas": "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
   },
   {
     "herramienta": "StrainDesign",
@@ -714,8 +483,8 @@
     "frac_rev_artefacto": 0.0,
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
-    "tiempo_s": 5.1528,
-    "estado_notas": ""
+    "tiempo_s": 5.8306,
+    "estado_notas": "1 disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
   },
   {
     "herramienta": "MetaboEngineer-Pro",
@@ -764,7 +533,7 @@
         "produccion": 8.716279,
         "mejora": 1.702643,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -792,39 +561,6 @@
       },
       {
         "genes": [
-          "CD630_12230"
-        ],
-        "produccion": 7.028623,
-        "mejora": 0.014987,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_01120"
-        ],
-        "produccion": 7.444402,
-        "mejora": 0.430766,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_33940"
-        ],
-        "produccion": 8.716279,
-        "mejora": 1.702643,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": true,
-        "error": null
-      },
-      {
-        "genes": [
           "CD630_23350"
         ],
         "produccion": 7.192586,
@@ -840,28 +576,6 @@
         ],
         "produccion": 24.717674,
         "mejora": 17.704038,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_29560"
-        ],
-        "produccion": 24.717674,
-        "mejora": 17.704038,
-        "valido": true,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
-        "error": null
-      },
-      {
-        "genes": [
-          "CD630_23350"
-        ],
-        "produccion": 7.192586,
-        "mejora": 0.17895,
         "valido": true,
         "rev_artefacto": false,
         "rev_dependiente": false,
@@ -912,12 +626,12 @@
         "error": null
       }
     ],
-    "disenos_evaluados": 17,
+    "disenos_evaluados": 12,
     "tasa_mayor_base": 100.0,
-    "frac_rev_artefacto": 0.0,
+    "frac_rev_artefacto": 0.0833,
     "mejor_produccion": 24.717674,
     "reproducibilidad": 0.3333,
-    "tiempo_s": 56.9235,
+    "tiempo_s": 60.9443,
     "estado_notas": ""
   }
 ]
