@@ -5,6 +5,7 @@ import os
 import sys
 import subprocess
 import time
+from collections import Counter
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,7 +15,7 @@ import metabo_engineer as me
 try:
     import medios as med
 except Exception:
-    med=None
+    med = None
 
 try:
     import cameo
@@ -66,18 +67,157 @@ def linea_base(modelo, producto, ambiente, medio, curacion):
     modelo = me.configurar_ambiente(modelo, ambiente, medio=medio, curacion=curacion) if hasattr(me, "configurar_ambiente") else modelo
     biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in getattr(modelo, "id", "") else "BIOMASS__5"
     lb = me.linea_base_wt(modelo, producto, biomasa)
-    return modelo, lb
+    return modelo, biomasa, lb
+
+
+def _genes_de_diseno(d):
+    """Extrae una lista de IDs de genes de un diseno de cualquier herramienta."""
+    if d is None:
+        return None
+    if isinstance(d, (str, bytes)):
+        return None
+    if isinstance(d, (list, tuple, set, frozenset)):
+        return [str(g) for g in d]
+    if isinstance(d, dict):
+        for clave in ("genes_minimos", "genes", "gene_ids", "knockouts", "kos", "gene_list", "genes_busqueda"):
+            v = d.get(clave)
+            if v is None:
+                continue
+            if isinstance(v, (str, bytes)):
+                return [str(v)]
+            if isinstance(v, (list, tuple, set, frozenset)):
+                return [str(g) for g in v]
+            return [str(v)]
+    for attr in ("genes_minimos", "genes", "gene_ids", "knockouts", "gene_list"):
+        v = getattr(d, attr, None)
+        if v is None:
+            continue
+        if isinstance(v, (str, bytes)):
+            return [str(v)]
+        if isinstance(v, (list, tuple, set, frozenset)):
+            return [str(g) for g in v]
+        return [str(v)]
+    return None
+
+
+def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
+    """Reevalua un diseno con me.evaluar_bacteria y su dependencia de reversibilidad (Chequeo 10)."""
+    genes = [str(g) for g in (genes or [])]
+    registro = {"genes": genes, "produccion": 0.0, "mejora": 0.0 - float(lb or 0.0),
+                "valido": False, "rev_artefacto": False, "rev_dependiente": False, "error": None}
+    if not genes:
+        return registro
+    try:
+        produccion = float(me.evaluar_bacteria(modelo, list(genes), producto, biomasa, mu_min=mu_min) or 0.0)
+    except Exception as e:  # pragma: no cover - defensa del evaluador
+        registro["error"] = repr(e)
+        return registro
+    registro["produccion"] = round(produccion, 6)
+    mejora = produccion - float(lb or 0.0)
+    registro["mejora"] = round(mejora, 6)
+    registro["valido"] = mejora > 1e-9
+    try:
+        r = me.analisis_reversibilidad(modelo, producto, biomasa, list(genes), mu_min=mu_min)
+        registro["rev_artefacto"] = bool(r.get("artefacto_probable", False))
+        registro["rev_dependiente"] = bool(r.get("dependiente", False))
+    except Exception:  # pragma: no cover - defensa del analisis de reversibilidad
+        pass
+    return registro
 
 
 def juez_unico(disenos, modelo, producto, biomasa, lb, mu_min):
     out = []
     for d in disenos:
-        try:
-            r = me.evaluar_bacteria(modelo, list(d), producto, biomasa, mu_min=mu_min)
-            out.append({"genes": list(d), "produccion": r.get("produccion"), "mu": r.get("mu"), "valido": r.get("valido", True)})
-        except Exception as e:
-            out.append({"genes": list(d), "error": repr(e), "valido": False})
+        out.append(evaluar_diseno(modelo, producto, biomasa, _genes_de_diseno(d), mu_min, lb))
     return out
+
+
+def _reproducibilidad(runs):
+    """Fraccion de disenes unicos hallados en 2 o mas ejecuciones independientes."""
+    apariciones = Counter()
+    for run in runs:
+        for gs in {frozenset(g) for g in (run or []) if g}:
+            apariciones[gs] += 1
+    unicos = len(apariciones)
+    if unicos == 0:
+        return 0.0
+    reproducibles = sum(1 for c in apariciones.values() if c >= 2)
+    return reproducibles / unicos
+
+
+def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, producto, biomasa, mu_min, lb):
+    evaluados = []
+    for run in runs:
+        for genes in (run or []):
+            if genes:
+                evaluados.append(evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb))
+    n = len(evaluados)
+    if n:
+        tasa = 100.0 * sum(1 for e in evaluados if e["valido"]) / n
+        mejor = max(e["produccion"] for e in evaluados)
+        frac_rev = sum(1 for e in evaluados if e["rev_artefacto"]) / n
+    else:
+        tasa = mejor = frac_rev = 0.0
+    return {
+        "herramienta": herramienta,
+        "escenario": escenario,
+        "medio": medio,
+        "curacion": curacion,
+        "escenario_medio": f"{escenario} / {medio}",
+        "disenos": evaluados,
+        "disenos_evaluados": int(n),
+        "tasa_mayor_base": round(float(tasa), 2),
+        "frac_rev_artefacto": round(float(frac_rev), 4),
+        "mejor_produccion": round(float(mejor), 6),
+        "reproducibilidad": round(float(_reproducibilidad(runs)), 4),
+        "tiempo_s": round(float(tiempo_s), 4),
+    }
+
+
+def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=150, max_time=30):
+    from cameo.strain_design.optimal_gene_knockouts import OptGene
+    og = OptGene(modelo)
+    try:
+        sols = og.run(target=producto, max_evaluations=max_evaluations, max_time=max_time, seed=semilla)
+    except TypeError:
+        sols = og.run(target=producto, max_evaluations=max_evaluations, max_time=max_time)
+    disenos = []
+    for sol in sols or []:
+        genes = _genes_de_diseno(sol)
+        if genes:
+            disenos.append(genes)
+    return disenos
+
+
+def _ejecutar_straindesign(modelo_path, producto, biomasa, k_exact, timeout=90):
+    script = (
+        "import cobra, straindesign as sd, json, sys\n"
+        "m = cobra.io.read_sbml_model(%r)\n"
+        "module = sd.SDModule(m, 'optknock', inner_objective=%r, outer_objective=%r)\n"
+        "sols = sd.compute_strain_designs(m, sd_modules=[module], max_cost=%d, time_limit=60, gene_kos=True, compress=True)\n"
+        "out = []\n"
+        "for g in getattr(sols, 'gene_sd', []) or []:\n"
+        "    genes = getattr(g, 'genes', None)\n"
+        "    if genes is None and isinstance(g, dict):\n"
+        "        genes = g.get('genes')\n"
+        "    if genes is None:\n"
+        "        genes = getattr(g, 'gene_ids', None)\n"
+        "    if genes is not None:\n"
+        "        out.append([str(x) for x in genes])\n"
+        "print(json.dumps(out))\n"
+    ) % (modelo_path, biomasa, producto, k_exact)
+    try:
+        cp = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=timeout)
+        if cp.returncode != 0:
+            return [], "CRASH_GLPK", (cp.stderr or cp.stdout or "").strip()
+        try:
+            return json.loads((cp.stdout or "[]").strip() or "[]"), None, None
+        except Exception:
+            return [], None, None
+    except subprocess.TimeoutExpired:
+        return [], "CRASH_GLPK", "timeout"
+    except Exception as e:
+        return [], "CRASH_GLPK", repr(e)
 
 
 def generar_reporte(resultados, out_dir):
@@ -87,11 +227,23 @@ def generar_reporte(resultados, out_dir):
     md_path = os.path.join(out_dir, f"comparacion_{ts}.md")
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(resultados, f, indent=2, default=str)
-    lines = ["# Comparacion de herramientas", "", "| Herramienta | Tasa > base | Fraccion rev-artefacto | Mejor produccion | Reproducibilidad | Tiempo (s) |", "|---|---|---|---|---|---|"]
+    lineas = [
+        "# Comparacion de herramientas",
+        "",
+        "| Escenario / Medio | Herramienta | Disenos evaluados | Tasa > base (%) | Fraccion rev-artefacto | Mejor produccion (mmol/gDW/h) | Reproducibilidad | Tiempo (s) |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
     for r in resultados:
-        lines.append(f"| {r.get('herramienta')} | {r.get('tasa_mayor_base')} | {r.get('frac_rev_artefacto')} | {r.get('mejor_produccion')} | {r.get('reproducibilidad')} | {r.get('tiempo_s')} |")
+        def num(k, d=0.0):
+            v = r.get(k, d)
+            return v if v is not None else d
+        lineas.append(
+            f"| {r.get('escenario_medio') or ''} | {r.get('herramienta')} | {num('disenos_evaluados')} | "
+            f"{num('tasa_mayor_base')} | {num('frac_rev_artefacto')} | {num('mejor_produccion')} | "
+            f"{num('reproducibilidad')} | {num('tiempo_s')} |"
+        )
     with open(md_path, "w", encoding="utf-8") as f:
-        f.write("\n".join(lines) + "\n")
+        f.write("\n".join(lineas) + "\n")
     return json_path, md_path
 
 
@@ -103,81 +255,70 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
         for cur in cfg["curaciones"]:
             modelo = me.cargar_modelo_universal(modelo_path)[0]
             biomasa = "BIOMASS_Ec_iML1515_core_75p37M" if "iML" in cfg["modelo"] else "BIOMASS__5"
-            modelo, lb = linea_base(modelo, cfg["producto"], cfg["ambiente"], medio, cur)
-            mu_wt = lb["mu_wt"] if isinstance(lb, dict) else lb
-            mu_min = 0.1 * mu_wt
-            print("[Herramienta 4/4: cameo OptGene]...", flush=True)
+            modelo, biomasa, lb = linea_base(modelo, cfg["producto"], cfg["ambiente"], medio, cur)
+            try:
+                with modelo:
+                    modelo.objective = biomasa
+                    sol_wt = modelo.optimize()
+                mu_wt = float(sol_wt.objective_value or 0.0)
+            except Exception:
+                mu_wt = float(lb or 0.0)
+            mu_min = 0.1 * mu_wt if mu_wt > 0 else 0.0
+
             # cameo OptGene
             t0 = time.time()
-            disenos_cameo = []
+            runs_cameo = []
             if CAMEO_OK:
                 for s in range(1, semillas + 1):
-                    print(f"[cameo semilla {s}/{semillas}]...", flush=True)
                     try:
-                        # best-effort invocation
-                        res = cameo.optimize(modelo, target=cfg["producto"], max_evaluations=150, max_time=30, seed=s)
-                        if res is not None:
-                            disenos_cameo.append(res)
+                        runs_cameo.append(_ejecutar_cameo(modelo, cfg["producto"], s))
                     except Exception:
-                        pass
+                        runs_cameo.append([])
             t_cameo = time.time() - t0
-            resultados.append({"herramienta": "cameo", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_cameo, "tiempo_s": t_cameo})
-            print("[Herramienta 1/4: StrainDesign]...", flush=True)
+            resultados.append(_fila("cameo", nombre, medio, cur, runs_cameo, t_cameo,
+                                    modelo, cfg["producto"], biomasa, mu_min, lb))
+            print("[Herramienta 4/4: cameo OptGene] OK", flush=True)
+
+            # StrainDesign compute_strain_designs
             t0 = time.time()
-            disenos_sd = []
-            estado_sd = None
-            mensaje_sd = None
+            disenos_sd, estado_sd, mensaje_sd = [], None, None
             if STRAINDESIGN_OK:
-                script = (
-                    "import cobra, straindesign as sd, json, sys\n"
-                    "m = cobra.io.read_sbml_model(%r)\n"
-                    "module = sd.SDModule(m, 'optknock', inner_objective=%r, outer_objective=%r)\n"
-                    "sols = sd.compute_strain_designs(m, sd_modules=[module], max_cost=%d, time_limit=60, gene_kos=True, compress=True)\n"
-                    "print(json.dumps(list(getattr(sols, 'gene_sd', []) or [])))\n"
-                ) % (modelo_path, biomasa, cfg["producto"], k_exact)
-                try:
-                    cp = subprocess.run([sys.executable, "-c", script], capture_output=True, text=True, timeout=90)
-                    if cp.returncode != 0:
-                        estado_sd = "CRASH_GLPK"
-                        mensaje_sd = (cp.stderr or cp.stdout or "").strip()
-                    else:
-                        try:
-                            disenos_sd = json.loads((cp.stdout or "[]").strip() or "[]")
-                        except Exception:
-                            disenos_sd = []
-                except subprocess.TimeoutExpired:
-                    estado_sd = "CRASH_GLPK"
-                    mensaje_sd = "timeout"
-                except Exception as e:
-                    estado_sd = "CRASH_GLPK"
-                    mensaje_sd = repr(e)
+                disenos_sd, estado_sd, mensaje_sd = _ejecutar_straindesign(
+                    modelo_path, cfg["producto"], biomasa, k_exact)
             t_sd = time.time() - t0
-            res_sd = {"herramienta": "StrainDesign", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_sd, "tiempo_s": t_sd}
+            res_sd = _fila("StrainDesign", nombre, medio, cur, [disenos_sd], t_sd,
+                           modelo, cfg["producto"], biomasa, mu_min, lb)
             if estado_sd:
                 res_sd["estado"] = estado_sd
                 res_sd["mensaje"] = mensaje_sd
             resultados.append(res_sd)
-            print("[Herramienta 2/4: MetaboEngineer GA]...", flush=True)
+            print("[Herramienta 1/4: StrainDesign] OK", flush=True)
+
+            # MetaboEngineer-Pro
             t0 = time.time()
-            disenos_me = []
+            runs_me = []
             for s in range(1, semillas + 1):
                 print(f"[MetaboEngineer semilla {s}/{semillas}]...", flush=True)
                 import random
                 rng = random.Random(s)
                 try:
                     d = me.buscar_diseno(modelo, cfg["producto"], k=k_heur, generaciones=5, poblacion=10, rng=rng)
-                    if d:
-                        disenos_me.append(d)
+                    genes = d.get("genes_minimos") if isinstance(d, dict) else None
+                    runs_me.append(genes if genes else d.get("genes_busqueda") if isinstance(d, dict) else None)
                 except Exception:
-                    pass
+                    runs_me.append(None)
             try:
                 print("[Herramienta 3/4: MetaboEngineer Parejas]...", flush=True)
                 p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min, max_combinaciones=50000)
-                disenos_me.extend(p or [])
+                for d in (p or []):
+                    genes = d.get("genes_minimos") if isinstance(d, dict) else None
+                    runs_me.append(genes if genes else d.get("genes_busqueda") if isinstance(d, dict) else None)
             except Exception:
                 pass
             t_me = time.time() - t0
-            resultados.append({"herramienta": "MetaboEngineer-Pro", "escenario": nombre, "medio": medio, "curacion": cur, "disenos": disenos_me, "tiempo_s": t_me})
+            runs_me = [r for r in runs_me if r]
+            resultados.append(_fila("MetaboEngineer-Pro", nombre, medio, cur, runs_me, t_me,
+                                    modelo, cfg["producto"], biomasa, mu_min, lb))
     return resultados
 
 

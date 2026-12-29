@@ -1,5 +1,6 @@
 import sys
 import types
+from pathlib import Path
 
 import pytest
 
@@ -20,3 +21,10 @@ def test_juez_y_reporte_textbook(modelo_textbook, gen_biomasa_textbook, tmp_path
     assert isinstance(res, list)
     out = mod.generar_reporte([{"herramienta": "X", "tasa_mayor_base": 0.0, "frac_rev_artefacto": 0.0, "mejor_produccion": 0.0, "reproducibilidad": 1.0, "tiempo_s": 0.1}], str(tmp_path))
     assert out[0].endswith(".json")
+    # Ninguna celda de la tabla Markdown debe ser "None"
+    md_path = out[1]
+    texto = Path(md_path).read_text(encoding="utf-8")
+    for linea in texto.splitlines():
+        if linea.strip().startswith("|") and not set(linea) <= set("|:- "):
+            for celda in linea.split("|")[1:-1]:
+                assert celda.strip() != "None", f"Celda 'None' en: {linea}"
