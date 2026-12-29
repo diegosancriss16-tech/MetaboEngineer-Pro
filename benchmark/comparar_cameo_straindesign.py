@@ -156,14 +156,17 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         tasa = 100.0 * sum(1 for e in evaluados if e["valido"]) / n
         mejor = max(e["produccion"] for e in evaluados)
         frac_rev = sum(1 for e in evaluados if e["rev_artefacto"]) / n
+    medio_disp = medio if medio is not None else "anaerobio"
+    if escenario == "icn900":
+        escenario_medio = f"{escenario} / {medio_disp} ({'sin curacion' if not curacion else curacion})"
     else:
-        tasa = mejor = frac_rev = 0.0
+        escenario_medio = f"{escenario} / {medio_disp}"
     return {
         "herramienta": herramienta,
         "escenario": escenario,
         "medio": medio,
         "curacion": curacion,
-        "escenario_medio": f"{escenario} / {medio}",
+        "escenario_medio": escenario_medio,
         "disenos": evaluados,
         "disenos_evaluados": int(n),
         "tasa_mayor_base": round(float(tasa), 2),
@@ -171,22 +174,26 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         "mejor_produccion": round(float(mejor), 6),
         "reproducibilidad": round(float(_reproducibilidad(runs)), 4),
         "tiempo_s": round(float(tiempo_s), 4),
+        "estado_notas": "",
     }
 
 
-def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=150, max_time=30):
-    from cameo.strain_design.optimal_gene_knockouts import OptGene
-    og = OptGene(modelo)
+def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=500, max_knockouts=4, biomasa=None, substrate=None):
     try:
-        sols = og.run(target=producto, max_evaluations=max_evaluations, max_time=max_time, seed=semilla)
-    except TypeError:
-        sols = og.run(target=producto, max_evaluations=max_evaluations, max_time=max_time)
-    disenos = []
-    for sol in sols or []:
-        genes = _genes_de_diseno(sol)
-        if genes:
-            disenos.append(genes)
-    return disenos
+        from cameo.strain_design.heuristic.evolutionary import OptGene
+        opt = OptGene(model=modelo)
+        res = opt.run(target=producto, biomass=biomasa, substrate=substrate, max_evaluations=max_evaluations, max_knockouts=max_knockouts)
+        disenos = []
+        df = getattr(res, "data_frame", None)
+        if df is not None and "knockouts" in df:
+            for v in df["knockouts"]:
+                genes = [str(g) for g in (v if isinstance(v, (list, tuple, set, frozenset)) else [v]) if v is not None]
+                if genes:
+                    disenos.append(genes)
+        return disenos, None, None
+    except Exception as e:
+        return [], "ERROR_CAMEO", repr(e)
+
 
 
 def _ejecutar_straindesign(modelo_path, producto, biomasa, k_exact, timeout=90):
@@ -271,7 +278,15 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             if CAMEO_OK:
                 for s in range(1, semillas + 1):
                     try:
-                        runs_cameo.append(_ejecutar_cameo(modelo, cfg["producto"], s))
+                        r = _ejecutar_cameo(modelo, cfg["producto"], s, biomasa=biomasa)
+                        if isinstance(r, tuple):
+                            d, st, msg = r
+                            if st:
+                                runs_cameo.append([])
+                            else:
+                                runs_cameo.append(d or [])
+                        else:
+                            runs_cameo.append(r or [])
                     except Exception:
                         runs_cameo.append([])
             t_cameo = time.time() - t0
@@ -302,7 +317,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 import random
                 rng = random.Random(s)
                 try:
-                    d = me.buscar_diseno(modelo, cfg["producto"], k=k_heur, generaciones=5, poblacion=10, rng=rng)
+                    d = me.buscar_diseno(modelo, cfg["producto"], k=4, generaciones=15, poblacion=40, rng=rng)
                     genes = d.get("genes_minimos") if isinstance(d, dict) else None
                     runs_me.append(genes if genes else d.get("genes_busqueda") if isinstance(d, dict) else None)
                 except Exception:
