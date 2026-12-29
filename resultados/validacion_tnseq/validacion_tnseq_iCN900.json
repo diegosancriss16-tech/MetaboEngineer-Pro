@@ -1,0 +1,216 @@
+{
+  "timestamp": "20261229_125317",
+  "modelo": "C:\\Users\\sacri\\Desktop\\MetaboEngineer-Pro\\modelos\\iCN900.xml",
+  "notas_metodologicas": {
+    "csv_lista_positiva": true,
+    "genes_csv_filas_raw": 437,
+    "genes_esenciales_csv_raw": 404,
+    "genes_ambiguos_csv_raw": 33,
+    "genes_csv_unicos": 435,
+    "genes_esenciales_csv": 402,
+    "genes_ambiguos_csv": 33,
+    "genoma_r20291_aprox": 3800,
+    "dedup_nota": "4 filas del CSV son variantes de locus (CDR20291_1914A/B y CDR20291_3473A/B) que se normalizan a 2 IDs unicos (ambos esenciales); por ello 437 filas -> 435 genes unicos (402 esenciales + 33 ambiguos). Se usan los IDs unicos normalizados para emparejar con el PDF.",
+    "motivo_sin_mcc_sobre_genoma": "El CSV es una lista positiva de esenciales/ambiguos, no el genoma completo de R20291 (~3.800 genes). Un gen ausente del CSV no es evidencia de no-esencialidad, por lo que asumir 'no esencial' para los genes ausentes introduciria falsos negativos/positivos artificiales y un MCC/binaria sobre los 900 genes de iCN900 no seria interpretable. Se reporta solo recall (sensibilidad) sobre los esenciales experimentales mapeados, que es la metrica valida con los datos disponibles."
+  },
+  "parametros": {
+    "ambiente": "anaerobio",
+    "medio_primario": "cdmm_like",
+    "medio_sensibilidad": "aminoacidos",
+    "curacion": "amid_irreversible",
+    "umbral": "FRACCION_LETAL_KEIO=0.05 (mu < 5% mu(WT))",
+    "n_boot": 1000,
+    "seed_bootstrap": 42
+  },
+  "mapeo": {
+    "genes_csv_filas_raw": 437,
+    "genes_csv_unicos": 435,
+    "esenciales_csv": 402,
+    "ambiguos_csv": 33,
+    "genes_mapeados_pdf": 5,
+    "genes_mapeados_nombre_enzima": 21,
+    "esenciales_mapeados_icn900": 23,
+    "esenciales_mapeados_pdf_ortologo": 3,
+    "esenciales_mapeados_nombre_enzima_unico": 20,
+    "ambiguos_mapeados_icn900": 3,
+    "genes_icn900_con_categoria_exp": 26,
+    "genes_icn900_total": 900
+  },
+  "wt_growth": {
+    "cdmm_like": 0.186413,
+    "aminoacidos": 0.112067
+  },
+  "metrica_primaria_cdmm_like": {
+    "N": 23,
+    "TP": 5,
+    "FN": 18,
+    "recall": 0.2174,
+    "ic95_recall": [
+      0.0435,
+      0.3913
+    ]
+  },
+  "sensibilidad_aminoacidos": {
+    "N": 23,
+    "TP": 7,
+    "FN": 16,
+    "recall": 0.3043,
+    "ic95_recall": [
+      0.1304,
+      0.4783
+    ]
+  },
+  "falsos_negativos_experimentales": [
+    {
+      "gen": "CD630_00140",
+      "cdr20291": "CDR20291_0003",
+      "metodo_mapeo": "pdf_ortologo",
+      "reacciones": [
+        "SERTRS",
+        "SERTRS2"
+      ]
+    },
+    {
+      "gen": "CD630_00150",
+      "cdr20291": "CDR20291_0004",
+      "metodo_mapeo": "pdf_ortologo",
+      "reacciones": [
+        "ADA",
+        "CSND",
+        "DADA"
+      ]
+    },
+    {
+      "gen": "CD630_00520",
+      "cdr20291": "CDR20291_0041",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "CYSTRS"
+      ]
+    },
+    {
+      "gen": "CD630_00910",
+      "cdr20291": "CDR20291_0088",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "ADK1",
+        "DADK"
+      ]
+    },
+    {
+      "gen": "CD630_05560",
+      "cdr20291": "CDR20291_0481",
+      "metodo_mapeo": "pdf_ortologo",
+      "reacciones": [
+        "XYLI2"
+      ]
+    },
+    {
+      "gen": "CD630_05740",
+      "cdr20291": "CDR20291_0498",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "THRTRS"
+      ]
+    },
+    {
+      "gen": "CD630_07180",
+      "cdr20291": "CDR20291_0645",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "FTHFLi"
+      ]
+    },
+    {
+      "gen": "CD630_14500",
+      "cdr20291": "CDR20291_1299",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "DHPS2",
+        "DHPS2_2"
+      ]
+    },
+    {
+      "gen": "CD630_15210",
+      "cdr20291": "CDR20291_1370",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "TYRTRS"
+      ]
+    },
+    {
+      "gen": "CD630_22450",
+      "cdr20291": "CDR20291_2144",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "ASNTRS"
+      ]
+    },
+    {
+      "gen": "CD630_25210",
+      "cdr20291": "CDR20291_2410",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "LEUTRS"
+      ]
+    },
+    {
+      "gen": "CD630_25840",
+      "cdr20291": "CDR20291_2470",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "FMETTRS"
+      ]
+    },
+    {
+      "gen": "CD630_26100",
+      "cdr20291": "CDR20291_2493",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "TRPTRS"
+      ]
+    },
+    {
+      "gen": "CD630_31700",
+      "cdr20291": "CDR20291_3026",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "ENO"
+      ]
+    },
+    {
+      "gen": "CD630_31730",
+      "cdr20291": "CDR20291_3029",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "PGK"
+      ]
+    },
+    {
+      "gen": "CD630_32560",
+      "cdr20291": "CDR20291_3114",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "VALTRS"
+      ]
+    },
+    {
+      "gen": "CD630_32850",
+      "cdr20291": "CDR20291_3146",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "PGI",
+        "PGI1c"
+      ]
+    },
+    {
+      "gen": "CD630_35400",
+      "cdr20291": "CDR20291_3375",
+      "metodo_mapeo": "nombre_enzima_unico",
+      "reacciones": [
+        "METTRS"
+      ]
+    }
+  ],
+  "nota_mcc": "No se reporta MCC/specificidad binaria sobre los 900 genes de iCN900: el CSV de Dembek et al. (2015) solo contiene esenciales y ambiguos (lista positiva), no el genoma completo. Tratar a los ausentes como no-esenciales crearia falsos negativos/positivos artificiales."
+}

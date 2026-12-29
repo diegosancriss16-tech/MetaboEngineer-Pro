@@ -1,0 +1,438 @@
+locus_tag,categoria,insertion_count,insertion_index,gene_length_bp,annotated_function
+CDR20291_0003,essential,1,0.000873362,1272,seryl--tRNA synthetase
+CDR20291_0004A,essential,0,0.0,186,hypothetical protein
+CDR20291_0005,essential,0,0.0,1638,DNA polymerase III subunit gamma/tau
+CDR20291_0036,essential,0,0.0,7472,--C--methyl--D--erythritol 4--phosphate cytidylyltransferase
+CDR20291_0037,essential,0,0.0,4862,--C--methyl--D--erythritol 2
+CDR20291_0038,essential,1,0.000647249,1716,prolyl--tRNA synthetase
+CDR20291_0040,essential,0,0.0,1482,glutamyl--tRNA synthetase
+CDR20291_0041,essential,1,0.000791139,1404,cysteinyl--tRNA synthetase
+CDR20291_0043,essential,0,0.0,831,thymidylate synthase
+CDR20291_0051,essential,1,0.000932836,1191,elongation factor TU
+CDR20291_0052,essential,0,0.0,15050,S ribosomal protein L33
+CDR20291_0053,essential,0,0.0,222,preprotein translocase SecE subunit
+CDR20291_0054,essential,0,0.0,543,transcription antitermination protein
+CDR20291_0055,essential,0,0.0,42650,S ribosomal protein L11
+CDR20291_0056,essential,0,0.0,69950,S ribosomal protein L1
+CDR20291_0057,essential,0,0.0,50750,S ribosomal protein L10
+CDR20291_0060,essential,0,0.0,3717,DNA--directed RNA polymerase beta chain
+CDR20291_0061,essential,1,0.000318674,3486,DNA--directed RNA polymerase beta' chain
+CDR20291_0062,essential,0,0.0,42630,S ribosomal protein S12
+CDR20291_0063,essential,0,0.0,47130,S ribosomal protein S7
+CDR20291_0064,essential,1,0.000537346,2067,translation elongation factor G
+CDR20291_0065,essential,0,0.0,1192,elongation factor TU
+CDR20291_0067,essential,0,0.0,63050,S ribosomal protein L3
+CDR20291_0068,essential,0,0.0,65450,S ribosomal protein L4
+CDR20291_0069,essential,0,0.0,29150,S ribosomal protein L23
+CDR20291_0070,essential,0,0.0,83150,S ribosomal protein L2
+CDR20291_0071,essential,0,0.0,28230,S ribosomal protein S19
+CDR20291_0072,essential,0,0.0,33650,S ribosomal protein L22
+CDR20291_0073,essential,0,0.0,81630,S ribosomal protein S3
+CDR20291_0074,essential,0,0.0,43250,S ribosomal protein L16
+CDR20291_0075,essential,0,0.0,20450,S ribosomal protein L29
+CDR20291_0076,essential,0,0.0,25530,S ribosomal protein S17
+CDR20291_0078,essential,0,0.0,30950,S ribosomal protein L24
+CDR20291_0079,essential,0,0.0,54350,S ribosomal protein L5
+CDR20291_0080,essential,0,0.0,18630,S ribosomal protein S14
+CDR20291_0081,essential,0,0.0,39930,S ribosomal protein S8
+CDR20291_0082,essential,0,0.0,54350,S ribosomal protein L6
+CDR20291_0083,essential,0,0.0,36950,S ribosomal protein L18
+CDR20291_0084,essential,0,0.0,51030,S ribosomal protein S5
+CDR20291_0085,essential,0,0.0,18650,S ribosomal protein L30
+CDR20291_0086,essential,0,0.0,44450,S ribosomal protein L15
+CDR20291_0087,essential,0,0.0,1269,preprotein translocase SecY subunit
+CDR20291_0088,essential,0,0.0,666,adenylate kinase
+CDR20291_0089,essential,0,0.0,747,methionine aminopeptidase
+CDR20291_0090,essential,0,0.0,279,putative ribosomal protein
+CDR20291_0091,essential,0,0.0,219,translation initiation factor IF--1
+CDR20291_0092,essential,0,0.0,11450,S ribosomal protein L36
+CDR20291_0093,essential,0,0.0,37230,S ribosomal protein S13
+CDR20291_0094,essential,0,0.0,39930,S ribosomal protein S11
+CDR20291_0095,essential,0,0.0,62430,S ribosomal protein S4
+CDR20291_0096,essential,0,0.0,948,DNA--directed RNA polymerase alpha chain
+CDR20291_0097,essential,0,0.0,34250,S ribosomal protein L17
+CDR20291_0102,essential,0,0.0,34350,S ribosomal protein L13
+CDR20291_0103,essential,0,0.0,39330,S ribosomal protein S9
+CDR20291_0106,essential,1,0.000472367,2352,anaerobic ribonucleoside--triphosphate reductase
+CDR20291_0107,essential,0,0.0,540,anaerobic ribonucleoside--triphosphate reductase activating protein
+CDR20291_0110,essential,0,0.0,120,conserved hypothetical protein
+CDR20291_0118,essential,0,0.0,1407,phosphoglucomutase/phosphomannomutase mutase
+CDR20291_0119,essential,0,0.0,1833,glucosamine----fructose--6--phosphate aminotransferase
+CDR20291_0122,essential,1,0.000873362,1272,UDP--N--acetylglucosamine 1--carboxyvinyltransferase 1
+CDR20291_0126,essential,1,0.001089325,1020,rod shape--determining protein
+CDR20291_0127,essential,0,0.0,429,(3R)--hydroxymyristoyl--[acyl carrier protein] dehydratase
+CDR20291_0129,essential,0,0.0,1194,S--adenosylmethionine synthetase
+CDR20291_0142,essential,1,0.00041511,2676,preprotein translocase SecA subunit
+CDR20291_0143,essential,1,0.001091703,1017,peptide chain release factor 2
+CDR20291_0149,essential,0,0.0,702,putative glycoprotease
+CDR20291_0150,essential,0,0.0,429,putative ribosomal--protein--alanine acetyltransferase
+CDR20291_0173,essential,0,0.0,168,ferredoxin
+CDR20291_0194,essential,0,0.0,28510,kDa chaperonin
+CDR20291_0195,essential,1,0.000681663,162960,kDa chaperonin
+CDR20291_0198,essential,1,0.000723066,1536,GMP synthase
+CDR20291_0338,essential,0,0.0,1599,manganese--dependent inorganic pyrophosphatase
+CDR20291_0351,essential,0,0.0,693,putative phosphoesterase
+CDR20291_0374,essential,0,0.0,927,putative fructose--bisphosphate aldolase
+CDR20291_0377,essential,0,0.0,1119,transposase--like protein b
+CDR20291_0382,essential,1,0.001234568,900,integrase
+CDR20291_0405A,essential,0,0.0,168,hypothetical protein
+CDR20291_0447A,essential,0,0.0,153,conserved hypothetical protein
+CDR20291_0472,essential,0,0.0,360,putative penicillin--binding protein repressor
+CDR20291_0481,essential,1,0.001468429,756,putative endonuclease
+CDR20291_0498,essential,1,0.000551876,2013,threonyl--tRNA synthetase
+CDR20291_0500,essential,0,0.0,1119,transposase--like protein b
+CDR20291_0526,essential,0,0.0,201,putative membrane protein
+CDR20291_0554A,essential,0,0.0,240,conserved hypothetical protein
+CDR20291_0581,essential,0,0.0,555,putative transcriptional regulator
+CDR20291_0611,essential,0,0.0,423,translation initiation factor IF--3
+CDR20291_0612,essential,0,0.0,19550,S ribosomal protein L35
+CDR20291_0613,essential,0,0.0,35750,S ribosomal protein L20
+CDR20291_0622,essential,0,0.0,1335,probable cation transport protein
+CDR20291_0623,essential,0,0.0,672,putative cation transport protein
+CDR20291_0625,essential,1,0.001078749,1029,phenylalanyl--tRNA synthetase alpha chain
+CDR20291_0626,essential,0,0.0,2394,phenylalanyl--tRNA synthetase beta chain
+CDR20291_0627,essential,0,0.0,609,putative cell--division protein
+CDR20291_0637,essential,0,0.0,1701,arginyl--tRNA synthetase
+CDR20291_0645,essential,1,0.000662252,1677,formate----tetrahydrofolate ligase
+CDR20291_0647,essential,1,0.001272265,873,putative FolD bifunctional protein [includes: methylenetetrahydrofolate dehydrogenase; methenyltetrahydrofolate cyclohydrolase]
+CDR20291_0697,essential,1,0.000992063,1119,transposase--like protein b
+CDR20291_0712,essential,0,0.0,2694,penicillin--binding protein
+CDR20291_0725,essential,1,0.001468429,756,NH3--dependent NAD(+) synthetase
+CDR20291_0809,essential,0,0.0,1119,transposase--like protein B
+CDR20291_0828,essential,0,0.0,1506,conserved hypothetical protein
+CDR20291_0868,essential,0,0.0,483,putative membrane protein
+CDR20291_0896,essential,4,0.00128123,3468,ATP--dependent nuclease subunit B
+CDR20291_0905,essential,0,0.0,801,putative inorganic polyphosphate/ATP--NAD kinase
+CDR20291_0965,essential,0,0.0,603,putative dephospho--CoA kinase
+CDR20291_0980,essential,0,0.0,585,septum formation protein
+CDR20291_0981,essential,0,0.0,660,DNA repair protein
+CDR20291_0982,essential,0,0.0,1062,rod shape--determining protein
+CDR20291_0983,essential,0,0.0,894,putative rod shape--determining protein
+CDR20291_0984,essential,0,0.0,489,putative membrane protein
+CDR20291_0985,essential,2,0.000745712,2979,putative penicillin--binding protein
+CDR20291_0986,essential,0,0.0,684,septum site--determining protein
+CDR20291_0987,essential,0,0.0,798,septum site--determining protein (cell division inhibitor)
+CDR20291_0988,essential,0,0.0,285,cell division topological specificity factor
+CDR20291_0989,essential,0,0.0,1131,rod shape--determining protein
+CDR20291_0998,essential,0,0.0,31250,S ribosomal protein L21
+CDR20291_1000,essential,0,0.0,29150,S ribosomal protein L27
+CDR20291_1001,essential,0,0.0,1287,Spo0B--associated GTP--binding protein
+CDR20291_1014,essential,0,0.0,17450,S ribosomal protein L32
+CDR20291_1015,essential,0,0.0,558,DeoR--family transcriptional regulator (fatty acid and phospholipid biosynthesis regulator)
+CDR20291_1016,essential,0,0.0,1023,fatty acid/phospholipid synthesis protein
+CDR20291_1017,essential,0,0.0,9873,--oxoacyl--[acyl--carrier--protein] synthase III
+CDR20291_1018,essential,0,0.0,930,trans--2--enoyl--ACP reductase
+CDR20291_1019,essential,1,0.001168224,951,malonyl coa--acyl carrier protein transacylase
+CDR20291_1020,essential,0,0.0,7503,--oxoacyl--[acyl--carrier protein] reductase
+CDR20291_1021,essential,0,0.0,225,acyl carrier protein
+CDR20291_1022,essential,0,0.0,12393,--oxoacyl--[acyl--carrier--protein] synthase II
+CDR20291_1025,essential,0,0.0,249,conserved hypothetical protein
+CDR20291_1032,essential,0,0.0,213,stage III sporulation protein AC
+CDR20291_1038,essential,0,0.0,363,conserved hypothetical protein
+CDR20291_1044,essential,0,0.0,438,putative membrane protein
+CDR20291_1053,essential,0,0.0,1122,putative pyrophosphokinase
+CDR20291_1054,essential,1,0.001267427,876,putative exported protein
+CDR20291_1055,essential,0,0.0,693,putative glycosyltransferase
+CDR20291_1056,essential,0,0.0,825,putative glycosyltransferase
+CDR20291_1057,essential,1,0.001039501,1068,conserved hypothetical protein
+CDR20291_1071,essential,0,0.0,672,hypothetical protein
+CDR20291_1072,essential,0,0.0,900,integrase
+CDR20291_107A,essential,0,0.0,414,hypothetical protein
+CDR20291_1085,essential,0,0.0,573,elongation factor P
+CDR20291_1087,essential,0,0.0,711,putative ribonuclease III
+CDR20291_1090,essential,0,0.0,1281,putative signal recognition particle
+CDR20291_1091,essential,0,0.0,369,putative DNA--binding regulator
+CDR20291_1092,essential,0,0.0,1344,signal recognition particle protein
+CDR20291_1093,essential,0,0.0,27330,S ribosomal protein S16
+CDR20291_1095,essential,0,0.0,516,putative 16S rRNA processing protein
+CDR20291_1096,essential,0,0.0,696,tRNA (Guanine--n(1)--)--methyltransferase
+CDR20291_1097,essential,0,0.0,35150,S ribosomal protein L19
+CDR20291_1098,essential,0,0.0,906,putative GTPase
+CDR20291_1115,essential,0,0.0,786,GTP--sensing transcriptional pleiotropic repressor
+CDR20291_1119,essential,0,0.0,1203,cysteine desulfurase
+CDR20291_1120,essential,0,0.0,441,NifU--like protein
+CDR20291_1121,essential,0,0.0,1080,putative tRNA (5--methylaminomethyl--2--thiouridylate)--methyltransferase
+CDR20291_1122,essential,0,0.0,2640,putative alanyl--tRNA synthetase
+CDR20291_1124,essential,0,0.0,2172,putative membrane protein
+CDR20291_1130,essential,0,0.0,201,putative small acid--soluble spore protein
+CDR20291_1146,essential,2,0.000516796,4299,DNA polymerase III PolC--type
+CDR20291_1148,essential,0,0.0,1155,transcription elongation protein
+CDR20291_1149,essential,0,0.0,279,uncharacterised protein
+CDR20291_1150,essential,0,0.0,312,putative ribosomal protein
+CDR20291_1151,essential,0,0.0,1941,translation initiation factor IF--2
+CDR20291_1153,essential,1,0.001098901,1011,putative RNA--binding protein
+CDR20291_1155,essential,0,0.0,930,riboflavin biosynthesis protein
+CDR20291_1156,essential,0,0.0,99,conserved hypothetical protein
+CDR20291_1157,essential,0,0.0,25830,S ribosomal protein S15
+CDR20291_1159,essential,1,0.000526039,2112,polyribonucleotide nucleotidyltransferase
+CDR20291_1163,essential,1,0.000907441,1224,aspartokinase
+CDR20291_1168,essential,0,0.0,552,CDP--diacylglycerol----glycerol--3--phosphate 3--phosphatidyltransferase
+CDR20291_1170,essential,0,0.0,1542,putative nucleic acid--binding protein
+CDR20291_1171,essential,2,0.001246883,1782,putative DNA helicase
+CDR20291_1195,essential,0,0.0,822,putative pyridoxine kinase
+CDR20291_1197,essential,0,0.0,201,putative cold shock protein
+CDR20291_1202,essential,0,0.0,321,putative phage repressor
+CDR20291_1203,essential,0,0.0,198,putative phage regulatory protein
+CDR20291_1209,essential,0,0.0,168,conserved hypothetical protein
+CDR20291_1213,essential,0,0.0,327,putative phage protein
+CDR20291_1223,essential,0,0.0,207,putative phage regulatory protein
+CDR20291_1254,essential,0,0.0,1449,GntR--family transcriptional regulator
+CDR20291_1255,essential,0,0.0,900,D--alanine----D--alanine ligase B
+CDR20291_1298,essential,0,0.0,573,putative GTP cyclohydrolase I
+CDR20291_1299,essential,1,0.001381215,804,dihydropteroate synthase
+CDR20291_1300,essential,0,0.0,366,dihydroneopterin aldolase
+CDR20291_1301,essential,0,0.0,5072,--amino--4--hydroxy--6--hydroxymethyldihydropteridi ne pyrophosphokinase
+CDR20291_1303,essential,0,0.0,1827,DNA primase
+CDR20291_1304,essential,0,0.0,1167,RNA polymerase sigma factor (sigma--43)
+CDR20291_1338,essential,1,0.000992063,1119,transposase--like protein b
+CDR20291_1370,essential,0,0.0,1209,tyrosyl--tRNA synthetase
+CDR20291_1393,essential,0,0.0,210,conserved hypothetical protein
+CDR20291_1418B,essential,0,0.0,342,Transcriptional regulator
+CDR20291_1419A,essential,0,0.0,144,hypothetical protein
+CDR20291_1436A,essential,0,0.0,234,putative phage protein
+CDR20291_1459,essential,0,0.0,183,hypothetical phage protein
+CDR20291_1464A,essential,0,0.0,177,hypothetical protein
+CDR20291_1469,essential,0,0.0,756,transposase--like protein b
+CDR20291_1675,essential,1,0.000966184,1149,putative methylase
+CDR20291_1676,essential,1,0.000799361,1389,putative lipoprotein
+CDR20291_1677,essential,0,0.0,735,two--component response regulator
+CDR20291_1678,essential,0,0.0,1434,two--component sensor histidine kinase
+CDR20291_1712,essential,0,0.0,597,putative acyltransferase
+CDR20291_1713,essential,1,0.001322751,840,putative 4--hydroxy--3--methylbut--2--enyl diphosphate reductase
+CDR20291_1744,essential,0,0.0,1881,site--specific recombinase
+CDR20291_1745,essential,0,0.0,351,hypothetical protein
+CDR20291_1747,essential,0,0.0,366,putative uncharacterized protein
+CDR20291_1750,essential,1,0.001157407,960,putative lantibiotic abc transporter
+CDR20291_1752,essential,1,0.001428571,777,putative lantibiotic abc transporter
+CDR20291_1755,essential,0,0.0,450,sigma--24 (feci)
+CDR20291_1756,essential,0,0.0,495,rna polymerase
+CDR20291_1757,essential,0,0.0,297,hypothetical protein
+CDR20291_1758,essential,0,0.0,1452,putative endonuclease relaxase Tn1549--like
+CDR20291_1760,essential,0,0.0,366,addiction module antitoxin
+CDR20291_1762,essential,0,0.0,735,phage protein
+CDR20291_1767,essential,0,0.0,480,hypothetical protein
+CDR20291_1768,essential,0,0.0,999,hypothetical protein
+CDR20291_1769,essential,0,0.0,558,hypothetical protein
+CDR20291_1773,essential,0,0.0,435,putative RNA polymerase sigma factor Tn5397
+CDR20291_1778,essential,0,0.0,432,hypothetical protein
+CDR20291_1781,essential,0,0.0,339,hypothetical protein
+CDR20291_1782,essential,0,0.0,294,hypothetical protein
+CDR20291_1783,essential,0,0.0,159,hypothetical protein
+CDR20291_1784,essential,0,0.0,1227,putative endonuclease relaxase Tn1549--like
+CDR20291_1786,essential,0,0.0,1329,hypothetical protein
+CDR20291_1788,essential,1,0.000664894,1671,hypothetical protein
+CDR20291_1793,essential,2,0.001240695,1791,putative DNA topoisomerase
+CDR20291_1839,essential,0,0.0,288,putative ethanolamine/propanediol utilization protein
+CDR20291_1854,essential,0,0.0,681,SOS regulatory protein
+CDR20291_1859,essential,0,0.0,945,acetyl--coenzyme A carboxylase carboxyl transferase subunit alpha
+CDR20291_1860,essential,0,0.0,855,acetyl--coenzyme A carboxylase carboxyl transferase subunit beta
+CDR20291_1861,essential,0,0.0,1362,biotin carboxylase (acetyl--CoA carboxylase subunit A)
+CDR20291_1862,essential,0,0.0,453,biotin carboxyl carrier protein of acetyl--CoA carboxylase
+CDR20291_1906,essential,1,0.000992063,1119,transposase--like protein b
+CDR20291_1914A,essential,0,0.0,183,hypothetical protein
+CDR20291_1914B,essential,0,0.0,177,conserved hypothetical protein
+CDR20291_1920A,essential,0,0.0,135,conserved hypothetical protein
+CDR20291_1930,essential,0,0.0,372,putative phage regulatory protein
+CDR20291_1966,essential,0,0.0,1665,putative glutaminyl--tRNA synthetase
+CDR20291_2020,essential,1,0.00086881,1278,two--component sensor histidine kinase
+CDR20291_2029,essential,1,0.00118624,936,putative cations transporter
+CDR20291_2035,essential,1,0.001051525,10564,--hydroxy--3--methylbut--2--en--1--yl diphosphate synthase
+CDR20291_2037,essential,1,0.000961538,11551,--deoxy--d--xylulose 5--phosphate reductoisomerase
+CDR20291_2041,essential,0,0.0,780,putative phosphatidate cytidylyltransferase
+CDR20291_2042,essential,0,0.0,735,undecaprenyl pyrophosphate synthetase
+CDR20291_2044,essential,0,0.0,558,ribosome recycling factor
+CDR20291_2045,essential,0,0.0,705,uridylate kinase
+CDR20291_2046,essential,0,0.0,912,elongation factor Ts
+CDR20291_2047,essential,0,0.0,71430,S ribosomal protein S2
+CDR20291_2106,essential,0,0.0,237,putative oxidoreductase
+CDR20291_2144,essential,0,0.0,1398,asparaginyl--tRNA synthetase
+CDR20291_2193,essential,0,0.0,186,hypothetical protein
+CDR20291_2196,essential,1,0.001356852,818,integrase
+CDR20291_2197,essential,0,0.0,672,transposase
+CDR20291_2199,essential,0,0.0,201,cold shock protein
+CDR20291_2202,essential,0,0.0,696,ABC transporter
+CDR20291_2224,essential,1,0.000740741,1500,inosine--5'--monophosphate dehydrogenase
+CDR20291_2299A,essential,0,0.0,318,hypothetical protein
+CDR20291_2300,essential,0,0.0,270,conserved hypothetical protein
+CDR20291_2309,essential,0,0.0,546,PTS system
+CDR20291_2324,essential,0,0.0,2067,glycyl--tRNA synthetase beta chain
+CDR20291_2325,essential,0,0.0,879,glycyl--tRNA synthetase alpha chain
+CDR20291_2329,essential,1,0.001242236,894,GTP--binding protein
+CDR20291_2332,essential,0,0.0,462,putative metal--dependent hydrolase
+CDR20291_2339,essential,0,0.0,18030,S ribosomal protein S21
+CDR20291_2354,essential,2,0.001201923,1848,chaperone protein
+CDR20291_2355,essential,0,0.0,621,heat shock protein
+CDR20291_2366,essential,0,0.0,26730,S ribosomal protein S20
+CDR20291_2367,essential,0,0.0,993,putative DNA polymerase III
+CDR20291_2385,essential,1,0.000413223,2688,putative sensor histidine kinase
+CDR20291_2410,essential,0,0.0,2421,leucyl--tRNA synthetase
+CDR20291_2413,essential,0,0.0,690,nicotinate--nucleotide adenylyltransferase
+CDR20291_2443,essential,0,0.0,498,phosphopantetheine adenylyltransferase
+CDR20291_2460,essential,0,0.0,642,putative thiamine pyrophosphokinase
+CDR20291_2462,essential,0,0.0,921,putative ATP/GTP--binding protein
+CDR20291_2463,essential,0,0.0,738,probable short chain dehydrogenase
+CDR20291_2470,essential,0,0.0,930,methionyl--tRNA formyltransferase
+CDR20291_2472,essential,0,0.0,2526,putative primosomal protein N'
+CDR20291_2473,essential,0,0.0,1242,coenzyme A biosynthesis bifunctional protein
+CDR20291_2474,essential,0,0.0,267,DNA--directed RNA polymerase omega chain
+CDR20291_2475,essential,0,0.0,618,guanylate kinase
+CDR20291_2476,essential,0,0.0,882,uncharacterised protein
+CDR20291_2477,essential,0,0.0,831,diaminopimelate epimerase
+CDR20291_2493,essential,0,0.0,1002,tryptophanyl--tRNA synthetase
+CDR20291_2501,essential,0,0.0,1119,transposase--like protein b
+CDR20291_2502,essential,0,0.0,3108,isoleucyl--tRNA synthetase
+CDR20291_2506,essential,0,0.0,459,Cell division protein SepF
+CDR20291_2507,essential,0,0.0,705,putative alanine racemase
+CDR20291_2518,essential,0,0.0,1020,glycerol--3--phosphate dehydrogenase [NAD(P)+]
+CDR20291_2519,essential,0,0.0,615,putative membrane protein
+CDR20291_2526,essential,0,0.0,693,two--component response regulator
+CDR20291_2534,essential,1,0.000956938,1161,cell division protein
+CDR20291_2539,essential,0,0.0,1227,UDP--N--acetylglucosamine----N--acetylmuramyl--(penta peptide) pyrophosphoryl--undecaprenol N--acetylglucosamine transferase
+CDR20291_2541,essential,0,0.0,1356,UDP--N--acetylmuramoylalanine----D--glutamate ligase
+CDR20291_2542,essential,0,0.0,969,phospho--N--acetylmuramoyl--pentapeptide--transfera se
+CDR20291_2543,essential,0,0.0,1374,UDP--N--acetylmuramoyl--tripeptide----D--alanyl--D--ala nine ligase
+CDR20291_2552,essential,0,0.0,1455,putative UDP--N--acetylmuramoylalanyl--D--glutamate----2
+CDR20291_2564,essential,1,0.00094162,1179,putative acetyl--CoA acetyltransferase
+CDR20291_2569,essential,1,0.001197605,927,putative Calcium--chelating exported protein
+CDR20291_2571,essential,0,0.0,570,putative propanediol utilization protein
+CDR20291_2602,essential,1,0.00109529,1014,UDP--glucose 4--epimerase
+CDR20291_2603,essential,1,0.001175088,945,UTP----glucose--1--phosphate uridylyltransferase
+CDR20291_2628,essential,0,0.0,1788,putative aspartyl--tRNA synthetase
+CDR20291_2629,essential,0,0.0,1263,putative histidyl--tRNA synthetase
+CDR20291_2630,essential,0,0.0,1557,putative coproporphyrinogen III oxidase
+CDR20291_2632,essential,0,0.0,450,putative D--tyrosyl--tRNA protein
+CDR20291_2633,essential,2,0.001006036,2208,putative GTP pyrophosphokinase
+CDR20291_2657,essential,0,0.0,1914,capsular polysaccharide biosynthesis protein
+CDR20291_2658,essential,0,0.0,1092,putative capsular polysaccharide biosynthesis glycosyl transferase
+CDR20291_2659,essential,0,0.0,1344,putative UDP--glucose 6--dehydrogenase
+CDR20291_2660,essential,0,0.0,753,putative teichuronic acid biosynthesis glycosyl transferase
+CDR20291_2661,essential,0,0.0,909,putative beta--glycosyltransferase
+CDR20291_2662,essential,0,0.0,750,putative teichuronic acid biosynthesis glycosyl transferase
+CDR20291_2663,essential,1,0.000932836,1191,putative minor teichoic acid biosynthesis protein
+CDR20291_2664,essential,1,0.001322751,840,putative glycosyl transferase
+CDR20291_2665,essential,0,0.0,1158,putative polysaccharide polymerase
+CDR20291_2666,essential,0,0.0,723,putative polysaccharide biosynthesis protein
+CDR20291_2668,essential,1,0.000650618,1707,putative phosphomannomutase/phosphoglycerate mutase
+CDR20291_2669,essential,0,0.0,1560,putative transmembrane virulence factor MviN family protein
+CDR20291_2670,essential,0,0.0,1056,cell surface protein
+CDR20291_2671,essential,0,0.0,699,putative glycosyltransferase
+CDR20291_2681,essential,2,0.00094697,2346,preprotein translocase SecA subunit
+CDR20291_2682,essential,0,0.0,2277,cell surface protein (S--layer precursor protein)
+CDR20291_2688A,essential,0,0.0,144,conserved hypothetical protein
+CDR20291_2694,essential,1,0.001089325,1020,holliday junction DNA helicase
+CDR20291_2709A,essential,0,0.0,318,hypothetical protein
+CDR20291_2723A,essential,0,0.0,186,hypothetical protein
+CDR20291_2834,essential,0,0.0,1119,transposase--like protein b
+CDR20291_2961B,essential,0,0.0,138,hypothetical protein
+CDR20291_3004,essential,1,0.001317523,843,putative phage DNA--binding protein
+CDR20291_3005,essential,0,0.0,492,putative phage repressor
+CDR20291_3006,essential,0,0.0,771,putative phage protein
+CDR20291_3011,essential,0,0.0,456,SsrA--binding protein
+CDR20291_3024,essential,0,0.0,222,putative subunit of preprotein translocase
+CDR20291_3026,essential,1,0.000859107,1293,enolase
+CDR20291_3027,essential,0,0.0,15333,--bisphosphoglycerate--independent phosphoglycerate mutase
+CDR20291_3028,essential,0,0.0,744,triosephosphate isomerase
+CDR20291_3029,essential,0,0.0,1203,phosphoglycerate kinase
+CDR20291_3030,essential,0,0.0,1008,glyceraldehyde--3--phosphate dehydrogenase 2
+CDR20291_3081,essential,0,0.0,1119,putative amidohydrolase
+CDR20291_3084,essential,0,0.0,1002,aspartate--semialdehyde dehydrogenase
+CDR20291_3085,essential,1,0.00125,888,dihydrodipicolinate synthase
+CDR20291_3086,essential,1,0.001481481,750,dihydrodipicolinate reductase
+CDR20291_3087,essential,0,0.0,7175,--tetrahydropyridine--2
+CDR20291_3111,essential,1,0.000854701,1299,putative folylpolyglutamate synthase
+CDR20291_3114,essential,1,0.000416493,2667,valyl--tRNA synthetase
+CDR20291_3146,essential,0,0.0,1350,glucose--6--phosphate isomerase
+CDR20291_3161,essential,0,0.0,585,probable GTP--binding protein
+CDR20291_3162,essential,1,0.000468823,2370,ATP--dependent protease La
+CDR20291_3165,essential,1,0.000888099,1251,ATP--dependent Clp protease ATP--binding subunit
+CDR20291_3170,essential,0,0.0,2034,DNA ligase
+CDR20291_3187A,essential,0,0.0,138,autoinducer prepeptide
+CDR20291_3217,essential,0,0.0,9606,--phosphofructokinase
+CDR20291_3218,essential,1,0.000311236,3570,DNA polymerase III alpha subunit
+CDR20291_3219,essential,1,0.00117096,948,putative sporulation transcription regulator whiA
+CDR20291_3224,essential,0,0.0,954,UDP--N--acetylenolpyruvoylglucosamine reductase
+CDR20291_3261B,essential,0,0.0,120,conserved hypothetical protein
+CDR20291_3302,essential,0,0.0,381,holo--[acyl--carrier protein] synthase
+CDR20291_3303,essential,0,0.0,261,ATP synthase epsilon chain (partial)
+CDR20291_3304,essential,0,0.0,1395,ATP synthase beta chain
+CDR20291_3305,essential,0,0.0,843,ATP synthase subunit gamma
+CDR20291_3306,essential,0,0.0,1503,ATP synthase alpha chain
+CDR20291_3307,essential,0,0.0,546,ATP synthase subunit delta
+CDR20291_3308,essential,0,0.0,516,ATP synthase B chain
+CDR20291_3310,essential,0,0.0,705,ATP synthase A chain
+CDR20291_3311,essential,0,0.0,387,ATP synthase protein I
+CDR20291_3312,essential,0,0.0,228,putative ATP synthase protein
+CDR20291_3318,essential,0,0.0,1062,putative RNA--binding protein
+CDR20291_3320,essential,0,0.0,1065,peptide chain release factor 1
+CDR20291_3323,essential,0,0.0,20150,S ribosomal protein L31
+CDR20291_3333,essential,0,0.0,279,DNA--binding protein HU
+CDR20291_3335,essential,0,0.0,1614,stage V sporulation protein B
+CDR20291_3339,essential,0,0.0,561,peptidyl--tRNA hydrolase
+CDR20291_3351,essential,0,0.0,951,ribose--phosphate pyrophosphokinase
+CDR20291_3352,essential,1,0.000805153,1380,bifunctional protein [includes: UDP--N-- acetylglucosamine pyrophosphorylase and glucosamine--1--phosphate N--acetyltransferase]
+CDR20291_3355,essential,0,0.0,1353,UDP--N--acetylmuramate----L--alanine ligase
+CDR20291_3375,essential,2,0.001146132,1938,methionyl--tRNA synthetase
+CDR20291_3378,essential,1,0.000776398,1431,putative nicotinate phosphribosyltransferase
+CDR20291_3384,essential,1,0.00118624,936,putative DNA polymerase III
+CDR20291_3385,essential,0,0.0,705,putative thymidylate kinase
+CDR20291_3389,essential,0,0.0,1530,lysyl--tRNA synthetase
+CDR20291_3390,essential,0,0.0,480,transcription elongation factor grea
+CDR20291_3392,essential,0,0.0,771,Type III pantothenate kinase (Pantothenic acid kinase) (PanK--III)
+CDR20291_3397,essential,0,0.0,1389,putative ATPase
+CDR20291_3399,essential,0,0.0,807,glutamate racemase
+CDR20291_3403,essential,0,0.0,9214,--diphosphocytidyl--2--c--methyl--D--erythritol kinase
+CDR20291_3473A,essential,0,0.0,141,hypothetical protein
+CDR20291_3473B,essential,0,0.0,192,hypothetical protein
+CDR20291_3512,essential,1,0.001048218,1059,DNA replication protein DnaD/DnaB
+CDR20291_3513,essential,0,0.0,993,putative DNA replication protein
+CDR20291_3516,essential,0,0.0,1329,replicative DNA helicase
+CDR20291_3517,essential,0,0.0,45050,S ribosomal protein L9
+CDR20291_3518,essential,1,0.000556793,1995,putative RNA/single--stranded DNA exonuclease
+CDR20291_3519,essential,1,0.001197605,927,putative membrane protein
+CDR20291_3520,essential,0,0.0,321,uncharacterised protein
+CDR20291_3522,essential,0,0.0,435,single--strand binding protein
+CDR20291_3523,essential,0,0.0,27930,S ribosomal protein S6
+CDR20291_3525,essential,0,0.0,186,conserved hypothetical protein
+CDR20291_3526,essential,0,0.0,264,conserved hypothetical protein
+CDR20291_3535,essential,2,0.001171646,1896,glucose inhibited division protein A
+CDR20291_3540,essential,0,0.0,345,ribonuclease P protein component
+CDR20291_3541,essential,0,0.0,13550,S ribosomal protein L34
+CDR20291_3542,essential,0,0.0,1320,chromosomal replication initiator protein
+CDR20291_3543,essential,0,0.0,1209,DNA polymerase III
+CDR20291_3544,essential,0,0.0,207,putative RNA--binding mediating protein
+CDR20291_3545,essential,0,0.0,1116,DNA replication and repair protein
+CDR20291_3546,essential,0,0.0,1902,DNA gyrase subunit B
+CDR20291_3547,essential,0,0.0,1664,DNA gyrase subunit A ###
+CDR20291_0100,ambiguous,1,0.001567398,708,ABC transporter
+CDR20291_0370,ambiguous,2,0.001958864,1134,acyl--CoA dehydrogenase
+CDR20291_0646,ambiguous,1,0.001754386,633,methenyltetrahydrofolate cyclohydrolase
+CDR20291_0840,ambiguous,1,0.00154321,720,putative phosphoesterase
+CDR20291_0959,ambiguous,2,0.001984127,1119,transposase--like protein b
+CDR20291_0975,ambiguous,1,0.001949318,570,electron transport complex protein
+CDR20291_1323,ambiguous,1,0.002028398,547,putative ruberythrin
+CDR20291_1342,ambiguous,4,0.00162206,2739,putative two--component sensor histidine kinase
+CDR20291_1416,ambiguous,1,0.001567398,708,hypothetical protein
+CDR20291_1709,ambiguous,1,0.001730104,642,putative phosphoglycerate mutase
+CDR20291_1711,ambiguous,1,0.001706485,651,cytidylate kinase
+CDR20291_1770,ambiguous,2,0.001638002,1356,hypothetical protein
+CDR20291_1800,ambiguous,2,0.001657001,1341,putative conjugative transposon mobilization protein
+CDR20291_1836,ambiguous,1,0.001697793,654,putative ethanolamine/propanediol utilization protein
+CDR20291_1842,ambiguous,1,0.001529052,726,putative ethanolamine utilization/propanediol conserved hypothetical protein
+CDR20291_1852,ambiguous,1,0.001754386,633,putative membrane protein
+CDR20291_1870,ambiguous,1,0.001587302,699,ABC transporter
+CDR20291_2203,ambiguous,1,0.001517451,732,conserved hypothetical protein
+CDR20291_2353,ambiguous,2,0.001923077,1155,chaperone protein
+CDR20291_2359,ambiguous,2,0.001572327,1413,putative poly(A) polymerase
+CDR20291_2444,ambiguous,1,0.002,555,rna methyltransferase
+CDR20291_2461,ambiguous,1,0.001652893,672,ribulose--phosphate 3--epimerase
+CDR20291_2520,ambiguous,2,0.001675042,1326,putative GTP--binding protein
+CDR20291_2521,ambiguous,2,0.001657001,1341,putative fes--containing cyanobacterial--specific oxidoreductase
+CDR20291_2667,ambiguous,2,0.002068252,1074,putative mannose--1--phosphate guanylyltransferase
+CDR20291_2695,ambiguous,1,0.001841621,603,holliday junction DNA helicase
+CDR20291_2716,ambiguous,2,0.001986097,1118,transposase--like protein B
+CDR20291_2950,ambiguous,2,0.001984127,1119,transposase--like protein b
+CDR20291_3090,ambiguous,3,0.002031144,1641,exosporium glycoprotein
+CDR20291_3166,ambiguous,1,0.001897533,585,ATP--dependent Clp protease proteolytic subunit
+CDR20291_3223,ambiguous,1,0.00155521,714,putative phosphoesterase
+CDR20291_3472,ambiguous,1,0.001587302,699,putative abc transporter
+CDR20291_3478,ambiguous,2,0.001984127,1119,transposase--like protein b
