@@ -31,3 +31,23 @@ def test_oro_textbook_succ_e():
         genes_esperados, fitness_esperado = GOLDEN[seed]
         assert sorted(res["genes_minimos"]) == sorted(genes_esperados), (seed, res["genes_minimos"])
         assert res["fitness"] == fitness_esperado, (seed, res["fitness"])
+
+
+def test_oro_ga_encuentra_diseno_real_en_textbook():
+    """El GA encuentra un diseno real (fitness > linea_base > 0) en textbook anaerobio hacia EX_etoh_e.
+
+    k=2, generaciones=10, poblacion=20, semilla=1. Fija genes y fitness exactos como prueba de oro.
+    """
+    modelo = load_model("textbook")
+    cfg = me.configurar_ambiente(modelo, "anaerobio")
+    me._detectar_gen_biomasa(cfg)
+    cfg.reactions.get_by_id("EX_etoh_e").bounds = (0, 1000.0)
+
+    rng = random.Random(1)
+    res = me.buscar_diseno(cfg.copy(), "EX_etoh_e", 2, 10, 20, rng)
+
+    assert res["fitness"] > res["linea_base"]
+    assert res["fitness"] > 0.0
+    assert res["linea_base"] > 0.0
+    assert sorted(res["genes_minimos"]) == ["b0767", "b3732"], res["genes_minimos"]
+    assert res["fitness"] == 15.348481, res["fitness"]

@@ -1,0 +1,1096 @@
+[
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": null,
+    "escenario_medio": "icn900 / cdmm_like (sin curacion)",
+    "disenos": [
+      {
+        "genes": [
+          "('CD630_10110',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_10110',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_31700',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_31700',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_33940',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_33940',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_01080',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_01080',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_24310',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_24310',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_29550',)",
+          "('CD630_29561',)",
+          "('CD630_29590',)",
+          "('CD630_29580',)",
+          "('CD630_29540',)",
+          "('CD630_34670',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_29550',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_33170',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_33170',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_01790',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_01790',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_34670',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_34670',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_20270',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_20270',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_0769',)",
+          "('CD630_33170',)"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_0769',)' no existe en el modelo.\")"
+      }
+    ],
+    "disenos_evaluados": 11,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.3636,
+    "tiempo_s": 51.9118,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": null,
+    "escenario_medio": "icn900 / cdmm_like (sin curacion)",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 5.527,
+    "estado_notas": "no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados)"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": null,
+    "escenario_medio": "icn900 / cdmm_like (sin curacion)",
+    "disenos": [
+      {
+        "genes": [
+          "CD630_34670"
+        ],
+        "produccion": 4.196106,
+        "mejora": 4.196106,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_23350"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_12230"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_11750"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_21640"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 5,
+    "tasa_mayor_base": 20.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 4.196106,
+    "reproducibilidad": 0.2,
+    "tiempo_s": 20.7322,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": "amid_irreversible",
+    "escenario_medio": "icn900 / cdmm_like (amid_irreversible)",
+    "disenos": [
+      {
+        "genes": [
+          "('CD630_10110',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_10110',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_31700',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_31700',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_01080',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_01080',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_24310',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_24310',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_29550',)",
+          "('CD630_29561',)",
+          "('CD630_29590',)",
+          "('CD630_29580',)",
+          "('CD630_29540',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_29550',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_33170',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_33170',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_01790',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_01790',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_33940',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_33940',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_34670',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_34670',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_20270',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_20270',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_0769',)",
+          "('CD630_33170',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -14.743164,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_0769',)' no existe en el modelo.\")"
+      }
+    ],
+    "disenos_evaluados": 11,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.2727,
+    "tiempo_s": 50.0912,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": "amid_irreversible",
+    "escenario_medio": "icn900 / cdmm_like (amid_irreversible)",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 7.0238,
+    "estado_notas": "no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados)"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "cdmm_like",
+    "curacion": "amid_irreversible",
+    "escenario_medio": "icn900 / cdmm_like (amid_irreversible)",
+    "disenos": [
+      {
+        "genes": [
+          "CD630_34670"
+        ],
+        "produccion": 49.48322,
+        "mejora": 34.740056,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_01160"
+        ],
+        "produccion": 14.743165,
+        "mejora": 1e-06,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_19170"
+        ],
+        "produccion": 13.282276,
+        "mejora": -1.460888,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_21640"
+        ],
+        "produccion": 15.642183,
+        "mejora": 0.899019,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_11750"
+        ],
+        "produccion": 9.398877,
+        "mejora": -5.344287,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_20270"
+        ],
+        "produccion": 15.214345,
+        "mejora": 0.471181,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 6,
+    "tasa_mayor_base": 66.67,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 49.48322,
+    "reproducibilidad": 0.1667,
+    "tiempo_s": 27.619,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": null,
+    "escenario_medio": "icn900 / mdm (sin curacion)",
+    "disenos": [
+      {
+        "genes": [
+          "('CD630_10110',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_10110',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03990',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03990',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03950',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03950',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_14470',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_14470',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_12230',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_12230',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_36640',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_36640',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_19170',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_19170',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_19930',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_19930',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_29560',)",
+          "('CD630_29550',)",
+          "('CD630_29540',)",
+          "('CD630_29580',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_29560',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03940',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03940',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03980',)",
+          "('CD630_03960',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03980',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_20270',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_20270',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_33940',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_33940',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_23350',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_23350',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_34670',)",
+          "('CD630_29590',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_34670',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03980',)",
+          "('CD630_03970',)",
+          "('CD630_03960',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03980',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_05800', 'CD630_20140')"
+        ],
+        "produccion": 0.0,
+        "mejora": -3.834848,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_05800', 'CD630_20140')' no existe en el modelo.\")"
+      }
+    ],
+    "disenos_evaluados": 17,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.2941,
+    "tiempo_s": 64.9629,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": null,
+    "escenario_medio": "icn900 / mdm (sin curacion)",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 6.385,
+    "estado_notas": "no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados)"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": null,
+    "escenario_medio": "icn900 / mdm (sin curacion)",
+    "disenos": [
+      {
+        "genes": [
+          "CD630_01120"
+        ],
+        "produccion": 4.634044,
+        "mejora": 0.799196,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_03980"
+        ],
+        "produccion": 4.814433,
+        "mejora": 0.979585,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_29540"
+        ],
+        "produccion": 16.796791,
+        "mejora": 12.961943,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_33940"
+        ],
+        "produccion": 5.082171,
+        "mejora": 1.247323,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_05800"
+        ],
+        "produccion": 4.367706,
+        "mejora": 0.532858,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_29590"
+        ],
+        "produccion": 16.796791,
+        "mejora": 12.961943,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 6,
+    "tasa_mayor_base": 100.0,
+    "dep_reversibilidad": 0.1667,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 16.796791,
+    "reproducibilidad": 0.1667,
+    "tiempo_s": 26.1666,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "cameo",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": "amid_irreversible",
+    "escenario_medio": "icn900 / mdm (amid_irreversible)",
+    "disenos": [
+      {
+        "genes": [
+          "('CD630_10110',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_10110',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03990',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03990',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03950',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03950',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_14470',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_14470',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_12230',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_12230',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_36640',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_36640',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_19170',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_19170',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_19930',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_19930',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_29560',)",
+          "('CD630_29550',)",
+          "('CD630_29540',)",
+          "('CD630_29580',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_29560',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03940',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03940',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03980',)",
+          "('CD630_03960',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03980',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_20270',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_20270',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_33940',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_33940',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_23350',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_23350',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_34670',)",
+          "('CD630_29590',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_34670',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_03980',)",
+          "('CD630_03970',)",
+          "('CD630_03960',)"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_03980',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('CD630_05800', 'CD630_20140')"
+        ],
+        "produccion": 0.0,
+        "mejora": -7.013636,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('CD630_05800', 'CD630_20140')' no existe en el modelo.\")"
+      }
+    ],
+    "disenos_evaluados": 17,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.2941,
+    "tiempo_s": 55.7901,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": "amid_irreversible",
+    "escenario_medio": "icn900 / mdm (amid_irreversible)",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 5.2668,
+    "estado_notas": "no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados)"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "icn900",
+    "medio": "mdm",
+    "curacion": "amid_irreversible",
+    "escenario_medio": "icn900 / mdm (amid_irreversible)",
+    "disenos": [
+      {
+        "genes": [
+          "CD630_01120"
+        ],
+        "produccion": 7.444402,
+        "mejora": 0.430766,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_03980"
+        ],
+        "produccion": 7.154639,
+        "mejora": 0.141003,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_29540"
+        ],
+        "produccion": 24.717674,
+        "mejora": 17.704038,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_33940"
+        ],
+        "produccion": 8.716279,
+        "mejora": 1.702643,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_05800"
+        ],
+        "produccion": 7.741007,
+        "mejora": 0.727371,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "CD630_29590"
+        ],
+        "produccion": 24.717674,
+        "mejora": 17.704038,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 6,
+    "tasa_mayor_base": 100.0,
+    "dep_reversibilidad": 0.1667,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 24.717674,
+    "reproducibilidad": 0.1667,
+    "tiempo_s": 24.1269,
+    "estado_notas": ""
+  }
+]

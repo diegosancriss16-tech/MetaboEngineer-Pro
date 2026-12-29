@@ -1,0 +1,776 @@
+[
+  {
+    "herramienta": "cameo",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 6.4106,
+    "estado_notas": "no se pudo comparar (OptGene no encontro knockouts validos en k<=4)"
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "gltA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'gltA' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "acnB",
+          "acnA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'acnB' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "gdhA",
+          "gltB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'gdhA' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "gdhA",
+          "gltD"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'gdhA' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "icd"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'icd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "ppc"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'ppc' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "tktB",
+          "tktA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'tktB' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpC"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpD"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpG"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpH"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpF"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpE"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceE",
+          "atpB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpC"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpD"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpG"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpH"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpF"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpE"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "aceF",
+          "atpB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'aceF' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpC"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpD"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpG"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpH"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpF"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpE"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "lpd",
+          "atpB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'lpd' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "puuA",
+          "glnA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'puuA' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "amtB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "rpiA",
+          "rpiB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'rpiA' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "pitB",
+          "pitA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'pitB' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "adhE",
+          "mhpF"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'adhE' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "aqpZ"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpC"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpD"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpG"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpA"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpH"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpF"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpE"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "G_s0001",
+          "atpB"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'G_s0001' no existe en el modelo.\")"
+      }
+    ],
+    "disenos_evaluados": 45,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.0,
+    "tiempo_s": 3.8429,
+    "estado_notas": "45 disenos evaluados con FVA-minimo garantizado = 0.0 bajo el juez unico"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "b0729"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2296"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3870"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3734"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b4154"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3925"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b4153"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0979"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2458"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2286"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0728"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1524"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0724"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3236"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1241"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0351"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1761"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 17,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.1176,
+    "tiempo_s": 21.0296,
+    "estado_notas": ""
+  }
+]
