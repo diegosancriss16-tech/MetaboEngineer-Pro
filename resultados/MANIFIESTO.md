@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-28 23:49:21
+Generado: 2026-12-29 13:03:14
 
 ## Archivos rastreados
 
@@ -32,7 +32,9 @@ Generado: 2026-12-28 23:49:21
 | resultados/kj060/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/kj060/literatura_run5.log | 4a50bb6ccf22998f14c31b49ef7ca52a8a15ba6690cbe0ac1509e4646ed0ea54 | 10502 |
 | resultados/validacion_tnseq/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
+| resultados/validacion_tnseq/validacion_tnseq_iCN900.json | 6e29c6b0cee64729bb2f53d2d2cbbbdf3e882d9bcc1a462f90be80e7c23b135f | 5934 |
+| resultados/validacion_tnseq/validacion_tnseq_iCN900.md | 7a346890976d39c91837249e23a301f37fb7c43ca6f94b5225c41b4e5b11a1aa | 3996 |
 | modelos/iCN900.xml | fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f | 5677058 |
 | modelos/iML1515.xml | 9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28 | 11412293 |
 
-Total: 28 archivos rastreados.
+Total: 30 archivos rastreados.

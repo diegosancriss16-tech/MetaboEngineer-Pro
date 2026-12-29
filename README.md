@@ -1,13 +1,13 @@
 > **Required Notice:** Copyright Diego San Miguel Crisantos (https://github.com/diegosancriss16-tech/MetaboEngineer-Pro)
 
-# 🧬 MetaboEngineer Pro (v0.3.0)
+# 🧬 MetaboEngineer Pro (v0.3.1)
 
 > Suite integral de ingeniería metabólica y biología sintética para el diseño racional de cepas microbianas. 100% source-available (uso académico) y auditable.
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![License: PolyForm Noncommercial](https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue.svg)](https://polyformproject.org/licenses/noncommercial/1.0.0/)
 [![Status](https://img.shields.io/badge/Status-Beta-orange.svg)]()
-[![Version](https://img.shields.io/badge/Version-v0.3.0-brightgreen.svg)]()
+[![Version](https://img.shields.io/badge/Version-v0.3.1-brightgreen.svg)]()
 [![COBRApy](https://img.shields.io/badge/COBRApy-%E2%89%A50.29-blue.svg)](https://opencobra.github.io/cobrapy/)
 [![eQuilibrator](https://img.shields.io/badge/eQuilibrator-%E2%89%A50.4-purple.svg)](https://equilibrator.weizmann.ac.il/)
 [![Tests](https://github.com/diegosancriss16-tech/MetaboEngineer-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/diegosancriss16-tech/MetaboEngineer-Pro/actions/workflows/tests.yml)
@@ -21,6 +21,7 @@
 - [Características](#-características)
 - [Metodología Híbrida y Acoplamiento](#-metodología-híbrida-y-acoplamiento)
 - [Validación Biológica y Universalidad](#-validación-biológica-y-universalidad)
+- [⚖️ Comparación con otras herramientas (cameo y StrainDesign)](#-comparación-con-otras-herramientas-cameo-y-strainsdesign)
 - [Robustez Adversaria y Seguridad de Datos](#-robustez-adversaria-y-seguridad-de-datos)
 - [Resultados del GA (Epistasis y Óptimos Globales)](#-resultados-del-ga-epistasis-y-óptimos-globales)
 - [Comparación con la cepa KJ060 (in silico)](#-comparación-con-la-cepa-kj060-in-silico)
@@ -66,6 +67,45 @@ Para validar el motor de esencialidad, comparamos `single_gene_deletion` contra 
 | **M9 glucosa (mínimo)** | 1,323 | 0.4348 | 0.7273 | 0.5442 | 0.8987 |
 
 🔗 Fuente: [`resultados/keio/validacion_keio.txt`](resultados/keio/validacion_keio.txt) — TP 80, FN 30, FP 104, TN 1109
+
+### 🦠 C. difficile (iCN900) vs Tn-seq (Dembek et al. 2015)
+
+Validación de esencialidad cruzando iCN900 con la lista positiva de esenciales de *C. difficile* R20291 (Dembek et al. 2015): 402 esenciales + 33 ambiguos (435 genes únicos tras normalizar variantes de locus 1914A/B y 3473A/B). De estos, **23 genes esenciales** se mapearon a iCN900 (3 por ortología del PDF de Dembek et al., 20 por nombre enzimático único contra iCN900.xml; 3 genes ambiguos reportados aparte y excluidos del recall).
+
+El CSV de Dembek et al. (2015) es una **lista positiva**, no el genoma completo de R20291 (~3.800 genes): un gen ausente del CSV no se interpreta como no-esencial. Asumir que los genes ausentes son "no esenciales" introduciría falsos negativos y falsos positivos artificiales, por lo que **no es interpretable una matriz de confusión binaria / MCC sobre los 900 genes de iCN900** y solo se reporta el **recall (sensibilidad)** sobre los esenciales experimentales mapeados, que es la métrica válida con los datos disponibles.
+
+| Medio | N (esenciales mapeados) | TP | FN | Recall | IC 95 % (bootstrap 1.000) |
+|---|---|---|---|---|---|
+| cdmm_like (primario) | 23 | 5 | 18 | 0.2174 | [0.0435, 0.3913] |
+| aminoacidos (sensibilidad) | 23 | 7 | 16 | 0.3043 | [0.1304, 0.4783] |
+
+**Falsos negativos:** varios esenciales mapeados predichos no esenciales son aminoacil-tRNA sintetasas (SERTRS, CYSTRS, ADK1/DADK, THRTRS, TYRTRS, ASNTRS, LEUTRS, FMETTRS, TRPTRS, VALTRS, METTRS, entre otras) ausentes o no esenciales en la reconstrucción iCN900, lo que explica el recall modesto. Listado completo de falsos negativos y detalles de mapeo: [`resultados/validacion_tnseq/validacion_tnseq_iCN900.md`](resultados/validacion_tnseq/validacion_tnseq_iCN900.md).
+
+🔗 Fuente: [`resultados/validacion_tnseq/validacion_tnseq_iCN900.md`](resultados/validacion_tnseq/validacion_tnseq_iCN900.md)
+
+## ⚖️ Comparación con otras herramientas (cameo y StrainDesign)
+
+Comparación de MetaboEngineer-Pro frente a **cameo** y **StrainDesign** bajo el juez único de **FVA-mínimo** (producción mínima garantizada al 100 % del crecimiento máximo). cameo y StrainDesign optimizan la producción máxima en el óptimo de crecimiento (juicio optimista), que puede colapsar a 0,0 cuando se exige flujo mínimo garantizado.
+
+### iCN900 / cdmm_like (acetato, sin curación)
+
+| Herramienta | Diseños evaluados | Tasa > base | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
+|---|---|---|---|---|---|
+| cameo | 0 | 0.0 | 0.0 | 0.0 | 0 soluciones (OptGene no encontró KOs válidos en k≤4) |
+| StrainDesign | 0 | 0.0 | 0.0 | 0.0 | No encontró soluciones en k≤3 con GLPK |
+| MetaboEngineer-Pro | 17 | 41.18 % | 14.743165 | 58.3673 | FVA-mínimo garantizado |
+
+### iML1515 / anaerobio (succinato)
+
+| Herramienta | Diseños evaluados | Tasa > base | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
+|---|---|---|---|---|---|
+| cameo | 0 | 0.0 | 0.0 | 0.0 | 0 soluciones (OptGene no encontró KOs válidos en k≤4) |
+| StrainDesign | 44 | 0.0 | 0.0 | 83.6131 | Óptimos en crecimiento que caen a 0,0 bajo FVA-mínimo |
+| MetaboEngineer-Pro | 10 | 50.0 % | 1.556154 | 153.5149 | FVA-mínimo garantizado |
+
+**¿Por qué los 44 diseños de StrainDesign en iML1515 dan 0,0 bajo FVA-mínimo?** StrainDesign optimiza la producción máxima suponiendo crecimiento óptimo (optimista): un diseño puede render alto succinato si la célula crece al máximo, pero no garantiza producción cuando el flujo se reduce al mínimo compatible con ese crecimiento. El juez de MetaboEngineer-Pro exige producción mínima garantizada (FVA-mínimo) al 100 % de μ máx.; bajo ese criterio los 44 diseños de StrainDesign colapsan a 0,0. Los 10 diseños de MetaboEngineer-Pro sí mantienen producción por encima de la línea base bajo FVA-mínimo (mejor: 1.556154 mmol/gDW/h; 50 % superan la base WT).
+
+🔗 Fuentes: [`resultados/comparacion_herramientas/`](resultados/comparacion_herramientas/) — runs `comparacion_20261228_233815.md`, `comparacion_20261228_234913.md` y restantes en la carpeta.
 
 ## 🧫 C. difficile (iCN900): Producción y costo de crecimiento
 
@@ -256,7 +296,7 @@ Margen de viabilidad: el núcleo de 4 genes tiene μ = 0.1071 (2.14× sobre el u
   author  = {San Miguel Crisantos, Diego},
   title   = {MetaboEngineer Pro: A Suite for Metabolic Engineering and Synthetic Biology},
   year    = {2025},
-  version = {v0.3.0},
+  version = {v0.3.1},
   url     = {https://github.com/diegosancriss16-tech/MetaboEngineer-Pro}
 }
 ```
