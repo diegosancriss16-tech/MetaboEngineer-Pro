@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-28 16:41:56
+Generado: 2026-12-28 23:49:21
 
 ## Archivos rastreados
 
@@ -15,16 +15,14 @@ Generado: 2026-12-28 16:41:56
 | resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.json | 07ad86d9d8e12a4e77b48beb49cdc581de011aaa9af3e9f78e843b16bcc2db6c | 358136 |
 | resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md | d366e0221d4971b1aa75739813c1cb6c0aa4bce8e0ce1396bcc94035a1daa00c | 1597 |
 | resultados/comparacion_herramientas/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
-| resultados/comparacion_herramientas/comparacion_20261228_163244.json | 65f88699dca990976c232cb32918c8e0b55dcf3cd1c7540fd74b0dafbeb40eb1 | 10379 |
-| resultados/comparacion_herramientas/comparacion_20261228_163244.md | 249fd17c22d18817d8a8d3d66e51d2ea011eb143416c342cc4f0a8088172084f | 352 |
-| resultados/comparacion_herramientas/comparacion_20261228_163707.json | 0bddc00521098cb48f9da6a28e6ff48ab0f7526f8ac8868c270fad14314d073e | 5112 |
-| resultados/comparacion_herramientas/comparacion_20261228_163707.md | eaea249394b564b1b5902b820367e18781dbf3215b1f6d22ac3e3f0f6f669eaf | 846 |
-| resultados/comparacion_herramientas/comparacion_20261228_163817.json | a11d8a6c84c5a56dbdb495cbbe35eb932c9ab123ab0dd6c39fd26904d9c5646b | 1054 |
-| resultados/comparacion_herramientas/comparacion_20261228_163817.md | 550b9e08ca78e045e7b0f620689a691743c4dd957fa7f88d104e78b352167fdf | 337 |
-| resultados/comparacion_herramientas/comparacion_20261228_164029.json | cd80df506b2acc0b91884251e8632db03dbf0cee56733c9a63645ec62e230f01 | 5112 |
-| resultados/comparacion_herramientas/comparacion_20261228_164029.md | d794faf7aace31083c6cbb2d44339e08744af21f796decb9c343f09d5d0e7c28 | 846 |
-| resultados/comparacion_herramientas/comparacion_20261228_164155.json | 5ee30a4f41b0c414c1ef9879ae5c0ce02471295d4465c99c99c0f8135e6142fe | 17163 |
-| resultados/comparacion_herramientas/comparacion_20261228_164155.md | 26dd717abd62b8d070060a3e8b2e768edae7f95289237ff70fcd73c14fcbf453 | 899 |
+| resultados/comparacion_herramientas/comparacion_20261228_233427.json | ca727c3fea8e37ae922457e53fac6f1b9fe9cec470433dcf13f91e9bb0cdc045 | 21915 |
+| resultados/comparacion_herramientas/comparacion_20261228_233427.md | 0314117f03d98c0985915884b32ae02714bae52e244d0ae7268ae72213e814c2 | 1408 |
+| resultados/comparacion_herramientas/comparacion_20261228_233815.json | 69185ceae6156d4a0dd46e2a22e54c1b732a7108b29b1710c60404c287b9930a | 16623 |
+| resultados/comparacion_herramientas/comparacion_20261228_233815.md | 63296c9eb06de7131fd3b6bfe1e24d88fd04a24a0c4d9c093a49f4e1a9b02aed | 503 |
+| resultados/comparacion_herramientas/comparacion_20261228_234632.json | b864ceb51de0a01c3a0e5346d9b57a6eb0a5d825d4fd75129fb8512bdeccceb0 | 22413 |
+| resultados/comparacion_herramientas/comparacion_20261228_234632.md | 672c0c3a57efe8f7631ea9f621a601c0178e476e1e4f5a505469f0b914073cfd | 1906 |
+| resultados/comparacion_herramientas/comparacion_20261228_234913.json | 8bac779aa556f8f1709f92ac89c383ea76b8b342502c6a35fb3d11fb40976e00 | 26178 |
+| resultados/comparacion_herramientas/comparacion_20261228_234913.md | d154d562ed9cb480ab82bcb796bf140d4cb5aec41b049ffbf092ffd1444a19f3 | 2278 |
 | resultados/ecoli/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.json | da2ec6128e8e21deaadeea163b12e0cc136f948cca755414b1a3c2a717347a75 | 74950 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.md | 964d86582def0e3259848c37d7636f10689b741f58618e53b6029d3d1f54213d | 10431 |
@@ -37,4 +35,4 @@ Generado: 2026-12-28 16:41:56
 | modelos/iCN900.xml | fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f | 5677058 |
 | modelos/iML1515.xml | 9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28 | 11412293 |
 
-Total: 30 archivos rastreados.
+Total: 28 archivos rastreados.

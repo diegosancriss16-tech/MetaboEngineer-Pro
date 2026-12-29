@@ -369,9 +369,15 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                     except Exception:
                         runs_cameo.append([])
             t_cameo = time.time() - t0
+            if c_mensaje:
+                estado_cameo = c_mensaje
+            elif not any(runs_cameo):
+                estado_cameo = "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
+            else:
+                estado_cameo = ""
             resultados.append(_fila("cameo", nombre, medio, cur, runs_cameo, t_cameo,
                                     modelo, cfg["producto"], biomasa, mu_min, lb,
-                                    estado_notas=c_mensaje or ""))
+                                    estado_notas=estado_cameo))
             print("[Herramienta 4/4: cameo OptGene] OK", flush=True)
 
             # StrainDesign compute_strain_designs
@@ -381,9 +387,15 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 disenos_sd, estado_sd, mensaje_sd = _ejecutar_straindesign(
                     modelo_path, cfg["producto"], biomasa, k_exact)
             t_sd = time.time() - t0
+            if mensaje_sd:
+                estado_sd_nota = mensaje_sd
+            elif disenos_sd:
+                estado_sd_nota = f"{len(disenos_sd)} disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
+            else:
+                estado_sd_nota = "StrainDesign no encontro soluciones en k<=3 con GLPK"
             res_sd = _fila("StrainDesign", nombre, medio, cur, [disenos_sd], t_sd,
                            modelo, cfg["producto"], biomasa, mu_min, lb,
-                           estado_notas=mensaje_sd or "")
+                           estado_notas=estado_sd_nota)
             if estado_sd:
                 res_sd["estado"] = estado_sd
                 res_sd["mensaje"] = mensaje_sd
