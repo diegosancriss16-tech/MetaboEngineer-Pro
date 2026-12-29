@@ -1,5 +1,5 @@
 {
-  "timestamp": "20261229_125317",
+  "timestamp": "20261229_132559",
   "modelo": "C:\\Users\\sacri\\Desktop\\MetaboEngineer-Pro\\modelos\\iCN900.xml",
   "notas_metodologicas": {
     "csv_lista_positiva": true,
@@ -68,7 +68,8 @@
       "reacciones": [
         "SERTRS",
         "SERTRS2"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_00150",
@@ -78,7 +79,8 @@
         "ADA",
         "CSND",
         "DADA"
-      ]
+      ],
+      "categoria": "efecto_medio_o_mapeo"
     },
     {
       "gen": "CD630_00520",
@@ -86,7 +88,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "CYSTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_00910",
@@ -95,7 +98,8 @@
       "reacciones": [
         "ADK1",
         "DADK"
-      ]
+      ],
+      "categoria": "redundancia_isoenzimas_o_ruta_alternativa"
     },
     {
       "gen": "CD630_05560",
@@ -103,7 +107,8 @@
       "metodo_mapeo": "pdf_ortologo",
       "reacciones": [
         "XYLI2"
-      ]
+      ],
+      "categoria": "efecto_medio_o_mapeo"
     },
     {
       "gen": "CD630_05740",
@@ -111,7 +116,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "THRTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_07180",
@@ -119,7 +125,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "FTHFLi"
-      ]
+      ],
+      "categoria": "efecto_medio_o_mapeo"
     },
     {
       "gen": "CD630_14500",
@@ -128,7 +135,8 @@
       "reacciones": [
         "DHPS2",
         "DHPS2_2"
-      ]
+      ],
+      "categoria": "redundancia_isoenzimas_o_ruta_alternativa"
     },
     {
       "gen": "CD630_15210",
@@ -136,7 +144,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "TYRTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_22450",
@@ -144,7 +153,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "ASNTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_25210",
@@ -152,7 +162,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "LEUTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_25840",
@@ -160,7 +171,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "FMETTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_26100",
@@ -168,7 +180,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "TRPTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_31700",
@@ -176,7 +189,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "ENO"
-      ]
+      ],
+      "categoria": "redundancia_isoenzimas_o_ruta_alternativa"
     },
     {
       "gen": "CD630_31730",
@@ -184,7 +198,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "PGK"
-      ]
+      ],
+      "categoria": "redundancia_isoenzimas_o_ruta_alternativa"
     },
     {
       "gen": "CD630_32560",
@@ -192,7 +207,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "VALTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     },
     {
       "gen": "CD630_32850",
@@ -201,7 +217,8 @@
       "reacciones": [
         "PGI",
         "PGI1c"
-      ]
+      ],
+      "categoria": "redundancia_isoenzimas_o_ruta_alternativa"
     },
     {
       "gen": "CD630_35400",
@@ -209,7 +226,8 @@
       "metodo_mapeo": "nombre_enzima_unico",
       "reacciones": [
         "METTRS"
-      ]
+      ],
+      "categoria": "limitacion_modelo_trnA_o_biomasa"
     }
   ],
   "nota_mcc": "No se reporta MCC/specificidad binaria sobre los 900 genes de iCN900: el CSV de Dembek et al. (2015) solo contiene esenciales y ambiguos (lista positiva), no el genoma completo. Tratar a los ausentes como no-esenciales crearia falsos negativos/positivos artificiales."

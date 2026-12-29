@@ -120,7 +120,7 @@ def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     registro["valido"] = mejora > 1e-9
     try:
         r = me.analisis_reversibilidad(modelo, producto, biomasa, list(genes), mu_min=mu_min)
-        registro["rev_artefacto"] = bool(r.get("artefacto_probable", False))
+        registro["rev_artefacto"] = bool(r.get("artefacto_probable", False) or r.get("dependiente", False))
         registro["rev_dependiente"] = bool(r.get("dependiente", False))
     except Exception:  # pragma: no cover - defensa del analisis de reversibilidad
         pass
@@ -154,15 +154,20 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
     frac_rev = 0.0
     mejor = 0.0
     reprod = 0.0
+    vistos = set()
     for run in runs:
         for genes in (run or []):
             if genes:
+                clave = frozenset(str(g) for g in genes)
+                if clave in vistos:
+                    continue
+                vistos.add(clave)
                 evaluados.append(evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb))
     n = len(evaluados)
     if n:
         tasa = 100.0 * sum(1 for e in evaluados if e["valido"]) / n
         mejor = max(e["produccion"] for e in evaluados)
-        frac_rev = sum(1 for e in evaluados if e["rev_artefacto"]) / n
+        frac_rev = sum(1 for e in evaluados if e["rev_artefacto"] or e["rev_dependiente"]) / n
     medio_disp = medio if medio is not None else "anaerobio"
     if escenario == "icn900":
         escenario_medio = f"{escenario} / {medio_disp} ({'sin curacion' if not curacion else curacion})"

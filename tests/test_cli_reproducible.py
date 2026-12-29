@@ -34,6 +34,7 @@ def test_cli_parejas_completas_sin_nameerror(monkeypatch, capsys):
     monkeypatch.setattr(cli_experto, "cargar_modelo_universal", lambda m: __import__("cobra").io.load_model("textbook"))
     import subprocess, sys
     r = subprocess.run([sys.executable, "cli_experto.py", "-m", "textbook", "-q", "EX_succ_e", "--parejas-completas"], capture_output=True, text=True)
+    assert r.returncode == 0
     assert "NameError" not in (r.stdout + r.stderr)
 
 

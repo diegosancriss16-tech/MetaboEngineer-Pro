@@ -12,7 +12,7 @@
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
     "tiempo_s": 0.0,
-    "estado_notas": ""
+    "estado_notas": "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
   },
   {
     "herramienta": "StrainDesign",
@@ -485,34 +485,46 @@
       },
       {
         "genes": [
-          "cdsA"
+          "tktB",
+          "tktA"
         ],
         "produccion": 0.0,
         "mejora": -0.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'cdsA' no existe en el modelo.\")"
+        "error": "ValueError(\"El gen 'tktB' no existe en el modelo.\")"
       },
       {
         "genes": [
-          "tmk"
+          "proC"
         ],
         "produccion": 0.0,
         "mejora": -0.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'tmk' no existe en el modelo.\")"
+        "error": "ValueError(\"El gen 'proC' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "thyA"
+        ],
+        "produccion": 0.0,
+        "mejora": -0.052562,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen 'thyA' no existe en el modelo.\")"
       }
     ],
-    "disenos_evaluados": 44,
+    "disenos_evaluados": 45,
     "tasa_mayor_base": 0.0,
     "frac_rev_artefacto": 0.0,
     "mejor_produccion": 0.0,
     "reproducibilidad": 0.0,
-    "tiempo_s": 83.6131,
-    "estado_notas": ""
+    "tiempo_s": 84.968,
+    "estado_notas": "45 disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
   },
   {
     "herramienta": "MetaboEngineer-Pro",
@@ -539,7 +551,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -550,7 +562,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -561,7 +573,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -583,7 +595,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
         "error": null
       },
@@ -616,28 +628,17 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": false,
+        "rev_artefacto": true,
         "rev_dependiente": true,
-        "error": null
-      },
-      {
-        "genes": [
-          "b1518"
-        ],
-        "produccion": 0.052562,
-        "mejora": 0.0,
-        "valido": false,
-        "rev_artefacto": false,
-        "rev_dependiente": false,
         "error": null
       }
     ],
-    "disenos_evaluados": 10,
-    "tasa_mayor_base": 50.0,
-    "frac_rev_artefacto": 0.0,
+    "disenos_evaluados": 9,
+    "tasa_mayor_base": 55.56,
+    "frac_rev_artefacto": 0.5556,
     "mejor_produccion": 1.556154,
     "reproducibilidad": 0.1111,
-    "tiempo_s": 134.1183,
+    "tiempo_s": 235.4778,
     "estado_notas": ""
   }
 ]

@@ -1,12 +1,12 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """Validacion experimental de esencialidad de iCN900.xml vs Tn-seq de C. difficile (Dembek et al. 2015).
 
-Notas metodológicas sobre los datos de entrada:
+Notas metodolÃ³gicas sobre los datos de entrada:
 - data/dembek_2015_essential_r20291.csv contiene una LISTA POSITIVA de genes:
   404 esenciales y 33 ambiguos de C. difficile R20291 (Dembek et al. 2015). NO
   contiene el listado completo de genes no esenciales del genoma (~3.800 genes).
   Por tanto, un gen ausente del CSV NO es evidencia de no-esencialidad y no puede
-  usarse como negativo en una matriz de confusión binaria sobre el genoma completo.
+  usarse como negativo en una matriz de confusiÃ³n binaria sobre el genoma completo.
 - data/dembek_2015_ortologos_630.pdf contiene solo un subconjunto de ortologos
   (genes con cambio de fitness logFC < -2). Mapear solo por este PDF deja fuera la
   mayoria de los 404 genes esenciales del CSV (solo 5 coinciden con iCN900).
@@ -23,8 +23,8 @@ Estrategia de mapeo CDR20291_xxxx -> CD630_xxxxx:
      metodo_mapeo (pdf_ortologo | nombre_enzima_unico | '').
 
 Metrica primaria (recall / sensibilidad sobre esenciales experimentales mapeados):
-  De los N genes esenciales de Dembek et al. (2015) mapeados a iCN900.xml, cuántos
-  (TP) predice iCN900 como esenciales (mu < 5% mu(WT)) y cuántos (FN) predice como
+  De los N genes esenciales de Dembek et al. (2015) mapeados a iCN900.xml, cuÃ¡ntos
+  (TP) predice iCN900 como esenciales (mu < 5% mu(WT)) y cuÃ¡ntos (FN) predice como
   no esenciales, en cdmm_like (primario) y aminoacidos (sensibilidad), con IC 95%
   bootstrap (1.000 replicas).
 
@@ -126,6 +126,26 @@ def mapear_por_nombre_enzima(annotated_function, unicos):
     if hits:
         return next(iter(hits))
     return None
+
+
+TRNA_SYNTHETASES = {"SERTRS", "CYSTRS", "THRTRS", "TYRTRS", "ASNTRS", "LEUTRS",
+                    "FMETTRS", "TRPTRS", "VALTRS", "METTRS"}
+ISOENZYMES_CORE = {"ENO", "PGK", "PGI", "ADK1", "FTHFLi", "DHPS2"}
+
+
+def clasificar_falso_negativo(gen, rxns):
+    """Clasifica un falso negativo en una de tres categorias biologicas/tecnicas."""
+    rset = {str(r).upper() for r in (rxns or [])}
+    gen_u = str(gen).upper()
+    if rset & TRNA_SYNTHETASES or gen_u in TRNA_SYNTHETASES:
+        return "limitacion_modelo_trnA_o_biomasa"
+    if rset & ISOENZYMES_CORE or gen_u in ISOENZYMES_CORE:
+        return "redundancia_isoenzimas_o_ruta_alternativa"
+    return "efecto_medio_o_mapeo"
+
+
+clasificar_fn = clasificar_falso_negativo
+clasificar_categoria_fn = clasificar_falso_negativo
 
 
 def mcc(tp, fp, fn, tn):
@@ -343,7 +363,9 @@ def main():
     for g in fn_genes:
         rxns = sorted({r.id for r in model.genes.get_by_id(g).reactions})
         cdr, metodo = esenciales_mapeados_unicos[g]
-        fn_detail.append({"gen": g, "cdr20291": cdr, "metodo_mapeo": metodo, "reacciones": rxns})
+        categoria = clasificar_falso_negativo(g, rxns)
+        fn_detail.append({"gen": g, "cdr20291": cdr, "metodo_mapeo": metodo,
+                          "reacciones": rxns, "categoria": categoria})
 
     # 7. Sensibilidad: medio aminoacidos
     amino_nom, amino = obtener_medio("iCN900", "aminoacidos")
@@ -504,7 +526,7 @@ def main():
     md.append(f"- cdmm_like: {wt:.6f} h-1")
     md.append(f"- aminoacidos: {wt_a:.6f} h-1")
     md.append("")
-    md.append("## Por qué NO se calcula MCC binario sobre los 900 genes")
+    md.append("## Por quÃ© NO se calcula MCC binario sobre los 900 genes")
     md.append("El CSV de Dembek et al. (2015) es una lista positiva de esenciales y ambiguos, no el genoma completo de R20291 (~3.800 genes).")
     md.append("Asumir que los genes ausentes del CSV son 'no esenciales' introduciria falsos negativos y falsos positivos artificiales,")
     md.append("haciendo no interpretable una matriz de confusion binaria / MCC sobre los 900 genes de iCN900. Por ello se reporta unicamente")
@@ -513,7 +535,7 @@ def main():
     md.append("## Falsos negativos experimentales (esenciales mapeados predichos no esenciales, cdmm_like)")
     if fn_detail:
         for d in fn_detail:
-            md.append(f"- {d['gen']} (CDR {d['cdr20291']}, mapeo={d['metodo_mapeo']}): {', '.join(d['reacciones'])}")
+            md.append(f"- {d['gen']} (CDR {d['cdr20291']}, mapeo={d['metodo_mapeo']}, categoria={d['categoria']}): {', '.join(d['reacciones'])}")
     else:
         md.append("- Ninguno.")
     md.append("")

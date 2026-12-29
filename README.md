@@ -105,7 +105,7 @@ Comparación de MetaboEngineer-Pro frente a **cameo** y **StrainDesign** bajo el
 
 **¿Por qué los 44 diseños de StrainDesign en iML1515 dan 0,0 bajo FVA-mínimo?** StrainDesign optimiza la producción máxima suponiendo crecimiento óptimo (optimista): un diseño puede render alto succinato si la célula crece al máximo, pero no garantiza producción cuando el flujo se reduce al mínimo compatible con ese crecimiento. El juez de MetaboEngineer-Pro exige producción mínima garantizada (FVA-mínimo) al 100 % de μ máx.; bajo ese criterio los 44 diseños de StrainDesign colapsan a 0,0. Los 10 diseños de MetaboEngineer-Pro sí mantienen producción por encima de la línea base bajo FVA-mínimo (mejor: 1.556154 mmol/gDW/h; 50 % superan la base WT).
 
-🔗 Fuentes: [`resultados/comparacion_herramientas/`](resultados/comparacion_herramientas/) — runs `comparacion_20261228_233815.md`, `comparacion_20261228_234913.md` y restantes en la carpeta.
+🔗 Fuentes: [`resultados/comparacion_herramientas/`](resultados/comparacion_herramientas/) — runs `comparacion_20261229_132421.md` y `comparacion_20261229_132954.md`.
 
 ## 🧫 C. difficile (iCN900): Producción y costo de crecimiento
 
