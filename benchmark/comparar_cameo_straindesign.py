@@ -147,6 +147,10 @@ def _reproducibilidad(runs):
 
 def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, producto, biomasa, mu_min, lb):
     evaluados = []
+    tasa = 0.0
+    frac_rev = 0.0
+    mejor = 0.0
+    reprod = 0.0
     for run in runs:
         for genes in (run or []):
             if genes:

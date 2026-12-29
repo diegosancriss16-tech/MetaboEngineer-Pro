@@ -7,6 +7,15 @@ import pytest
 import benchmark.comparar_cameo_straindesign as mod
 
 
+def test_fila_runs_vacio():
+    fila = mod._fila("X", "icn900", "cdmm_like", None, [], 0.0, None, None, None, 0.1, 0.0)
+    assert fila["disenos_evaluados"] == 0
+    assert fila["tasa_mayor_base"] == 0.0
+    assert fila["frac_rev_artefacto"] == 0.0
+    assert fila["mejor_produccion"] == 0.0
+    assert fila["reproducibilidad"] == 0.0
+
+
 def test_juez_y_reporte_textbook(modelo_textbook, gen_biomasa_textbook, tmp_path):
     sys.modules["cameo"] = types.ModuleType("cameo")
     sys.modules["straindesign"] = types.ModuleType("straindesign")
