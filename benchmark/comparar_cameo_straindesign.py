@@ -140,14 +140,49 @@ def _resolver_genes(modelo, genes):
     return resueltos
 
 
-def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
-    """Reevalua un diseno con me.evaluar_bacteria y su dependencia de reversibilidad (Chequeo 10)."""
+def evaluar_criterio_optimista(modelo, producto, biomasa, genes, mu_min):
+    """Criterio B: apaga los genes, fija crecimiento >= mu_min y maximiza la produccion.
+
+    Devuelve el maximo de produccion alcanzable (0.0 si el mutante no es viable).
+    No modifica el criterio A existente (evaluar_bacteria / FVA-minimo garantizado).
+    """
     if isinstance(genes, str):
         genes = [genes]
     genes = [str(g) for g in (genes or [])]
     genes = _resolver_genes(modelo, genes)
-    registro = {"genes": genes, "produccion": 0.0, "mejora": 0.0 - float(lb or 0.0),
-                "valido": False, "rev_artefacto": False, "rev_dependiente": False, "error": None}
+    if not genes:
+        return 0.0
+    mu_min = float(mu_min or 0.0)
+    try:
+        with modelo as m:
+            for g in genes:
+                m.genes.get_by_id(g).knock_out()
+            m.objective = biomasa
+            sol_biomasa = m.optimize()
+            if not (sol_biomasa.status == "optimal"
+                    and sol_biomasa.objective_value is not None
+                    and sol_biomasa.objective_value >= mu_min - 1e-9):
+                return 0.0
+            m.reactions.get_by_id(biomasa).lower_bound = mu_min
+            m.objective = producto
+            m.objective_direction = "max"
+            sol_prod = m.optimize()
+            if sol_prod.status == "optimal" and sol_prod.objective_value is not None:
+                return round(max(0.0, float(sol_prod.objective_value)), 6)
+            return 0.0
+    except Exception:  # defensa del evaluador optimista: no viable => 0.0
+        return 0.0
+
+
+def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
+    """Reevalua un diseno con me.evaluar_bacteria (criterio A) y criterio B (optimista)."""
+    if isinstance(genes, str):
+        genes = [genes]
+    genes = [str(g) for g in (genes or [])]
+    genes = _resolver_genes(modelo, genes)
+    registro = {"genes": genes, "produccion": 0.0, "produccion_max": 0.0, "mejora": 0.0 - float(lb or 0.0),
+                "mejora_max": 0.0 - float(lb or 0.0),
+                "valido": False, "valido_max": False, "rev_artefacto": False, "rev_dependiente": False, "error": None}
     if not genes:
         return registro
     try:
@@ -155,10 +190,15 @@ def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     except Exception as e:  # pragma: no cover - defensa del evaluador
         registro["error"] = repr(e)
         return registro
+    produccion_max = float(evaluar_criterio_optimista(modelo, producto, biomasa, list(genes), mu_min) or 0.0)
     registro["produccion"] = round(produccion, 6)
+    registro["produccion_max"] = round(produccion_max, 6)
     mejora = produccion - float(lb or 0.0)
     registro["mejora"] = round(mejora, 6)
+    mejora_max = produccion_max - float(lb or 0.0)
+    registro["mejora_max"] = round(mejora_max, 6)
     registro["valido"] = mejora > 1e-9
+    registro["valido_max"] = mejora_max > 1e-9
     try:
         r = me.analisis_reversibilidad(modelo, producto, biomasa, list(genes), mu_min=mu_min)
         registro["rev_artefacto"] = bool(r.get("artefacto_probable", False))
@@ -205,12 +245,14 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
     sin_metricas = n == 0 or str(estado_notas or "").startswith("no se pudo comparar")
     if not sin_metricas:
         tasa = 100.0 * sum(1 for e in evaluados if e["valido"]) / n
+        tasa_b = 100.0 * sum(1 for e in evaluados if e["valido_max"]) / n
         mejor = max(e["produccion"] for e in evaluados)
+        mejor_b = max(e["produccion_max"] for e in evaluados)
         frac_dep = sum(1 for e in evaluados if e["rev_dependiente"]) / n
         frac_arte = sum(1 for e in evaluados if e["rev_artefacto"]) / n
         reprod = _reproducibilidad(runs)
     else:
-        tasa = mejor = frac_dep = frac_arte = reprod = None
+        tasa = mejor = tasa_b = mejor_b = frac_dep = frac_arte = reprod = None
     medio_disp = medio if medio is not None else "anaerobio"
     if escenario == "icn900":
         escenario_medio = f"{escenario} / {medio_disp} ({'sin curacion' if not curacion else curacion})"
@@ -225,9 +267,11 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         "disenos": evaluados,
         "disenos_evaluados": int(n),
         "tasa_mayor_base": None if tasa is None else round(float(tasa), 2),
+        "tasa_mayor_base_b": None if tasa_b is None else round(float(tasa_b), 2),
         "dep_reversibilidad": None if frac_dep is None else round(float(frac_dep), 4),
         "artefacto_probable": None if frac_arte is None else round(float(frac_arte), 4),
         "mejor_produccion": None if mejor is None else round(float(mejor), 6),
+        "mejor_produccion_b": None if mejor_b is None else round(float(mejor_b), 6),
         "reproducibilidad": None if reprod is None else round(float(reprod), 4),
         "tiempo_s": round(float(tiempo_s), 4),
         "estado_notas": estado_notas,
@@ -373,19 +417,21 @@ def generar_reporte(resultados, out_dir):
     lineas = [
         "# Comparacion de herramientas",
         "",
-        "| Escenario / Medio | Herramienta | Disenos evaluados | Tasa > base (%) | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor produccion (mmol/gDW/h) | Reproducibilidad | Tiempo (s) | Estado / Notas |",
-        "|---|---|---|---|---|---|---|---|---|---|",
+        "| Escenario / Medio | Herramienta | Disenos evaluados | Tasa > base (criterio A) | Tasa > base (criterio B) | Dep. reversibilidad (%) | Artefacto probable (%) | Produccion garantizada (criterio A) | Produccion maxima (criterio B) | Reproducibilidad | Tiempo (s) | Estado / Notas |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in resultados:
         def num(k, d=0.0):
             v = r.get(k, d)
             if v is None:
                 return "—"
+            if isinstance(v, float) and v == -1000000.0:
+                return "-"
             return v
         lineas.append(
             f"| {r.get('escenario_medio') or ''} | {r.get('herramienta')} | {num('disenos_evaluados')} | "
-            f"{num('tasa_mayor_base')} | {num('dep_reversibilidad')} | {num('artefacto_probable')} | "
-            f"{num('mejor_produccion')} | {num('reproducibilidad')} | {num('tiempo_s')} | {num('estado_notas', '')} |"
+            f"{num('tasa_mayor_base')} | {num('tasa_mayor_base_b')} | {num('dep_reversibilidad')} | {num('artefacto_probable')} | "
+            f"{num('mejor_produccion')} | {num('mejor_produccion_b')} | {num('reproducibilidad')} | {num('tiempo_s')} | {num('estado_notas', '')} |"
         )
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lineas) + "\n")

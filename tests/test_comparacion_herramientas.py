@@ -1,5 +1,6 @@
 import sys
 import types
+import json
 from pathlib import Path
 
 import pytest
@@ -96,3 +97,79 @@ def test_cd630_27370_sin_curacion_marca_dependencia_de_reversibilidad():
                      m, "EX_ac_e", biomasa, mu_min, lb)
     assert fila["disenos_evaluados"] == 1
     assert fila["dep_reversibilidad"] > 0
+
+
+def test_evaluar_criterio_optimista_textbook(modelo_textbook, gen_biomasa_textbook):
+    """Criterio B (optimista) sobre textbook: maximiza produccion con crecimiento >= mu_min."""
+    import metabo_engineer as me
+
+    m = me.configurar_ambiente(modelo_textbook, "anaerobio") if hasattr(me, "configurar_ambiente") else modelo_textbook
+    producto = "EX_ac_e"
+    lb = me.linea_base_wt(m, producto, gen_biomasa_textbook)
+    mu_wt = me.crecimiento_wt(m, gen_biomasa_textbook)
+    mu_min = 0.1 * mu_wt if mu_wt > 0 else 0.0
+
+    # Diseno real con produccion garantizada positiva (criterio A)
+    diseno_real = None
+    for gen in me.obtener_genes_no_esenciales(m, gen_biomasa_textbook)[:80]:
+        try:
+            if me.evaluar_bacteria(m, [gen], producto, gen_biomasa_textbook, mu_min=mu_min) > 0:
+                diseno_real = [gen]
+                break
+        except Exception:
+            continue
+    assert diseno_real is not None, "No se encontro diseno de una eliminacion con produccion > 0 en textbook"
+
+    garantizado = float(mod.evaluar_diseno(m, producto, gen_biomasa_textbook, diseno_real, mu_min, lb)["produccion"])
+    optimista = mod.evaluar_criterio_optimista(m, producto, gen_biomasa_textbook, diseno_real, mu_min)
+    # El maximo (criterio B) no puede estar por debajo del minimo garantizado (criterio A).
+    assert optimista >= garantizado - 1e-6, (
+        f"criterio B ({optimista}) < criterio A ({garantizado}) para {diseno_real}"
+    )
+    assert optimista > 0, f"El diseno viable {diseno_real} debe tener maximo de produccion > 0"
+
+    # Genes vacios => 0.0
+    assert mod.evaluar_criterio_optimista(m, producto, gen_biomasa_textbook, [], mu_min) == 0.0
+
+    # Gen esencial (knockout no conserva mu_min) => no viable => 0.0
+    gen_esencial = None
+    for gen in m.genes:
+        try:
+            with m as mm:
+                gen.knock_out()
+                mm.objective = gen_biomasa_textbook
+                sol = mm.optimize()
+                viable = sol.status == "optimal" and sol.objective_value is not None \
+                    and sol.objective_value >= mu_min - 1e-9
+        except Exception:
+            continue
+        if not viable:
+            gen_esencial = gen.id
+            break
+    assert gen_esencial is not None, "No se encontro un gen esencial en textbook"
+    assert mod.evaluar_criterio_optimista(m, producto, gen_biomasa_textbook, [gen_esencial], mu_min) == 0.0
+
+
+def test_reporte_muestra_dos_criterios(tmp_path):
+    """El reporte Markdown/JSON expose ambas columnas de produccion y sus tasas > base."""
+    fila = {"herramienta": "X", "tasa_mayor_base": 60.0, "tasa_mayor_base_b": 100.0,
+            "dep_reversibilidad": 0.0, "artefacto_probable": 0.0,
+            "mejor_produccion": -1000000.0, "mejor_produccion_b": 2.5,
+            "reproducibilidad": 0.5, "tiempo_s": 1.5, "estado_notas": "sin novedad"}
+    json_path, md_path = mod.generar_reporte([fila], str(tmp_path))
+    texto = Path(md_path).read_text(encoding="utf-8")
+    assert "Produccion garantizada (criterio A)" in texto
+    assert "Produccion maxima (criterio B)" in texto
+    assert "Tasa > base (criterio A)" in texto
+    assert "Tasa > base (criterio B)" in texto
+    # Valor centinela mostrado como "-" en la tabla (nunca "-1000000.0")
+    assert "-1000000.0" not in texto
+    fila_linea = [linea for linea in texto.splitlines() if "| X |" in linea][0]
+    celdas = [c.strip() for c in fila_linea.split("|")[1:-1]]
+    assert "-" in celdas, f"No se renderio el centinela como '-': {celdas}"
+    # JSON conserva los numeros reales y las claves de ambos criterios
+    datos = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    assert datos[0]["mejor_produccion"] == -1000000.0
+    assert datos[0]["mejor_produccion_b"] == 2.5
+    assert datos[0]["tasa_mayor_base"] == 60.0
+    assert datos[0]["tasa_mayor_base_b"] == 100.0
