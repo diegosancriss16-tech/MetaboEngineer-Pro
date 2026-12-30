@@ -79,33 +79,57 @@ El CSV de Dembek et al. (2015) es una **lista positiva**, no el genoma completo 
 | cdmm_like (primario) | 23 | 5 | 18 | 0.2174 | [0.0435, 0.3913] |
 | aminoacidos (sensibilidad) | 23 | 7 | 16 | 0.3043 | [0.1304, 0.4783] |
 
-**Falsos negativos:** varios esenciales mapeados predichos no esenciales son aminoacil-tRNA sintetasas (SERTRS, CYSTRS, ADK1/DADK, THRTRS, TYRTRS, ASNTRS, LEUTRS, FMETTRS, TRPTRS, VALTRS, METTRS, entre otras) ausentes o no esenciales en la reconstrucción iCN900, lo que explica el recall modesto. Listado completo de falsos negativos y detalles de mapeo: [`resultados/validacion_tnseq/validacion_tnseq_iCN900.md`](resultados/validacion_tnseq/validacion_tnseq_iCN900.md).
+**Falsos negativos:** los 18 esenciales mapeados predichos no esenciales se agrupan en tres categorías funcionales: 10 por *limitación del modelo en tRNA/biomasa* (SERTRS/SERTRS2, CYSTRS, THRTRS, TYRTRS, ASNTRS, LEUTRS, FMETTRS, TRPTRS, VALTRS y METTRS), 5 por *redundancia por isoenzimas/rutas alternativas* (ADK1/DADK, DHPS2/DHPS2_2, ENO, PGK y PGI/PGI1c) y 3 por *efecto del medio o mapeo* (ADA/CSND/DADA, XYLI2 y FTHFLi). Listado completo de falsos negativos y detalles de mapeo: [`resultados/validacion_tnseq/validacion_tnseq_iCN900.md`](resultados/validacion_tnseq/validacion_tnseq_iCN900.md).
+
+Esta clasificación es una **hipótesis funcional basada en la anotación de `iCN900.xml`**, no una verificación experimental individual de cada gen: no se ha medido en laboratorio la causa de cada falso negativo, sino que se infiere de la reacción/enzima asignada en la reconstrucción. La verificación experimental individual de cada caso queda fuera del alcance de este análisis.
 
 🔗 Fuente: [`resultados/validacion_tnseq/validacion_tnseq_iCN900.md`](resultados/validacion_tnseq/validacion_tnseq_iCN900.md)
 
 ## ⚖️ Comparación con otras herramientas (cameo y StrainDesign)
 
-Comparación de MetaboEngineer-Pro frente a **cameo** y **StrainDesign** bajo el juez único de **FVA-mínimo** (producción mínima garantizada al 100 % del crecimiento máximo). cameo y StrainDesign optimizan la producción máxima en el óptimo de crecimiento (juicio optimista), que puede colapsar a 0,0 cuando se exige flujo mínimo garantizado.
+Comparación de MetaboEngineer-Pro frente a **cameo** y **StrainDesign** bajo el juez único de **FVA-mínimo** (producción mínima garantizada al 100 % del crecimiento máximo). cameo y StrainDesign optimizan la producción máxima en el óptimo de crecimiento (juicio optimista), que puede colapsar a 0,0 cuando se exige flujo mínimo garantizado. Los recuentos son diseños únicos (deduplicados por conjunto de genes) y coinciden con `disenos_evaluados` de los JSON. `Tasa > base` ya está en porcentaje; `Dep. reversibilidad` y `Artefacto probable` replican el valor crudo del JSON como fracción (p. ej., 0.0222 = 2.22 %).
 
-### iCN900 / cdmm_like (acetato, sin curación)
+### textbook / anaerobio (e_coli_core, EX_lac__D_e)
 
-| Herramienta | Diseños evaluados | Tasa > base | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
-|---|---|---|---|---|---|
-| cameo | 0 | 0.0 | 0.0 | 0.0 | 0 soluciones (OptGene no encontró KOs válidos en k≤4) |
-| StrainDesign | 0 | 0.0 | 0.0 | 0.0 | No encontró soluciones en k≤3 con GLPK |
-| MetaboEngineer-Pro | 17 | 41.18 % | 14.743165 | 58.3673 | FVA-mínimo garantizado |
+| Herramienta | Diseños únicos evaluados | Tasa > base | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
+|---|---|---|---|---|---|---|---|
+| cameo | 0 | — | — | — | — | 11.0665 | No se pudo comparar: OptGene no encontró KOs válidos en k≤4 |
+| StrainDesign | 45 | 2.22 % | 0.0222 | 0.0 | 17.758027 | 5.1608 | Solo 1 de 45 diseños es verdaderamente acoplado; los otros 44 tienen genes válidos pero no superan la base (9 a 0,0 y 35 con el centinela -1000000.0, equivalente a 0,0 bajo FVA-mínimo) |
+| MetaboEngineer-Pro | 17 | 0.0 % | 0.0 | 0.0 | 0.0 | 20.0888 | — |
+
+### iCN900 (cdmm_like y mdm, acetato)
+
+| Medio / Curación | Herramienta | Diseños únicos evaluados | Tasa > base | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
+|---|---|---|---|---|---|---|---|---|
+| cdmm_like (sin curación) | cameo | 16 | 0.0 % | 0.0 | 0.0 | 0.0 | 115.5142 | — |
+| cdmm_like (sin curación) | StrainDesign | 0 | — | — | — | — | 5.5461 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
+| cdmm_like (sin curación) | MetaboEngineer-Pro | 9 | 33.33 % | 0.1111 | 0.0 | 14.743165 | 59.8382 | — |
+| cdmm_like (amid_irreversible) | cameo | 16 | 0.0 % | 0.0 | 0.0 | 0.0 | 117.9169 | — |
+| cdmm_like (amid_irreversible) | StrainDesign | 0 | — | — | — | — | 5.0115 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
+| cdmm_like (amid_irreversible) | MetaboEngineer-Pro | 9 | 77.78 % | 0.0 | 0.0 | 49.48322 | 59.4972 | — |
+| mdm (sin curación) | cameo | 23 | 0.0 % | 0.0 | 0.0 | 0.0 | 130.5775 | — |
+| mdm (sin curación) | StrainDesign | 0 | — | — | — | — | 5.5797 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
+| mdm (sin curación) | MetaboEngineer-Pro | 11 | 100.0 % | 0.1818 | 0.0 | 16.796791 | 58.3636 | — |
+| mdm (amid_irreversible) | cameo | 23 | 0.0 % | 0.0 | 0.0 | 0.0 | 129.5471 | — |
+| mdm (amid_irreversible) | StrainDesign | 0 | — | — | — | — | 5.777 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
+| mdm (amid_irreversible) | MetaboEngineer-Pro | 12 | 100.0 % | 0.0833 | 0.0 | 24.717674 | 62.9225 | — |
 
 ### iML1515 / anaerobio (succinato)
 
-| Herramienta | Diseños evaluados | Tasa > base | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
-|---|---|---|---|---|---|
-| cameo | 0 | 0.0 | 0.0 | 0.0 | 0 soluciones (OptGene no encontró KOs válidos en k≤4) |
-| StrainDesign | 44 | 0.0 | 0.0 | 83.6131 | Óptimos en crecimiento que caen a 0,0 bajo FVA-mínimo |
-| MetaboEngineer-Pro | 10 | 50.0 % | 1.556154 | 153.5149 | FVA-mínimo garantizado |
+| Herramienta | Diseños únicos evaluados | Tasa > base | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
+|---|---|---|---|---|---|---|---|
+| cameo | 0 | — | — | — | — | 403.84 | No se pudo comparar: OptGene no encontró KOs válidos en k≤4 |
+| StrainDesign | 46 | 0.0 % | 0.0 | 0.0 | -1000000.0 | 152.3569 | 46 diseños evaluados con FVA-mínimo garantizado = 0,0; -1000000.0 es el centinela de diseños no evaluables |
+| MetaboEngineer-Pro | 9 | 55.56 % | 0.5556 | 0.0 | 1.556154 | 126.7042 | — |
 
-**¿Por qué los 44 diseños de StrainDesign en iML1515 dan 0,0 bajo FVA-mínimo?** StrainDesign optimiza la producción máxima suponiendo crecimiento óptimo (optimista): un diseño puede render alto succinato si la célula crece al máximo, pero no garantiza producción cuando el flujo se reduce al mínimo compatible con ese crecimiento. El juez de MetaboEngineer-Pro exige producción mínima garantizada (FVA-mínimo) al 100 % de μ máx.; bajo ese criterio los 44 diseños de StrainDesign colapsan a 0,0. Los 10 diseños de MetaboEngineer-Pro sí mantienen producción por encima de la línea base bajo FVA-mínimo (mejor: 1.556154 mmol/gDW/h; 50 % superan la base WT).
+**Diagnóstico y lectura de iML1515.** En iML1515, StrainDesign devuelve 46 diseños únicos, pero ninguno es válido bajo FVA-mínimo (0/46, 0.0 %): el mejor valor registrado es el centinela -1000000.0, equivalente a 0,0 de producción garantizada. MetaboEngineer-Pro devuelve 9 diseños únicos, de los cuales 5 son válidos (55.56 %), con 0.5556 de dependencia de reversibilidad, 0.0 de artefacto probable, mejor producción 1.556154 mmol/gDW/h y 126.7042 s. Esos 9 diseños sí mantienen producción por encima de la línea base bajo FVA-mínimo (5/9); los 46 de StrainDesign colapsan a 0,0.
 
-🔗 Fuentes: [`resultados/comparacion_herramientas/`](resultados/comparacion_herramientas/) — runs `comparacion_20261229_132421.md` y `comparacion_20261229_132954.md`.
+El hallazgo diagnóstico de **textbook** es el mismo patrón: StrainDesign devuelve 45 diseños con nombres de gen válidos, pero solo 1 (b1241+b0351, 17.758027 mmol/gDW/h) es verdaderamente acoplado y mantiene flujo bajo FVA-mínimo (2.22 % = 1/45); los otros 44 no mantienen producción por encima de la base (9 a 0,0 y 35 con el centinela -1000000.0, equivalente a 0,0 bajo FVA-mínimo), aunque los genes existan en el modelo. Es decir, la devolución de diseños "reales" no implica que sean acoplados: la validación de FVA-mínimo los filtra.
+
+🔗 Fuentes:
+- [`comparacion_20261229_172458.md`](resultados/comparacion_herramientas/comparacion_20261229_172458.md) — textbook / anaerobio.
+- [`comparacion_20261229_173745.md`](resultados/comparacion_herramientas/comparacion_20261229_173745.md) — iCN900 / cdmm_like y mdm.
+- [`comparacion_20261229_174922.md`](resultados/comparacion_herramientas/comparacion_20261229_174922.md) — iML1515 / anaerobio.
 
 ## 🧫 C. difficile (iCN900): Producción y costo de crecimiento
 
