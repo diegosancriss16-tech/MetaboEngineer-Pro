@@ -87,50 +87,86 @@ Esta clasificación es una **hipótesis funcional basada en la anotación de `iC
 
 ## ⚖️ Comparación con otras herramientas (cameo y StrainDesign)
 
-Comparación de MetaboEngineer-Pro frente a **cameo** y **StrainDesign** bajo el juez único de **FVA-mínimo** (producción mínima garantizada al 100 % del crecimiento máximo). cameo y StrainDesign optimizan la producción máxima en el óptimo de crecimiento (juicio optimista), que puede colapsar a 0,0 cuando se exige flujo mínimo garantizado. Los recuentos son diseños únicos (deduplicados por conjunto de genes) y coinciden con `disenos_evaluados` de los JSON. `Tasa > base` ya está en porcentaje; `Dep. reversibilidad` y `Artefacto probable` replican el valor crudo del JSON como fracción (p. ej., 0.0222 = 2.22 %).
+Comparación de MetaboEngineer-Pro frente a **cameo** y **StrainDesign** bajo el juez único de **FVA-mínimo** (producción mínima garantizada al 100 % del crecimiento máximo). cameo y StrainDesign optimizan la producción máxima en el óptimo de crecimiento (juicio optimista), que puede colapsar a 0,0 cuando se exige flujo mínimo garantizado. Los recuentos son diseños únicos (deduplicados por conjunto de genes) y coinciden con `disenos_evaluados` de los JSON.
+
+El reporte final incluye dos criterios: **A** (producción garantizada al 100 % del crecimiento máximo) y **B** (producción máxima en el óptimo de crecimiento). `Tasa > base` ya está en porcentaje en ambos criterios; `Dep. reversibilidad` y `Artefacto probable` replican el valor crudo del JSON/reporte como fracción (no se multiplicaron por 100); `Techo` y `% del techo` son los valores del reporte final (el porcentaje ya está en escala 0-100). Las corridas 20261230 finales corrigieron el adaptador cameo/cobra: en las tablas, cameo aparece con artefacto probable `-` (no aplica/no evaluado) y los valores 0.1111/0.1818/0.0833 de dependencia/artefacto corresponden a MetaboEngineer-Pro, no a cameo.
 
 ### textbook / anaerobio (e_coli_core, EX_lac__D_e)
 
-| Herramienta | Diseños únicos evaluados | Tasa > base | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
-|---|---|---|---|---|---|---|---|
-| cameo | 0 | — | — | — | — | 11.0665 | No se pudo comparar: OptGene no encontró KOs válidos en k≤4 |
-| StrainDesign | 45 | 2.22 % | 0.0222 | 0.0 | 17.758027 | 5.1608 | Solo 1 de 45 diseños es verdaderamente acoplado; los otros 44 tienen genes válidos pero no superan la base (9 a 0,0 y 35 con el centinela -1000000.0, equivalente a 0,0 bajo FVA-mínimo) |
-| MetaboEngineer-Pro | 17 | 0.0 % | 0.0 | 0.0 | 0.0 | 20.0888 | — |
+| Escenario / Medio | Herramienta | Diseños evaluados | Tasa > base (criterio A) | Tasa > base (criterio B) | Dep. reversibilidad (%) | Artefacto probable (%) | Producción garantizada (criterio A) | Producción máxima (criterio B) | Techo | % del techo | Reproducibilidad | Tiempo (s) | Estado / Notas |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| textbook / anaerobio | cameo | 1 | 0.0 | 0.0 | 0.0 | - | 0.0 | 0.0 | 19.678304 | 0.0 | 0.0 | 12.3534 |  |
+| textbook / anaerobio | StrainDesign | 45 | 2.22 | 22.22 | 0.0222 | 0.0222 | 17.758027 | 19.678304 | 19.678304 | 100.0 | 0.0 | 5.0971 |  |
+| textbook / anaerobio | MetaboEngineer-Pro | 17 | 0.0 | 100.0 | 0.0 | 0.0 | 0.0 | 19.678304 | 19.678304 | 100.0 | 0.1176 | 11.0307 |  |
+| textbook / anaerobio | Silvestre (criterio B) | 1 | - | 100.0 | 0.0 | - | - | 19.678304 | 19.678304 | 100.0 | - | 0.0 | línea base B: silvestre sin knockouts con crecimiento >= mu_min |
+
+**Lectura de textbook.** StrainDesign devuelve 45 diseños, pero solo 1 (b1241+b0351, 17.758027 mmol/gDW/h) supera la base bajo FVA-mínimo (2.22 % = 1/45); los otros 44 no mantienen producción por encima de la base. cameo devuelve 1 diseño con producción garantizada 0.0 y 0.0 % > base; MetaboEngineer-Pro devuelve 17 diseños, 0.0 % > base, mejor producción garantizada 0.0 y producción máxima 19.678304 (el techo), con reproducibilidad 0.1176 y 11.0307 s. La línea base B (Silvestre) es 19.678304.
 
 ### iCN900 (cdmm_like y mdm, acetato)
 
-| Medio / Curación | Herramienta | Diseños únicos evaluados | Tasa > base | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
-|---|---|---|---|---|---|---|---|---|
-| cdmm_like (sin curación) | cameo | 16 | 0.0 % | 0.0 | 0.0 | 0.0 | 115.5142 | — |
-| cdmm_like (sin curación) | StrainDesign | 0 | — | — | — | — | 5.5461 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
-| cdmm_like (sin curación) | MetaboEngineer-Pro | 9 | 33.33 % | 0.1111 | 0.0 | 14.743165 | 59.8382 | — |
-| cdmm_like (amid_irreversible) | cameo | 16 | 0.0 % | 0.0 | 0.0 | 0.0 | 117.9169 | — |
-| cdmm_like (amid_irreversible) | StrainDesign | 0 | — | — | — | — | 5.0115 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
-| cdmm_like (amid_irreversible) | MetaboEngineer-Pro | 9 | 77.78 % | 0.0 | 0.0 | 49.48322 | 59.4972 | — |
-| mdm (sin curación) | cameo | 23 | 0.0 % | 0.0 | 0.0 | 0.0 | 130.5775 | — |
-| mdm (sin curación) | StrainDesign | 0 | — | — | — | — | 5.5797 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
-| mdm (sin curación) | MetaboEngineer-Pro | 11 | 100.0 % | 0.1818 | 0.0 | 16.796791 | 58.3636 | — |
-| mdm (amid_irreversible) | cameo | 23 | 0.0 % | 0.0 | 0.0 | 0.0 | 129.5471 | — |
-| mdm (amid_irreversible) | StrainDesign | 0 | — | — | — | — | 5.777 | No se pudo comparar: StrainDesign devolvió 1 diseño sin knockouts evaluables; 0 diseños evaluados |
-| mdm (amid_irreversible) | MetaboEngineer-Pro | 12 | 100.0 % | 0.0833 | 0.0 | 24.717674 | 62.9225 | — |
+| Medio / Curación | Herramienta | Diseños evaluados | Tasa > base (criterio A) | Tasa > base (criterio B) | Dep. reversibilidad (%) | Artefacto probable (%) | Producción garantizada (criterio A) | Producción máxima (criterio B) | Techo | % del techo | Reproducibilidad | Tiempo (s) | Estado / Notas |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| icn900 / cdmm_like (sin curación) | cameo | 16 | 0.0 | 0.0 | 0.0 | - | 0.0 | 0.0 | 100.474316 | 0.0 | 0.5 | 160.7872 |  |
+| icn900 / cdmm_like (sin curación) | StrainDesign | 0 | - | - | - | - | - | - | 100.474316 | - | - | 8.2756 | no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados) |
+| icn900 / cdmm_like (sin curación) | MetaboEngineer-Pro | 9 | 33.33 | 100.0 | 0.1111 | 0.1111 | 14.743165 | 100.474316 | 100.474316 | 100.0 | 0.5556 | 443.2853 |  |
+| icn900 / cdmm_like (sin curación) | Silvestre (criterio B) | 1 | - | 100.0 | 0.0 | - | - | 100.474316 | 100.474316 | 100.0 | - | 0.0 | línea base B: silvestre sin knockouts con crecimiento >= mu_min |
+| icn900 / cdmm_like (amid_irreversible) | cameo | 16 | 0.0 | 0.0 | 0.0 | - | 0.0 | 0.0 | 100.474316 | 0.0 | 0.4375 | 215.1694 |  |
+| icn900 / cdmm_like (amid_irreversible) | StrainDesign | 0 | - | - | - | - | - | - | 100.474316 | - | - | 13.24 | no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados) |
+| icn900 / cdmm_like (amid_irreversible) | MetaboEngineer-Pro | 9 | 77.78 | 100.0 | 0.0 | 0.0 | 49.48322 | 100.474316 | 100.474316 | 100.0 | 0.4444 | 348.7899 |  |
+| icn900 / cdmm_like (amid_irreversible) | Silvestre (criterio B) | 1 | - | 100.0 | 0.0 | - | - | 100.474316 | 100.474316 | 100.0 | - | 0.0 | línea base B: silvestre sin knockouts con crecimiento >= mu_min |
+| icn900 / mdm (sin curación) | cameo | 23 | 0.0 | 0.0 | 0.0 | - | 0.0 | 0.0 | 36.701364 | 0.0 | 0.5652 | 129.9023 |  |
+| icn900 / mdm (sin curación) | StrainDesign | 0 | - | - | - | - | - | - | 36.701364 | - | - | 5.2174 | no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados) |
+| icn900 / mdm (sin curación) | MetaboEngineer-Pro | 11 | 100.0 | 100.0 | 0.1818 | 0.1818 | 16.796791 | 36.701364 | 36.701364 | 100.0 | 0.4545 | 239.0562 |  |
+| icn900 / mdm (sin curación) | Silvestre (criterio B) | 1 | - | 100.0 | 0.0 | - | - | 36.701364 | 36.701364 | 100.0 | - | 0.0 | línea base B: silvestre sin knockouts con crecimiento >= mu_min |
+| icn900 / mdm (amid_irreversible) | cameo | 23 | 0.0 | 0.0 | 0.0 | - | 0.0 | 0.0 | 36.701364 | 0.0 | 0.5652 | 130.1771 |  |
+| icn900 / mdm (amid_irreversible) | StrainDesign | 0 | - | - | - | - | - | - | 36.701364 | - | - | 5.1401 | no se pudo comparar (StrainDesign devolvio 1 diseno(s) sin knockouts evaluables; 0 disenos evaluados) |
+| icn900 / mdm (amid_irreversible) | MetaboEngineer-Pro | 12 | 100.0 | 100.0 | 0.0833 | 0.0833 | 24.717674 | 36.701364 | 36.701364 | 100.0 | 0.3333 | 243.0095 |  |
+| icn900 / mdm (amid_irreversible) | Silvestre (criterio B) | 1 | - | 100.0 | 0.0 | - | - | 36.701364 | 36.701364 | 100.0 | - | 0.0 | línea base B: silvestre sin knockouts con crecimiento >= mu_min |
+
+**Lectura de iCN900.** cameo devuelve 16 o 23 diseños según medio/curación, pero con producción garantizada 0.0 y 0.0 % > base; StrainDesign no devolvió diseños evaluables (0) en las cuatro condiciones. MetaboEngineer-Pro devuelve 9/9/11/12 diseños; las tasas > base son 33.33 %, 77.78 %, 100.0 % y 100.0 %; las producciones garantizadas son 14.743165, 49.48322, 16.796791 y 24.717674; los techos son 100.474316 (cdmm_like) y 36.701364 (mdm), y todos los diseños de MetaboEngineer alcanzan el 100.0 % del techo. La dependencia de reversibilidad y el artefacto probable de MetaboEngineer son 0.1111/0.1111 (cdmm sin curación), 0.0/0.0 (cdmm con curación), 0.1818/0.1818 (mdm sin curación) y 0.0833/0.0833 (mdm con curación); cameo muestra 0.0 de dependencia y `-` de artefacto. Los tiempos de MetaboEngineer son 443.2853, 348.7899, 239.0562 y 243.0095 s.
 
 ### iML1515 / anaerobio (succinato)
 
-| Herramienta | Diseños únicos evaluados | Tasa > base | Dep. reversibilidad (%) | Artefacto probable (%) | Mejor producción (mmol/gDW/h) | Tiempo (s) | Notas |
-|---|---|---|---|---|---|---|---|
-| cameo | 0 | — | — | — | — | 403.84 | No se pudo comparar: OptGene no encontró KOs válidos en k≤4 |
-| StrainDesign | 46 | 0.0 % | 0.0 | 0.0 | -1000000.0 | 152.3569 | 46 diseños evaluados con FVA-mínimo garantizado = 0,0; -1000000.0 es el centinela de diseños no evaluables |
-| MetaboEngineer-Pro | 9 | 55.56 % | 0.5556 | 0.0 | 1.556154 | 126.7042 | — |
+| Escenario / Medio | Herramienta | Diseños evaluados | Tasa > base (criterio A) | Tasa > base (criterio B) | Dep. reversibilidad (%) | Artefacto probable (%) | Producción garantizada (criterio A) | Producción máxima (criterio B) | Techo | % del techo | Reproducibilidad | Tiempo (s) | Estado / Notas |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| iml1515 / anaerobio | cameo | 6 | 0.0 | 0.0 | 0.0 | - | 0.0 | 0.0 | 16.26593 | 0.0 | 0.1667 | 591.0576 |  |
+| iml1515 / anaerobio | StrainDesign | 0 | - | - | - | - | - | - | 16.26593 | - | - | 170.9536 | no se pudo comparar (StrainDesign fallo del solver: timeout) |
+| iml1515 / anaerobio | MetaboEngineer-Pro | 9 | 55.56 | 100.0 | 0.5556 | 0.0 | 1.556154 | 16.265919 | 16.26593 | 100.0 | 0.1111 | 664.8484 |  |
+| iml1515 / anaerobio | Silvestre (criterio B) | 1 | - | 100.0 | 0.0 | - | - | 16.26593 | 16.26593 | 100.0 | - | 0.0 | línea base B: silvestre sin knockouts con crecimiento >= mu_min |
 
-**Diagnóstico y lectura de iML1515.** En iML1515, StrainDesign devuelve 46 diseños únicos, pero ninguno es válido bajo FVA-mínimo (0/46, 0.0 %): el mejor valor registrado es el centinela -1000000.0, equivalente a 0,0 de producción garantizada. MetaboEngineer-Pro devuelve 9 diseños únicos, de los cuales 5 son válidos (55.56 %), con 0.5556 de dependencia de reversibilidad, 0.0 de artefacto probable, mejor producción 1.556154 mmol/gDW/h y 126.7042 s. Esos 9 diseños sí mantienen producción por encima de la línea base bajo FVA-mínimo (5/9); los 46 de StrainDesign colapsan a 0,0.
+**Diagnóstico y lectura de iML1515.** En la corrida final 20261230_172402, StrainDesign no devolvió diseños evaluables (0; fallo del solver: timeout), por lo que no hay un valor de producción garantizada que comparar; cameo devuelve 6 diseños, todos con producción garantizada 0.0 y 0.0 % > base. MetaboEngineer-Pro devuelve 9 diseños, con 55.56 % > base, 0.5556 de dependencia de reversibilidad, 0.0 de artefacto probable, mejor producción garantizada 1.556154 mmol/gDW/h, producción máxima 16.265919, techo 16.26593 (100.0 % del techo), reproducibilidad 0.1111 y 664.8484 s. La línea base B (Silvestre) es 16.26593.
 
-El hallazgo diagnóstico de **textbook** es el mismo patrón: StrainDesign devuelve 45 diseños con nombres de gen válidos, pero solo 1 (b1241+b0351, 17.758027 mmol/gDW/h) es verdaderamente acoplado y mantiene flujo bajo FVA-mínimo (2.22 % = 1/45); los otros 44 no mantienen producción por encima de la base (9 a 0,0 y 35 con el centinela -1000000.0, equivalente a 0,0 bajo FVA-mínimo), aunque los genes existan en el modelo. Es decir, la devolución de diseños "reales" no implica que sean acoplados: la validación de FVA-mínimo los filtra.
+### Diagnóstico textbook (`diagnostico_textbook.md`)
+
+Corrida sobre el modelo textbook (95 reacciones, 137 genes), ambiente anaerobio, producto `EX_lac__D_e`. Producción evaluada de `['b1241', 'b0351']`: 17.758027; línea base WT: 0.0; μ(WT): 0.21166294973531055; μ_min (10 %): 0.021166294973531057.
+
+**Escaneo exhaustivo de parejas (k=2):**
+
+| Poda | Pool (genes) | Descartados | Evaluadas C(n,2) | Superan línea base | ¿b1241+b0351? | Posición en 'parejas' | Posición en 'top10' | Fitness del par |
+|---|---|---|---|---|---|---|---|---|
+| activos | 62 | 65 | 1891 | 1 | Sí | 1 | — | 17.758027 |
+| ninguna | 127 | 0 | 8001 | 1 | Sí | 1 | — | 17.758027 |
+
+Con `poda='ninguna'` el número de combinaciones es C(127,2) con n=127 genes no esenciales: 8001. Con `poda='activos'` el pool es 62 genes y se descartan 65 genes no esenciales no activos. En ambas podas la pareja se recupera en la posición 1 de 'parejas'.
+
+**Búsqueda GA (rejilla reducida: 2 configuraciones × 3 seeds):**
+
+| k | poblacion | generaciones | seeds con fitness > baseline (/3) |
+|---|---|---|---|
+| 2 | 100 | 60 | 2 |
+| 4 | 50 | 60 | 2 |
+
+**Hecho de esta corrida:** con `poda='ninguna'` se evalúan 8001 parejas y se recupera `['b1241', 'b0351']` en la posición 1 de 'parejas'; con `poda='activos'` el pool es 62 genes (se descartan 65) y la pareja también se recupera en la posición 1. La rejilla GA se redujo a dos configuraciones y tres seeds por tiempo de cómputo; no es una rejilla exhaustiva.
+
+**Hipótesis (no comprobada en esta corrida):** la reducción del pool por `poda='activos'` puede afectar la cobertura de combinaciones con genes no esenciales no activos; en este textbook la pareja siguió recuperándose, por lo que esa exclusión no se observa. Esta frase es una hipótesis, no un hecho verificado.
 
 🔗 Fuentes:
-- [`comparacion_20261229_172458.md`](resultados/comparacion_herramientas/comparacion_20261229_172458.md) — textbook / anaerobio.
-- [`comparacion_20261229_173745.md`](resultados/comparacion_herramientas/comparacion_20261229_173745.md) — iCN900 / cdmm_like y mdm.
-- [`comparacion_20261229_202933.md`](resultados/comparacion_herramientas/comparacion_20261229_202933.md) — textbook / juez doble.
-- [`diagnostico_textbook.md`](resultados/comparacion_herramientas/diagnostico_textbook.md) — diagnóstico textbook (hipótesis).
+- [`comparacion_20261230_162630.md`](resultados/comparacion_herramientas/comparacion_20261230_162630.md) — textbook / anaerobio (corrida final).
+- [`comparacion_20261230_165931.md`](resultados/comparacion_herramientas/comparacion_20261230_165931.md) — iCN900 / cdmm_like y mdm (corrida final).
+- [`comparacion_20261230_172402.md`](resultados/comparacion_herramientas/comparacion_20261230_172402.md) — iML1515 / anaerobio (corrida final).
+- [`diagnostico_textbook.md`](resultados/comparacion_herramientas/diagnostico_textbook.md) — diagnóstico textbook (hecho de esta corrida y hipótesis).
+
+Las corridas 20261229_* y las intermedias 20261230_151833/153607/160619 están en `resultados/obsoletos/` con su `LEEME.md`; no se usan para las tablas de esta sección.
 
 ## 🧫 C. difficile (iCN900): Producción y costo de crecimiento
 
