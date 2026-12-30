@@ -150,6 +150,52 @@ def test_evaluar_criterio_optimista_textbook(modelo_textbook, gen_biomasa_textbo
     assert mod.evaluar_criterio_optimista(m, producto, gen_biomasa_textbook, [gen_esencial], mu_min) == 0.0
 
 
+def test_calcular_techo_modelo_toy():
+    """El techo del criterio B en un modelo toy con produccion maxima conocida."""
+    from cobra import Model, Reaction, Metabolite
+
+    m = Model("techo_toy")
+    glc = Metabolite("glc__D_e", compartment="e")
+    bio = Metabolite("biomass_e", compartment="e")
+    prod = Metabolite("prod_e", compartment="e")
+    m.add_metabolites([glc, bio, prod])
+    m.add_boundary(glc, type="exchange")
+    m.add_boundary(bio, type="exchange")
+    m.add_boundary(prod, type="exchange")
+    m.reactions.get_by_id("EX_glc__D_e").bounds = (-10, 1000)
+    biomass = Reaction("BIOMASS")
+    biomass.add_metabolites({glc: -1, bio: 1})
+    biomass.bounds = (0, 1000)
+    m.add_reactions([biomass])
+    production = Reaction("PROD")
+    production.add_metabolites({glc: -1, prod: 1})
+    production.bounds = (0, 1000)
+    m.add_reactions([production])
+
+    # 10 glucosa uptake; cada unidad de biomasa o producto consume 1 glucosa.
+    assert mod.calcular_techo(m, "EX_prod_e", 0.0) == pytest.approx(10.0)
+    assert mod.calcular_techo(m, "EX_prod_e", 1.0) == pytest.approx(9.0)
+    assert mod.calcular_techo(m, "EX_prod_e", 2.0) == pytest.approx(8.0)
+    # calcular_techo no debe modificar el modelo de entrada.
+    assert m.reactions.get_by_id("BIOMASS").lower_bound == 0.0
+
+
+def test_reporte_incluye_techo_y_porcentaje(tmp_path):
+    fila = {"herramienta": "X", "tasa_mayor_base": 60.0, "tasa_mayor_base_b": 100.0,
+            "dep_reversibilidad": 0.0, "artefacto_probable": 0.0,
+            "mejor_produccion": 1.0, "mejor_produccion_b": 7.2,
+            "techo": 9.0, "porcentaje_techo": 80.0, "linea_base_b": 9.0,
+            "reproducibilidad": 0.5, "tiempo_s": 1.5, "estado_notas": "sin novedad"}
+    json_path, md_path = mod.generar_reporte([fila], str(tmp_path))
+    texto = Path(md_path).read_text(encoding="utf-8")
+    assert "| Techo |" in texto
+    assert "% del techo" in texto
+    datos = json.loads(Path(json_path).read_text(encoding="utf-8"))
+    assert datos[0]["techo"] == 9.0
+    assert datos[0]["porcentaje_techo"] == 80.0
+    assert datos[0]["linea_base_b"] == 9.0
+
+
 def test_reporte_muestra_dos_criterios(tmp_path):
     """El reporte Markdown/JSON expose ambas columnas de produccion y sus tasas > base."""
     fila = {"herramienta": "X", "tasa_mayor_base": 60.0, "tasa_mayor_base_b": 100.0,

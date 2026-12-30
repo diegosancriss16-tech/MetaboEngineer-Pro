@@ -175,6 +175,26 @@ def evaluar_criterio_optimista(modelo, producto, biomasa, genes, mu_min):
         return 0.0
 
 
+def calcular_techo(modelo, producto, mu_min):
+    """Techo del criterio B: maximizar `producto` sin knockouts con crecimiento >= mu_min.
+
+    No modifica el modelo de entrada. Lanza ValueError si el producto no existe y
+    devuelve 0.0 si el problema no es viable con ese umbral de crecimiento.
+    """
+    if producto not in modelo.reactions:
+        raise ValueError(f"El producto '{producto}' no existe en el modelo.")
+    mu_min = float(mu_min)
+    m = modelo.copy()
+    biomasa = me._detectar_gen_biomasa(m)
+    m.reactions.get_by_id(biomasa).lower_bound = max(0.0, mu_min)
+    m.objective = producto
+    m.objective_direction = "max"
+    sol = m.optimize()
+    if sol.status == "optimal" and sol.objective_value is not None:
+        return round(max(0.0, float(sol.objective_value)), 6)
+    return 0.0
+
+
 def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     """Reevalua un diseno con me.evaluar_bacteria (criterio A) y criterio B (optimista)."""
     if isinstance(genes, str):
@@ -231,7 +251,7 @@ def _reproducibilidad(runs):
 
 
 def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, producto, biomasa, mu_min, lb,
-          estado_notas=""):
+          estado_notas="", techo=None):
     evaluados = []
     vistos = set()
     for run in runs:
@@ -256,6 +276,9 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         reprod = _reproducibilidad(runs)
     else:
         tasa = mejor = tasa_b = mejor_b = frac_dep = frac_arte = reprod = None
+    porcentaje_techo = None
+    if techo is not None and float(techo) > 0 and mejor_b is not None:
+        porcentaje_techo = round(100.0 * float(mejor_b) / float(techo), 2)
     medio_disp = medio if medio is not None else "anaerobio"
     if escenario == "icn900":
         escenario_medio = f"{escenario} / {medio_disp} ({'sin curacion' if not curacion else curacion})"
@@ -275,6 +298,9 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         "artefacto_probable": None if frac_arte is None else round(float(frac_arte), 4),
         "mejor_produccion": None if mejor is None else round(float(mejor), 6),
         "mejor_produccion_b": None if mejor_b is None else round(float(mejor_b), 6),
+        "techo": None if techo is None else round(float(techo), 6),
+        "porcentaje_techo": porcentaje_techo,
+        "linea_base_b": None if techo is None else round(float(techo), 6),
         "reproducibilidad": None if reprod is None else round(float(reprod), 4),
         "tiempo_s": round(float(tiempo_s), 4),
         "estado_notas": estado_notas,
@@ -418,8 +444,8 @@ def generar_reporte(resultados, out_dir):
     lineas = [
         "# Comparacion de herramientas",
         "",
-        "| Escenario / Medio | Herramienta | Disenos evaluados | Tasa > base (criterio A) | Tasa > base (criterio B) | Dep. reversibilidad (%) | Artefacto probable (%) | Produccion garantizada (criterio A) | Produccion maxima (criterio B) | Reproducibilidad | Tiempo (s) | Estado / Notas |",
-        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+        "| Escenario / Medio | Herramienta | Disenos evaluados | Tasa > base (criterio A) | Tasa > base (criterio B) | Dep. reversibilidad (%) | Artefacto probable (%) | Produccion garantizada (criterio A) | Produccion maxima (criterio B) | Techo | % del techo | Reproducibilidad | Tiempo (s) | Estado / Notas |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for r in resultados:
         def num(k, d=0.0):
@@ -435,7 +461,7 @@ def generar_reporte(resultados, out_dir):
         lineas.append(
             f"| {r.get('escenario_medio') or ''} | {r.get('herramienta')} | {num('disenos_evaluados')} | "
             f"{num('tasa_mayor_base')} | {num('tasa_mayor_base_b')} | {num('dep_reversibilidad')} | {num('artefacto_probable')} | "
-            f"{num('mejor_produccion')} | {num('mejor_produccion_b')} | {num('reproducibilidad')} | {num('tiempo_s')} | {num('estado_notas', '')} |"
+            f"{num('mejor_produccion')} | {num('mejor_produccion_b')} | {num('techo')} | {num('porcentaje_techo')} | {num('reproducibilidad')} | {num('tiempo_s')} | {num('estado_notas', '')} |"
         )
     with open(md_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lineas) + "\n")
@@ -465,6 +491,8 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             except Exception:
                 mu_wt = float(lb or 0.0)
             mu_min = 0.1 * mu_wt if mu_wt > 0 else 0.0
+            techo = calcular_techo(modelo, cfg["producto"], mu_min)
+            print(f"[Techo criterio B] {nombre}/{medio}/{cur}: {techo:.6f}", flush=True)
 
             # cameo OptGene
             t0 = time.time()
@@ -497,7 +525,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 estado_cameo = ""
             resultados.append(_fila("cameo", nombre, medio, cur, runs_cameo, t_cameo,
                                     modelo, cfg["producto"], biomasa, mu_min, lb,
-                                    estado_notas=estado_cameo))
+                                    estado_notas=estado_cameo, techo=techo))
             print("[Herramienta 4/4: cameo OptGene] OK", flush=True)
 
             # StrainDesign compute_strain_designs (se ejecuta sobre el modelo ya configurado: ambiente + medio + curacion)
@@ -516,7 +544,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 estado_sd_nota = ""
             res_sd = _fila("StrainDesign", nombre, medio, cur, [disenos_sd], t_sd,
                            modelo, cfg["producto"], biomasa, mu_min, lb,
-                           estado_notas=estado_sd_nota)
+                           estado_notas=estado_sd_nota, techo=techo)
             n_sd = res_sd["disenos_evaluados"]
             if estado_sd:
                 res_sd["estado_notas"] = "no se pudo comparar (StrainDesign fallo del solver: " + str(mensaje_sd) + ")"
@@ -562,7 +590,34 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             t_me = time.time() - t0
             runs_me = [r for r in runs_me if r]
             resultados.append(_fila("MetaboEngineer-Pro", nombre, medio, cur, runs_me, t_me,
-                                    modelo, cfg["producto"], biomasa, mu_min, lb))
+                                    modelo, cfg["producto"], biomasa, mu_min, lb,
+                                    techo=techo))
+            medio_disp = medio if medio is not None else "anaerobio"
+            if nombre == "icn900":
+                escenario_medio = f"{nombre} / {medio_disp} ({'sin curacion' if not cur else cur})"
+            else:
+                escenario_medio = f"{nombre} / {medio_disp}"
+            resultados.append({
+                "herramienta": "Silvestre (criterio B)",
+                "escenario": nombre,
+                "medio": medio,
+                "curacion": cur,
+                "escenario_medio": escenario_medio,
+                "disenos": [],
+                "disenos_evaluados": 1,
+                "tasa_mayor_base": None,
+                "tasa_mayor_base_b": 100.0,
+                "dep_reversibilidad": 0.0,
+                "artefacto_probable": None,
+                "mejor_produccion": None,
+                "mejor_produccion_b": round(float(techo), 6),
+                "techo": round(float(techo), 6),
+                "porcentaje_techo": 100.0,
+                "linea_base_b": round(float(techo), 6),
+                "reproducibilidad": None,
+                "tiempo_s": 0.0,
+                "estado_notas": "línea base B: silvestre sin knockouts con crecimiento >= mu_min",
+            })
     return resultados
 
 
