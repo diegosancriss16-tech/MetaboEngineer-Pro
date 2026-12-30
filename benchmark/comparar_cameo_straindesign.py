@@ -1,6 +1,7 @@
 """Benchmark comparativo cameo / straindesign / MetaboEngineer-Pro (Protocolo Seccion B)."""
 import argparse
 import json
+import logging
 import os
 import sys
 import subprocess
@@ -182,7 +183,7 @@ def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     genes = _resolver_genes(modelo, genes)
     registro = {"genes": genes, "produccion": 0.0, "produccion_max": 0.0, "mejora": 0.0 - float(lb or 0.0),
                 "mejora_max": 0.0 - float(lb or 0.0),
-                "valido": False, "valido_max": False, "rev_artefacto": False, "rev_dependiente": False, "error": None}
+                "valido": False, "valido_max": False, "rev_artefacto": None, "rev_dependiente": False, "error": None}
     if not genes:
         return registro
     try:
@@ -201,10 +202,11 @@ def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     registro["valido_max"] = mejora_max > 1e-9
     try:
         r = me.analisis_reversibilidad(modelo, producto, biomasa, list(genes), mu_min=mu_min)
-        registro["rev_artefacto"] = bool(r.get("artefacto_probable", False))
+        # None = no verificado (la verificacion no pudo calcularse), nunca se almacena como False.
+        registro["rev_artefacto"] = r.get("artefacto_probable")
         registro["rev_dependiente"] = bool(r.get("dependiente", False))
-    except Exception:  # pragma: no cover - defensa del analisis de reversibilidad
-        pass
+    except Exception as e:  # pragma: no cover - defensa del analisis de reversibilidad
+        logging.warning(f"analisis_reversibilidad fallo para {genes}: {e}")
     return registro
 
 
@@ -249,7 +251,8 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         mejor = max(e["produccion"] for e in evaluados)
         mejor_b = max(e["produccion_max"] for e in evaluados)
         frac_dep = sum(1 for e in evaluados if e["rev_dependiente"]) / n
-        frac_arte = sum(1 for e in evaluados if e["rev_artefacto"]) / n
+        arte_verificados = [e for e in evaluados if e["rev_artefacto"] is not None]
+        frac_arte = (sum(1 for e in arte_verificados if e["rev_artefacto"]) / len(arte_verificados)) if arte_verificados else None
         reprod = _reproducibilidad(runs)
     else:
         tasa = mejor = tasa_b = mejor_b = frac_dep = frac_arte = reprod = None

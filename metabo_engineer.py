@@ -38,6 +38,8 @@ from rich.panel import Panel
 from organismos import get_organism_id, taxon_conocido
 from medios import obtener_medio, obtener_curacion, listar_curaciones, listar_medios
 
+from verificacion_termodinamica import analisis_reversibilidad  # noqa: F401 (re-exportado para la API publica)
+
 console = Console()
 
 __version__ = "0.3.0"
@@ -288,71 +290,6 @@ def linea_base_wt(modelo, gen_objetivo, gen_biomasa):
             )
         v = sol_prod.objective_value
     return round(max(0.0, v), 6)
-
-
-def analisis_reversibilidad(modelo, gen_objetivo, gen_biomasa, genes, mu_min=None, umbral_persistencia=0.5, tol=1e-6):
-    """Detecta disenos cuya 'mejora' se explica por quitar el flujo INVERSO de una reaccion reversible del WT.
-
-    Para cada reaccion reversible (lb < 0 < ub) que el diseno elimina, se recalcula la linea base del WT prohibiendole el
-    sentido inverso (lb = 0). Si con eso la mejora del diseno desaparece (persistencia < umbral), el efecto es un artefacto de
-    reversibilidad (p. ej. un sumidero del producto que corre al reves), no un acoplamiento real. Solo se prueba prohibir el
-    sentido inverso. Devuelve un dict serializable; `dependiente` es True si alguna reaccion explica la mejora.
-    """
-    genes = list(genes)
-    if mu_min is None:
-        mu_min = crecimiento_minimo(modelo, gen_biomasa)
-    base = linea_base_wt(modelo, gen_objetivo, gen_biomasa)
-    fit = evaluar_bacteria(modelo, genes, gen_objetivo, gen_biomasa, mu_min=mu_min)
-    mejora = fit - base
-    res = {"genes": genes, "fitness": fit, "linea_base_wt": base, "mejora": mejora, "reacciones": [], "dependiente": False, "artefacto_probable": False}
-    if mejora <= tol:
-        return res
-    originales = {r.id: r.bounds for r in modelo.reactions}
-    with modelo:
-        for g in genes:
-            modelo.genes.get_by_id(g).knock_out()
-        desactivadas = [r.id for r in modelo.reactions if r.bounds == (0.0, 0.0) and originales[r.id] != (0.0, 0.0)]
-    with modelo:
-        modelo.objective = gen_biomasa
-        mu = modelo.slim_optimize(error_value=0.0)
-        modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu * 1.0
-        modelo.objective = gen_objetivo
-        modelo.objective_direction = 'min'
-        sol = modelo.optimize()
-        flujos = sol.fluxes if sol.status == 'optimal' else {}
-    for rid in desactivadas:
-        lb, ub = originales[rid]
-        if not (lb < 0 < ub):
-            continue
-        with modelo:
-            modelo.reactions.get_by_id(rid).lower_bound = 0.0
-            try:
-                base2 = linea_base_wt(modelo, gen_objetivo, gen_biomasa)
-            except ModeloNoViableError:
-                continue
-        mejora2 = fit - base2
-        persistencia = mejora2 / mejora
-        res["reacciones"].append({"reaccion": rid, "flujo_wt": float(flujos.get(rid, 0.0)),
-                                  "linea_base_si_irreversible": base2, "mejora_si_irreversible": mejora2,
-                                  "persistencia": persistencia})
-        if persistencia < umbral_persistencia:
-            res["dependiente"] = True
-    try:
-        import auditoria as _aud
-        cache = {}
-        artefacto = False
-        for x in res["reacciones"]:
-            if x["persistencia"] < umbral_persistencia:
-                _, veredicto = _aud._verificar_direccion(modelo, x["reaccion"], x["flujo_wt"], cache)
-                x["veredicto"] = veredicto
-                if veredicto is not None and veredicto not in ("favorable", "no_interpretable"):
-                    artefacto = True
-            else:
-                x["veredicto"] = None
-        res["artefacto_probable"] = artefacto
-    except Exception:
-        res["artefacto_probable"] = False
-    return res
 
 
 def _anunciar_umbral(modelo, gen_biomasa):
@@ -1368,7 +1305,7 @@ def _ruta_modelo_local(modelo_id):
 
 
 def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomasa, seed, parametros=None,
-                           nombre_curacion=None, curacion=None):
+                           nombre_curacion=None, curacion=None, fallos=None):
     """Todo lo necesario para reproducir y citar una corrida: version, entorno, modelo (hash), medio y umbral."""
     import cobra as _cobra
     versiones = {"python": platform.python_version(), "plataforma": platform.platform(), "cobra": _cobra.__version__}
@@ -1395,6 +1332,7 @@ def construir_proveniencia(modelo_id, modelo, ambiente, nombre_medio, gen_biomas
         "semilla": seed,
         "parametros_busqueda": parametros or {},
         "termodinamica_disponible": TERMODINAMICA_DISPONIBLE,
+        "fallos": fallos or [],
     }
 
 
