@@ -36,7 +36,7 @@ from rich.progress import track
 from rich.panel import Panel
 
 from organismos import get_organism_id, taxon_conocido
-from medios import obtener_medio, obtener_curacion, listar_curaciones, listar_medios, MEDIOS
+from medios import obtener_medio, obtener_curacion, listar_curaciones, listar_medios
 
 console = Console()
 
@@ -304,7 +304,7 @@ def analisis_reversibilidad(modelo, gen_objetivo, gen_biomasa, genes, mu_min=Non
     base = linea_base_wt(modelo, gen_objetivo, gen_biomasa)
     fit = evaluar_bacteria(modelo, genes, gen_objetivo, gen_biomasa, mu_min=mu_min)
     mejora = fit - base
-    res = {"genes": genes, "fitness": fit, "linea_base_wt": base, "mejora": mejora, "reacciones": [], "dependiente": False}
+    res = {"genes": genes, "fitness": fit, "linea_base_wt": base, "mejora": mejora, "reacciones": [], "dependiente": False, "artefacto_probable": False}
     if mejora <= tol:
         return res
     originales = {r.id: r.bounds for r in modelo.reactions}
@@ -337,6 +337,21 @@ def analisis_reversibilidad(modelo, gen_objetivo, gen_biomasa, genes, mu_min=Non
                                   "persistencia": persistencia})
         if persistencia < umbral_persistencia:
             res["dependiente"] = True
+    try:
+        import auditoria as _aud
+        cache = {}
+        artefacto = False
+        for x in res["reacciones"]:
+            if x["persistencia"] < umbral_persistencia:
+                _, veredicto = _aud._verificar_direccion(modelo, x["reaccion"], x["flujo_wt"], cache)
+                x["veredicto"] = veredicto
+                if veredicto is not None and veredicto not in ("favorable", "no_interpretable"):
+                    artefacto = True
+            else:
+                x["veredicto"] = None
+        res["artefacto_probable"] = artefacto
+    except Exception:
+        res["artefacto_probable"] = False
     return res
 
 
