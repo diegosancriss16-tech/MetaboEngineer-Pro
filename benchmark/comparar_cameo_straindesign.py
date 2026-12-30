@@ -423,8 +423,11 @@ def generar_reporte(resultados, out_dir):
             v = r.get(k, d)
             if v is None:
                 return "—"
-            if isinstance(v, float) and v == -1000000.0:
-                return "-"
+            try:
+                if v == -1000000.0 or v == -1000000:
+                    return "-"
+            except Exception:
+                pass
             return v
         lineas.append(
             f"| {r.get('escenario_medio') or ''} | {r.get('herramienta')} | {num('disenos_evaluados')} | "
