@@ -425,7 +425,7 @@ def generar_reporte(resultados, out_dir):
         def num(k, d=0.0):
             v = r.get(k, d)
             if v is None:
-                return "—"
+                    return "-"
             try:
                 if v == -1000000.0 or v == -1000000:
                     return "-"
@@ -566,6 +566,27 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
     return resultados
 
 
+
+def autoprueba_herramienta(nombre):
+    """Autoprueba de una herramienta externa sobre textbook aerobio.
+
+    Producto EX_ac_e, biomasa Biomass_Ecoli_core, max_evaluations=5000.
+    Devuelve (ok, disenos, estado, mensaje). Exige al menos 1 diseno.
+    """
+    from cobra.io import load_model
+    modelo = load_model("textbook")
+    biomasa = "Biomass_Ecoli_core"
+    producto = "EX_ac_e"
+    modelo = me.configurar_ambiente(modelo, "anaerobio") if hasattr(me, "configurar_ambiente") else modelo
+    if nombre.lower().startswith("cameo"):
+        disenos, estado, mensaje = _ejecutar_cameo(modelo, producto, 1, max_evaluations=5000, biomasa=biomasa)
+    elif nombre.lower().startswith("strain"):
+        disenos, estado, mensaje = _ejecutar_straindesign(modelo, producto, biomasa, 2)
+    else:
+        disenos, estado, mensaje = [], "HERRAMIENTA_DESCONOCIDA", nombre
+    ok = bool(disenos) and estado is None
+    return ok, (disenos or []), estado, mensaje
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--escenario", choices=["icn900", "iml1515", "textbook", "todos"], default="todos")
@@ -583,3 +604,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+

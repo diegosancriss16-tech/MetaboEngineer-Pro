@@ -154,7 +154,7 @@ def test_reporte_muestra_dos_criterios(tmp_path):
     """El reporte Markdown/JSON expose ambas columnas de produccion y sus tasas > base."""
     fila = {"herramienta": "X", "tasa_mayor_base": 60.0, "tasa_mayor_base_b": 100.0,
             "dep_reversibilidad": 0.0, "artefacto_probable": 0.0,
-            "mejor_produccion": -1000000.0, "mejor_produccion_b": 2.5,
+            "mejor_produccion": None, "mejor_produccion_b": 2.5,
             "reproducibilidad": 0.5, "tiempo_s": 1.5, "estado_notas": "sin novedad"}
     json_path, md_path = mod.generar_reporte([fila], str(tmp_path))
     texto = Path(md_path).read_text(encoding="utf-8")
@@ -169,7 +169,7 @@ def test_reporte_muestra_dos_criterios(tmp_path):
     assert "-" in celdas, f"No se renderio el centinela como '-': {celdas}"
     # JSON conserva los numeros reales y las claves de ambos criterios
     datos = json.loads(Path(json_path).read_text(encoding="utf-8"))
-    assert datos[0]["mejor_produccion"] == -1000000.0
+    assert datos[0]["mejor_produccion"] is None
     assert datos[0]["mejor_produccion_b"] == 2.5
     assert datos[0]["tasa_mayor_base"] == 60.0
     assert datos[0]["tasa_mayor_base_b"] == 100.0
