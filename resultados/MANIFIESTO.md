@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-30 11:13:35
+Generado: 2026-12-30 11:55:27
 
 ## Archivos rastreados
 
@@ -15,6 +15,9 @@ Generado: 2026-12-30 11:13:35
 | resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.json | 07ad86d9d8e12a4e77b48beb49cdc581de011aaa9af3e9f78e843b16bcc2db6c | 358136 |
 | resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md | d366e0221d4971b1aa75739813c1cb6c0aa4bce8e0ce1396bcc94035a1daa00c | 1597 |
 | resultados/comparacion_herramientas/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
+| resultados/comparacion_herramientas/cameo_textbook_diagnostico.json | 3a24e3e17e495e93466a42837ab442c925869887fc68f3df32a3f4361de1cc98 | 1039 |
+| resultados/comparacion_herramientas/cameo_textbook_diagnostico.log | 877a93208dec89b19be7d0c64e2ad760d8a5a39971732e8169a8b159de155daf | 280861 |
+| resultados/comparacion_herramientas/cameo_textbook_diagnostico_corregido.log | 4080738265c712d27fdfc7b3a90c303b37dc89257fc53028c79f48f4bc1efec0 | 108260 |
 | resultados/comparacion_herramientas/comparacion_20261229_172458.json | 50b06cf1d857d4ff1d0cfd59610c06e1ef2f90cdbbd985d6c2aa694d3ac6312b | 17516 |
 | resultados/comparacion_herramientas/comparacion_20261229_172458.md | 75a01baf51f5d7068d44801be3d0f9ec54b865888a39d4e5b9c6842090829551 | 627 |
 | resultados/comparacion_herramientas/comparacion_20261229_173745.json | 629e8dbaf0eea41cde3e6001530216bbab75ac6f81369fa8c5651185ca4e860e | 42569 |
@@ -38,4 +41,4 @@ Generado: 2026-12-30 11:13:35
 | modelos/iCN900.xml | fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f | 5677058 |
 | modelos/iML1515.xml | 9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28 | 11412293 |
 
-Total: 31 archivos rastreados.
+Total: 34 archivos rastreados.

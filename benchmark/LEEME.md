@@ -102,6 +102,20 @@ conjunto de diseños antes de presentarlo como una afirmación de robustez.
   `test_atpf.py`, `test_k4_pure.py`, `test_leave_one_out.py`, `valle_viabilidad.py`) están
   en el tag `v0.2.8-previo`; no usar estos nombres como vigentes.
 
+## Diagnóstico cameo OptGene (Tarea 4)
+
+`cameo` (`OptGene`) devolvía 0 diseños en `textbook` e `iML1515` (y sí en `iCN900`) en el entorno `.venv_benchmark`.
+
+**Versiones del entorno (`.venv_benchmark\Scripts\python.exe`):** Python 3.12.10, cameo 0.13.6, cobra 0.29.1, optlang 1.9.1, numpy 2.6.0, solver = `optlang.glpk_interface` (GLPK). No hay módulos `cplex` ni `glpk` de Python instalados.
+
+**Causa raíz: incompatibilidad cameo 0.13.6 / cobra 0.29.1, mal parcheada.** `cobra.manipulation.delete.find_gene_knockout_reactions` fue eliminado en cobra ≥0.29; `cameo.strain_design.heuristic.evolutionary.processing` lo importa en tiempo de carga, por lo que `import cameo` falla salvo que se reponga. El reposicionamiento que hacía `benchmark/comparar_cameo_straindesign.py` (en `_ejecutar_cameo`) tenía la lógica invertida: devolvía las reacciones que siguen activas tras el knockout en lugar de las inactivadas. Como `process_gene_knockout_solution` apaga las reacciones devueltas, apagaba todas las activas → cada candidato quedaba infactible → `Solver status is 'infeasible'` → 0 diseños en todos los casos.
+
+**Evidencia (log completo: `resultados/comparacion_herramientas/cameo_textbook_diagnostico.log`):** con el parche invertido, las 6 corridas (medio por defecto y anaerobio, `max_evaluations=5000` y `500`, `growth_coupled=True/False`, `plot=True/False`) terminan en `No solutions found` / `Solver status is 'infeasible'` y `data_frame` con 0 filas. Con el parche corregido (log: `cameo_textbook_diagnostico_corregido.log`) el mismo ejemplo de la documentación (textbook, objetivo `EX_ac_e`, biomasa `Biomass_Ecoli_core`, `max_evaluations=5000`, medio por defecto aerobio) devuelve **3 diseños**; bajo anaerobio (el medio que usa el script de comparación) devuelve 0, resultado biológico (sin knockout que mejore el rendimiento de acetato en anaerobiosis), no incompatibilidad.
+
+**Parámetros descartados como causa:** `max_evaluations` (5000 vs 500), `growth_coupled` (límite de crecimiento), `plot`, y medio/ambiente (aerobio vs anaerobio): todos daban 0 con el parche invertido, por lo que ninguno era la causa. La causa es la incompatibilidad del reposicionamiento de `find_gene_knockout_reactions`.
+
+**Corrección aplicada** en `benchmark/comparar_cameo_straindesign.py` (`_ejecutar_cameo`): el helper ahora devuelve las reacciones cuyo GPR evalúa a falso tras aplicar los KO.
+
 ## Ejecución típica
 
 ```bash

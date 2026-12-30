@@ -293,7 +293,6 @@ def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=500, max_knockout
                     if not rule:
                         continue
                     expresion = []
-                    valido = True
                     for tok in _re.findall(r"\(|\)|and|or|not|[^\s\(\)]+", rule, flags=_re.I):
                         t = tok.lower()
                         if t in ("and", "or", "not"):
@@ -304,11 +303,10 @@ def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=500, max_knockout
                             activo = any(g.id == tok for g in rxn.genes) and tok not in knockouts
                             expresion.append("True" if activo else "False")
                     try:
-                        if not eval(" ".join(expresion), {"__builtins__": {}}, {}):
-                            valido = False
+                        activo_reaccion = eval(" ".join(expresion), {"__builtins__": {}}, {})
                     except Exception:
-                        valido = False
-                    if valido:
+                        continue
+                    if not activo_reaccion:
                         resultado.append(rxn)
                 return resultado
             _cobra_delete.find_gene_knockout_reactions = _find_gene_knockout_reactions
