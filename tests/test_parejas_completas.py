@@ -30,10 +30,16 @@ def test_evalua_exactamente_math_comb_combs(textbook_cfg, monkeypatch):
         return orig(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _cache=_cache, mu_min=mu_min)
 
     monkeypatch.setattr(me, "evaluar_bacteria", contar)
-    res = me.escanear_parejas_completas(m, "EX_succ_e", gen_biomasa=bio, colapsar_equivalentes=False)
+    res = me.escanear_parejas_completas(
+        m, "EX_succ_e", gen_biomasa=bio, poda="ninguna", max_combinaciones=10**6,
+        colapsar_equivalentes=False,
+    )
     assert contador["n"] == esperado
     assert res["evaluadas"] == esperado
     assert res["pool"] == len(pool)
+    assert res["pool_tamano"] == len(pool)
+    assert res["criterio_poda"] == "ninguna"
+    assert res["genes_descartados"] == 0
 
 
 def test_lanza_valueerror_si_supera_max_combinaciones(textbook_cfg):
@@ -41,7 +47,10 @@ def test_lanza_valueerror_si_supera_max_combinaciones(textbook_cfg):
     pool = sorted(me.obtener_genes_no_esenciales(m, bio))
     max_comb = math.comb(len(pool), 2) - 1
     with pytest.raises(ValueError):
-        me.escanear_parejas_completas(m, "EX_succ_e", gen_biomasa=bio, max_combinaciones=max_comb, colapsar_equivalentes=False)
+        me.escanear_parejas_completas(
+            m, "EX_succ_e", gen_biomasa=bio, poda="ninguna",
+            max_combinaciones=max_comb, colapsar_equivalentes=False,
+        )
 
 
 def test_flag_parejas_completas_genera_seccion_y_guarda_json(tmp_path, monkeypatch):

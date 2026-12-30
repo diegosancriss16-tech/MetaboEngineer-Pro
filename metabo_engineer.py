@@ -1127,14 +1127,27 @@ def busqueda_aleatoria(modelo, quimico, k, presupuesto_evaluaciones, rng, mutaci
             "fallos_solver": cache.get("fallos_solver", 0)}
 
 
-def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, max_combinaciones=1_000_000, colapsar_equivalentes=False):
-    """Escaneo exhaustivo no interactivo de parejas (k=2) sobre el pool de genes no esenciales.
+def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None,
+                              max_combinaciones=5000, colapsar_equivalentes=False,
+                              poda="activos"):
+    """Escaneo exhaustivo no interactivo de parejas (k=2) sobre un pool de genes.
 
-    Evalua TODAS las combinaciones de 2 genes del pool con `evaluar_bacteria` (contexto
-    reversible: NO copia el modelo en cada iteracion). Devuelve el ranking de las mejores
-    parejas que superan `linea_base + max(1e-6, 0.01 * abs(linea_base))`, junto con el
-    numero de pares evaluados. Lanza `ValueError` si `math.comb(len(pool), 2)` supera
+    Evalua TODAS las combinaciones de 2 genes del pool con `evaluar_bacteria`
+    (contexto reversible: NO copia el modelo en cada iteracion). Devuelve el
+    ranking de las mejores parejas que superan
+    `linea_base + max(1e-6, 0.01 * abs(linea_base))`, junto con el numero de
+    pares evaluados. Lanza `ValueError` si `math.comb(len(pool), 2)` supera
     `max_combinaciones`.
+
+    poda:
+        "activos" (por omision): parte de los genes no esenciales y conserva
+            solo los que estan activos en el WT segun `genes_candidatos_activos`
+            (flujo absoluto > UMBRAL_ACTIVO; excluye reacciones EX_ y flujos ~0).
+            La intersection con los no esenciales evita evaluar knockouts letales.
+        "ninguna": conserva todos los genes no esenciales
+            (`obtener_genes_no_esenciales`, criterio 10 % de mu(WT)) sin poda
+            por flujo.
+    max_combinaciones: tope estricto de C(n, 2); lanza ValueError si se supera.
     """
     if gen_biomasa is None:
         gen_biomasa = _detectar_gen_biomasa(modelo)
@@ -1145,7 +1158,28 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, m
     if mu_min is None:
         mu_min = crecimiento_minimo(m, gen_biomasa)
 
-    pool = sorted(obtener_genes_no_esenciales(m, gen_biomasa))
+    # Construccion del pool y criterio de poda:
+    # - genes_candidatos_activos(m) optimiza el WT y devuelve los genes de las
+    #   reacciones con flujo absoluto > UMBRAL_ACTIVO (excluye EX_ y flujos ~0).
+    # - "activos" intersecta ese conjunto con los genes no esenciales
+    #   (obtener_genes_no_esenciales, criterio 10 % de mu(WT)) para no evaluar
+    #   parejas con un knockout letal; se descartan los no esenciales no activos.
+    # - "ninguna" usa todos los genes no esenciales y no aplica poda por flujo.
+    no_esenciales = set(obtener_genes_no_esenciales(m, gen_biomasa))
+    if poda == "activos":
+        pool = sorted(no_esenciales & set(genes_candidatos_activos(m)))
+        genes_descartados = len(no_esenciales) - len(pool)
+        criterio_poda = "activos"
+    elif poda == "ninguna":
+        pool = sorted(no_esenciales)
+        genes_descartados = 0
+        criterio_poda = "ninguna"
+    else:
+        raise ValueError(
+            f"poda desconocido: {poda!r}. Usa 'activos' (genes no esenciales activos "
+            "en el WT) o 'ninguna' (todos los genes no esenciales)."
+        )
+
     grupos = agrupar_genes_equivalentes(m, pool) if colapsar_equivalentes else {}
     if colapsar_equivalentes and grupos:
         pool = sorted(grupos.keys())
@@ -1153,8 +1187,8 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, m
     if n > max_combinaciones:
         raise ValueError(
             f"Demasiadas combinaciones de parejas (k=2): {n:,} combinaciones sobre "
-            f"{len(pool)} genes no esenciales exceden max_combinaciones={max_combinaciones:,}. "
-            "Reduce max_combinaciones o filtra mas agresivamente el pool de candidatos."
+            f"{len(pool)} genes ({criterio_poda}) exceden max_combinaciones={max_combinaciones:,}. "
+            "Aumenta max_combinaciones o usa poda='activos' para reducir el pool."
         )
 
     linea_base = linea_base_wt(m, quimico, gen_biomasa)
@@ -1192,6 +1226,10 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None, m
         "umbral": umbral,
         "evaluadas": n,
         "pool": len(pool),
+        "pool_tamano": len(pool),
+        "pool_base_tamano": len(no_esenciales),
+        "genes_descartados": genes_descartados,
+        "criterio_poda": criterio_poda,
         "superan_linea_base": len(superan),
         "top10": [{"genes": r["genes"], "fitness": round(r["fitness"], 6)} for r in resultados[:10]],
         "parejas": [{"genes": r["genes"], "fitness": round(r["fitness"], 6)} for r in superan],
