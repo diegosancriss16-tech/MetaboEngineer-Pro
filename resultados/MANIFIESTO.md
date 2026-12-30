@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-30 17:24:04
+Generado: 2026-12-30 17:44:51
 
 ## Archivos rastreados
 
@@ -18,12 +18,6 @@ Generado: 2026-12-30 17:24:04
 | resultados/comparacion_herramientas/cameo_textbook_diagnostico.json | 3a24e3e17e495e93466a42837ab442c925869887fc68f3df32a3f4361de1cc98 | 1039 |
 | resultados/comparacion_herramientas/cameo_textbook_diagnostico.log | 877a93208dec89b19be7d0c64e2ad760d8a5a39971732e8169a8b159de155daf | 280861 |
 | resultados/comparacion_herramientas/cameo_textbook_diagnostico_corregido.log | 4080738265c712d27fdfc7b3a90c303b37dc89257fc53028c79f48f4bc1efec0 | 108260 |
-| resultados/comparacion_herramientas/comparacion_20261230_151833.json | e8e1870a6ebd21d7b0b48a022bf25add866509c3bad75d7d3e5c284421715067 | 23939 |
-| resultados/comparacion_herramientas/comparacion_20261230_151833.md | aa29bc136218c3c5c90654b2ba7c40f72a2d1f06de2957cd99a92026eba18350 | 695 |
-| resultados/comparacion_herramientas/comparacion_20261230_153607.json | 4a0e4d5d0ed7d2307e07f53d2e2f404be2ceb6c8c79d356618c56443aa0adb48 | 54874 |
-| resultados/comparacion_herramientas/comparacion_20261230_153607.md | cbc3dd7a78f140410625ab349bd0d5265356a8aeb4943723b1a149428d1d65e2 | 2163 |
-| resultados/comparacion_herramientas/comparacion_20261230_160619.json | 1c1b61a0e73717eb1cd6fc441cc5f05a38128caa2b8d56987e2a96b10eeea292 | 3922 |
-| resultados/comparacion_herramientas/comparacion_20261230_160619.md | b8a1e6b98ee11a4c7fcf9b9bf654cbd0c3a141b89bd4ea6badd521fff8490a79 | 1076 |
 | resultados/comparacion_herramientas/comparacion_20261230_162630.json | 45cdd65e8116424384e14222f352036b458bc6e276b62f172ee3809b63f07673 | 24863 |
 | resultados/comparacion_herramientas/comparacion_20261230_162630.md | 093b218916d878781fd44d6603b2b5ca52af38148394d41118cec452f501d61a | 974 |
 | resultados/comparacion_herramientas/comparacion_20261230_165931.json | 1f34fb22a9c01a61cd1a90773f769d1a9f4326e92ff9f6fdc3bf44233dbd1a28 | 58670 |
@@ -47,7 +41,13 @@ Generado: 2026-12-30 17:24:04
 | resultados/obsoletos/comparacion_20261229_174922.md | a60ac08a972789098a94302115972cbd43d5f50b045993231782b4b7cc51412b | 704 |
 | resultados/obsoletos/comparacion_20261229_202933.json | b8fbbcd9dd642c0dbc853ad5f05cfd6e081d5eb5246c8bda4419226983fceb5f | 23600 |
 | resultados/obsoletos/comparacion_20261229_202933.md | f0eeb9e5ae75b4caa2c04bdd7680fa6aa5a887b04e3358e535a0ba00ac3ed3a7 | 762 |
-| resultados/obsoletos/LEEME.md | 9cd530f8d2a0fe2576a10d0030c0b40fa57173e91723844fa14567b32f88f0c5 | 115 |
+| resultados/obsoletos/comparacion_20261230_151833.json | e8e1870a6ebd21d7b0b48a022bf25add866509c3bad75d7d3e5c284421715067 | 23939 |
+| resultados/obsoletos/comparacion_20261230_151833.md | aa29bc136218c3c5c90654b2ba7c40f72a2d1f06de2957cd99a92026eba18350 | 695 |
+| resultados/obsoletos/comparacion_20261230_153607.json | 4a0e4d5d0ed7d2307e07f53d2e2f404be2ceb6c8c79d356618c56443aa0adb48 | 54874 |
+| resultados/obsoletos/comparacion_20261230_153607.md | cbc3dd7a78f140410625ab349bd0d5265356a8aeb4943723b1a149428d1d65e2 | 2163 |
+| resultados/obsoletos/comparacion_20261230_160619.json | 1c1b61a0e73717eb1cd6fc441cc5f05a38128caa2b8d56987e2a96b10eeea292 | 3922 |
+| resultados/obsoletos/comparacion_20261230_160619.md | b8a1e6b98ee11a4c7fcf9b9bf654cbd0c3a141b89bd4ea6badd521fff8490a79 | 1076 |
+| resultados/obsoletos/LEEME.md | 1990da4b315329e8aeffb1ea94691afe5ad11e4b072cf57cf317e22094c8b2f4 | 1632 |
 | resultados/validacion_tnseq/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/validacion_tnseq/validacion_tnseq_iCN900.json | 58d1aadc4dbce2f1a135cb3f192c1535b9f910d9715225e1eeeaee846d304006 | 6951 |
 | resultados/validacion_tnseq/validacion_tnseq_iCN900.md | 089ec3d4a374a9f24437e7f69e5797ffb69920127873f47ca466b5b532ff3c2e | 4799 |
