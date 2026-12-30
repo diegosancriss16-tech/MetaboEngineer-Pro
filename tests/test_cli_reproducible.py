@@ -4,6 +4,7 @@ en cada version o maquina.
 """
 import argparse
 import random
+import sys
 
 import pytest
 
@@ -31,11 +32,24 @@ def test_metodo_optknock_rechazado_por_el_cli():
 
 
 def test_cli_parejas_completas_sin_nameerror(monkeypatch, capsys):
-    monkeypatch.setattr(cli_experto, "cargar_modelo_universal", lambda m: __import__("cobra").io.load_model("textbook"))
-    import subprocess, sys
-    r = subprocess.run([sys.executable, "cli_experto.py", "-m", "textbook", "-q", "EX_succ_e", "--parejas-completas"], capture_output=True, text=True)
-    assert r.returncode == 0
-    assert "NameError" not in (r.stdout + r.stderr)
+    monkeypatch.setattr(cli_experto, "cargar_modelo_universal", lambda m: (__import__("cobra").io.load_model("textbook"), "Modelo 'textbook' cargado desde bundle COBRApy."))
+    # El GA devuelve un diseno viable fijo para forzar la entrada al bloque `if args.parejas_completas:`.
+    # `metodo_ia` lee `buscar_diseno` desde el espacio de nombres de `cli_experto`, por eso se parchea ahi.
+    monkeypatch.setattr(cli_experto, "buscar_diseno", lambda *a, **k: {
+        "genes_busqueda": ["b0720"],
+        "fitness_busqueda": 0.5,
+        "genes": ["b0720"],
+        "genes_minimos": ["b0720"],
+        "fitness": 0.5,
+        "linea_base": 0.0,
+        "mu_min": 0.08,
+        "evaluaciones_unicas": 10,
+    })
+    monkeypatch.setattr(sys, "argv", ["cli_experto.py", "-m", "textbook", "-q", "EX_succ_e", "--parejas-completas"])
+    rc = cli_experto.main()
+    assert rc == 0
+    capturado = capsys.readouterr()
+    assert "NameError" not in (capturado.out + capturado.err)
 
 
 def test_metodo_ia_no_depende_del_generador_global(entorno):

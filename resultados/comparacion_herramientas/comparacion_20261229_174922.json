@@ -7,12 +7,13 @@
     "escenario_medio": "iml1515 / anaerobio",
     "disenos": [],
     "disenos_evaluados": 0,
-    "tasa_mayor_base": 0.0,
-    "frac_rev_artefacto": 0.0,
-    "mejor_produccion": 0.0,
-    "reproducibilidad": 0.0,
-    "tiempo_s": 0.0,
-    "estado_notas": "cameo devolvio 0 soluciones (OptGene no encontro knockouts validos en k<=4)"
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 403.84,
+    "estado_notas": "no se pudo comparar (OptGene no encontro knockouts validos en k<=4)"
   },
   {
     "herramienta": "StrainDesign",
@@ -23,508 +24,519 @@
     "disenos": [
       {
         "genes": [
-          "ispH"
+          "b2599"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispH' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "nadB"
+          "b0029"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'nadB' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "pdxA"
+          "b2574"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'pdxA' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "coaE"
+          "b0052"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'coaE' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "nadC"
+          "b0103"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'nadC' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "panD"
+          "b0109"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'panD' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "panC"
+          "b0131"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'panC' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "panB"
+          "b0133"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'panB' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "folK"
+          "b0134"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'folK' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "dxr"
+          "b0142"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'dxr' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispU"
+          "b0173"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispU' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "dxs"
+          "b0174"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'dxs' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispA"
+          "b0420"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispA' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thiI"
+          "b0421"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thiI' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "nadA"
+          "b0423"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'nadA' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "bioA"
+          "b0750"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'bioA' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "bioB"
+          "b0774"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'bioB' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "bioF"
+          "b0775"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'bioF' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "bioC"
+          "b0776"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'bioC' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "bioD"
+          "b0777"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'bioD' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispE"
+          "b0778"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispE' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "folE"
+          "b1208"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'folE' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "folC"
+          "b2153"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'folC' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispG"
+          "b2315"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispG' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "pdxJ"
+          "b2515"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'pdxJ' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispF"
+          "b2564"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispF' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispD"
+          "b2746"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispD' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "folB"
+          "b2747"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'folB' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "folP"
+          "b3058"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'folP' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ispB"
+          "b3177"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ispB' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "cysG"
+          "b3187"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'cysG' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "bioH"
+          "b3368"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'bioH' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "coaD"
+          "b3412"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'coaD' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "dfp"
+          "b3634"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'dfp' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ubiD"
+          "b3639"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ubiD' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "coaA"
+          "b3843"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'coaA' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thiH"
+          "b3974"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thiH' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thiF"
+          "b3990"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thiF' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thiE"
+          "b3992"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thiE' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thiC"
+          "b3993"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thiC' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "ubiA"
+          "b3994"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'ubiA' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thiS"
+          "b4040"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thiS' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "tktB",
-          "tktA"
+          "b4407"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'tktB' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "proC"
+          "b1092"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'proC' no existe en el modelo.\")"
+        "error": null
       },
       {
         "genes": [
-          "thyA"
+          "b0084"
         ],
-        "produccion": 0.0,
-        "mejora": -0.052562,
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
         "valido": false,
         "rev_artefacto": false,
         "rev_dependiente": false,
-        "error": "ValueError(\"El gen 'thyA' no existe en el modelo.\")"
+        "error": null
+      },
+      {
+        "genes": [
+          "b0635"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.052562,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
       }
     ],
-    "disenos_evaluados": 45,
+    "disenos_evaluados": 46,
     "tasa_mayor_base": 0.0,
-    "frac_rev_artefacto": 0.0,
-    "mejor_produccion": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": -1000000.0,
     "reproducibilidad": 0.0,
-    "tiempo_s": 84.968,
-    "estado_notas": "45 disenos con FVA-minimo garantizado = 0.0 bajo el juez unico"
+    "tiempo_s": 152.3569,
+    "estado_notas": "46 disenos evaluados con FVA-minimo garantizado = 0.0 bajo el juez unico"
   },
   {
     "herramienta": "MetaboEngineer-Pro",
@@ -551,7 +563,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": true,
+        "rev_artefacto": false,
         "rev_dependiente": true,
         "error": null
       },
@@ -562,7 +574,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": true,
+        "rev_artefacto": false,
         "rev_dependiente": true,
         "error": null
       },
@@ -573,7 +585,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": true,
+        "rev_artefacto": false,
         "rev_dependiente": true,
         "error": null
       },
@@ -595,7 +607,7 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": true,
+        "rev_artefacto": false,
         "rev_dependiente": true,
         "error": null
       },
@@ -628,17 +640,18 @@
         "produccion": 1.556154,
         "mejora": 1.503592,
         "valido": true,
-        "rev_artefacto": true,
+        "rev_artefacto": false,
         "rev_dependiente": true,
         "error": null
       }
     ],
     "disenos_evaluados": 9,
     "tasa_mayor_base": 55.56,
-    "frac_rev_artefacto": 0.5556,
+    "dep_reversibilidad": 0.5556,
+    "artefacto_probable": 0.0,
     "mejor_produccion": 1.556154,
     "reproducibilidad": 0.1111,
-    "tiempo_s": 235.4778,
+    "tiempo_s": 126.7042,
     "estado_notas": ""
   }
 ]

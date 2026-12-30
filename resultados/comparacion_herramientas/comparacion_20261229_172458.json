@@ -1,0 +1,776 @@
+[
+  {
+    "herramienta": "cameo",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "reproducibilidad": null,
+    "tiempo_s": 11.0665,
+    "estado_notas": "no se pudo comparar (OptGene no encontro knockouts validos en k<=4)"
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "b2914",
+          "b4090"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1136"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3956"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2465",
+          "b2935"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0720"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0118",
+          "b1276"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3731"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3732"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3733"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3734"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3735"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3736"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3737"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0114",
+          "b3738"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3731"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3732"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3733"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3734"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3735"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3736"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3737"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0115",
+          "b3738"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3731"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3732"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3733"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3734"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3735"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3736"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3737"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0116",
+          "b3738"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1297",
+          "b3870"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b0451"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1761",
+          "b3212"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1761",
+          "b3213"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2987",
+          "b3493"
+        ],
+        "produccion": -1000000.0,
+        "mejora": -1000000.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1241",
+          "b0351"
+        ],
+        "produccion": 17.758027,
+        "mejora": 17.758027,
+        "valido": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b0875"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3731"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3732"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3733"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3734"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3735"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3736"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3737"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "s0001",
+          "b3738"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 45,
+    "tasa_mayor_base": 2.22,
+    "dep_reversibilidad": 0.0222,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 17.758027,
+    "reproducibilidad": 0.0,
+    "tiempo_s": 5.1608,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "b0729"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2296"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3870"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3734"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b4154"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3925"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b4153"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0979"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2458"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2286"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0728"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1524"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0724"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3236"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1241"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b0351"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1761"
+        ],
+        "produccion": 0.0,
+        "mejora": 0.0,
+        "valido": false,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 17,
+    "tasa_mayor_base": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "reproducibilidad": 0.1176,
+    "tiempo_s": 20.0888,
+    "estado_notas": ""
+  }
+]
