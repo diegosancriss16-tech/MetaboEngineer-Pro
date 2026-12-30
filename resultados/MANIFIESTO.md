@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-29 19:22:15
+Generado: 2026-12-29 20:47:36
 
 ## Archivos rastreados
 
@@ -21,6 +21,8 @@ Generado: 2026-12-29 19:22:15
 | resultados/comparacion_herramientas/comparacion_20261229_173745.md | cdb6c814aac801cebdc9c8d24aea6e5144e9ff9f6b166da97aed5ecdabc8bb1e | 1955 |
 | resultados/comparacion_herramientas/comparacion_20261229_174922.json | 8191c24fa17c7efad6006c3e6506366b11e953fb3414700deddf16af13d4601e | 15529 |
 | resultados/comparacion_herramientas/comparacion_20261229_174922.md | a60ac08a972789098a94302115972cbd43d5f50b045993231782b4b7cc51412b | 704 |
+| resultados/comparacion_herramientas/comparacion_20261229_202933.json | b8fbbcd9dd642c0dbc853ad5f05cfd6e081d5eb5246c8bda4419226983fceb5f | 23600 |
+| resultados/comparacion_herramientas/comparacion_20261229_202933.md | f0eeb9e5ae75b4caa2c04bdd7680fa6aa5a887b04e3358e535a0ba00ac3ed3a7 | 762 |
 | resultados/ecoli/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.json | da2ec6128e8e21deaadeea163b12e0cc136f948cca755414b1a3c2a717347a75 | 74950 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.md | 964d86582def0e3259848c37d7636f10689b741f58618e53b6029d3d1f54213d | 10431 |
@@ -35,4 +37,4 @@ Generado: 2026-12-29 19:22:15
 | modelos/iCN900.xml | fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f | 5677058 |
 | modelos/iML1515.xml | 9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28 | 11412293 |
 
-Total: 28 archivos rastreados.
+Total: 30 archivos rastreados.
