@@ -1,32 +1,30 @@
 # Diagnóstico textbook
 
-- diseño ['b1241','b0351'] producción evaluada: 17.758027
-- baseline: 0.0
-- posición en escaneo completo: None (total 8)
+- modelo: textbook (95 reacciones, 137 genes), ambiente anaerobio
+- producto: EX_lac__D_e
+- producción evaluada de ['b1241', 'b0351']: 17.758027
+- línea base WT: 0.0
+- mu(WT): 0.21166294973531055; mu_min (10 %): 0.021166294973531057
 
-## Búsqueda GA
+## Escaneo exhaustivo de parejas (k=2)
 
-| k | poblacion | generaciones | seeds con fitness > baseline (/10) |
+| Poda | Pool (genes) | Descartados | Evaluadas C(n,2) | Superan línea base | ¿b1241+b0351? | Posición en 'parejas' | Posición en 'top10' | Fitness del par |
+|---|---|---|---|---|---|---|---|---|
+| activos | 62 | 65 | 1891 | 1 | Sí | 1 | — | 17.758027 |
+| ninguna | 127 | 0 | 8001 | 1 | Sí | 1 | — | 17.758027 |
+
+Con `poda='ninguna'` el número de combinaciones es C(n,2) con n = 127 genes no esenciales: 8001. Con `poda='activos'` el pool es 62 genes y se descartan 65 genes no esenciales no activos.
+
+## Búsqueda GA (rejilla reducida: 2 configuraciones × 3 seeds)
+
+| k | poblacion | generaciones | seeds con fitness > baseline (/3) |
 |---|---|---|---|
-| 2 | 20 | 10 | 0 |
-| 2 | 20 | 30 | 2 |
-| 2 | 20 | 60 | 3 |
-| 2 | 50 | 10 | 2 |
-| 2 | 50 | 30 | 3 |
-| 2 | 50 | 60 | 4 |
-| 2 | 100 | 10 | 3 |
-| 2 | 100 | 30 | 4 |
-| 2 | 100 | 60 | 7 |
-| 4 | 20 | 10 | 0 |
-| 4 | 20 | 30 | 1 |
-| 4 | 20 | 60 | 3 |
-| 4 | 50 | 10 | 1 |
-| 4 | 50 | 30 | 4 |
-| 4 | 50 | 60 | 4 |
-| 4 | 100 | 10 | 3 |
-| 4 | 100 | 30 | 4 |
-| 4 | 100 | 60 | 4 |
+| 2 | 100 | 60 | 2 |
+| 4 | 50 | 60 | 2 |
 
-## Conclusión (hipótesis)
+## Conclusión
 
-Hipótesis: el fallo no se explica solo por presupuesto, porque incluso con k=4 y poblaciones/generaciones altas la pareja no se recupera sistemáticamente; probablemente el GA no explora esa combinación o el criterio de evaluación difiere del de StrainDesign.
+Hecho de esta corrida: con `poda='ninguna'` el escaneo evalúa C(n,2) con n=127 genes no esenciales (8001 parejas) y recupera la pareja ['b1241', 'b0351'] en la posición 1 de 'parejas'.
+Con `poda='activos'` el pool es 62 genes y se descartan 65 genes no esenciales no activos; recupera la pareja ['b1241', 'b0351'] en la posición 1 de 'parejas'.
+
+Hipótesis (no comprobada en esta corrida): la reducción del pool por `poda='activos'` puede afectar la cobertura de combinaciones con genes no esenciales no activos; en este textbook la pareja siguió recuperándose, por lo que esa exclusión no se observa. La rejilla GA se redujo a dos configuraciones y tres seeds por tiempo de cómputo; no es una rejilla exhaustiva.
