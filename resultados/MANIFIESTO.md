@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-30 16:14:09
+Generado: 2026-12-30 17:24:04
 
 ## Archivos rastreados
 
@@ -24,6 +24,12 @@ Generado: 2026-12-30 16:14:09
 | resultados/comparacion_herramientas/comparacion_20261230_153607.md | cbc3dd7a78f140410625ab349bd0d5265356a8aeb4943723b1a149428d1d65e2 | 2163 |
 | resultados/comparacion_herramientas/comparacion_20261230_160619.json | 1c1b61a0e73717eb1cd6fc441cc5f05a38128caa2b8d56987e2a96b10eeea292 | 3922 |
 | resultados/comparacion_herramientas/comparacion_20261230_160619.md | b8a1e6b98ee11a4c7fcf9b9bf654cbd0c3a141b89bd4ea6badd521fff8490a79 | 1076 |
+| resultados/comparacion_herramientas/comparacion_20261230_162630.json | 45cdd65e8116424384e14222f352036b458bc6e276b62f172ee3809b63f07673 | 24863 |
+| resultados/comparacion_herramientas/comparacion_20261230_162630.md | 093b218916d878781fd44d6603b2b5ca52af38148394d41118cec452f501d61a | 974 |
+| resultados/comparacion_herramientas/comparacion_20261230_165931.json | 1f34fb22a9c01a61cd1a90773f769d1a9f4326e92ff9f6fdc3bf44233dbd1a28 | 58670 |
+| resultados/comparacion_herramientas/comparacion_20261230_165931.md | 95551095cabd04ea324a610463214bc7c6b125ee9b2b2ccf83409559d1c718f8 | 3231 |
+| resultados/comparacion_herramientas/comparacion_20261230_172402.json | 47646e8f6080fc9f1b0ee2f34d5526d2e35dc4bcdec063e43ab0a95187c69405 | 8289 |
+| resultados/comparacion_herramientas/comparacion_20261230_172402.md | 967d897e4abad69c0633745b5d1210843c06b50eb43b4bee70bb5d490e411a14 | 1001 |
 | resultados/comparacion_herramientas/diagnostico_textbook.md | 6059fa55329d09bc44d2d624a3fa8179b519c855cb20b5e5fc68ee1c53703b2f | 1777 |
 | resultados/ecoli/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.json | da2ec6128e8e21deaadeea163b12e0cc136f948cca755414b1a3c2a717347a75 | 74950 |
@@ -48,4 +54,4 @@ Generado: 2026-12-30 16:14:09
 | modelos/iCN900.xml | fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f | 5677058 |
 | modelos/iML1515.xml | 9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28 | 11412293 |
 
-Total: 41 archivos rastreados.
+Total: 47 archivos rastreados.

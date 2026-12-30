@@ -1,0 +1,309 @@
+[
+  {
+    "herramienta": "cameo",
+    "escenario": "iml1515",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "iml1515 / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "('b3731',)",
+          "('b3732',)",
+          "('b3733',)",
+          "('b3738',)"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 0.0,
+        "mejora": -0.052562,
+        "mejora_max": -0.052562,
+        "valido": false,
+        "valido_max": false,
+        "rev_artefacto": null,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('b3731',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('b3236',)"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 0.0,
+        "mejora": -0.052562,
+        "mejora_max": -0.052562,
+        "valido": false,
+        "valido_max": false,
+        "rev_artefacto": null,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('b3236',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('b3735',)",
+          "('b3737',)",
+          "('b3734',)"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 0.0,
+        "mejora": -0.052562,
+        "mejora_max": -0.052562,
+        "valido": false,
+        "valido_max": false,
+        "rev_artefacto": null,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('b3735',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('b3738',)",
+          "('b3733',)"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 0.0,
+        "mejora": -0.052562,
+        "mejora_max": -0.052562,
+        "valido": false,
+        "valido_max": false,
+        "rev_artefacto": null,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('b3738',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('b3735',)"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 0.0,
+        "mejora": -0.052562,
+        "mejora_max": -0.052562,
+        "valido": false,
+        "valido_max": false,
+        "rev_artefacto": null,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('b3735',)' no existe en el modelo.\")"
+      },
+      {
+        "genes": [
+          "('b3731',)",
+          "('b3733',)",
+          "('b3732',)",
+          "('b3735',)"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 0.0,
+        "mejora": -0.052562,
+        "mejora_max": -0.052562,
+        "valido": false,
+        "valido_max": false,
+        "rev_artefacto": null,
+        "rev_dependiente": false,
+        "error": "ValueError(\"El gen '('b3731',)' no existe en el modelo.\")"
+      }
+    ],
+    "disenos_evaluados": 6,
+    "tasa_mayor_base": 0.0,
+    "tasa_mayor_base_b": 0.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": null,
+    "mejor_produccion": 0.0,
+    "mejor_produccion_b": 0.0,
+    "techo": 16.26593,
+    "porcentaje_techo": 0.0,
+    "linea_base_b": 16.26593,
+    "reproducibilidad": 0.1667,
+    "tiempo_s": 591.0576,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "iml1515",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "iml1515 / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "tasa_mayor_base_b": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "mejor_produccion_b": null,
+    "techo": 16.26593,
+    "porcentaje_techo": null,
+    "linea_base_b": 16.26593,
+    "reproducibilidad": null,
+    "tiempo_s": 170.9536,
+    "estado_notas": "no se pudo comparar (StrainDesign fallo del solver: timeout)",
+    "estado": "CRASH_SOLVER",
+    "mensaje": "timeout"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "iml1515",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "iml1515 / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "b3844"
+        ],
+        "produccion": 0.052068,
+        "produccion_max": 16.262305,
+        "mejora": -0.000494,
+        "mejora_max": 16.209743,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3732"
+        ],
+        "produccion": 1.556154,
+        "produccion_max": 15.653752,
+        "mejora": 1.503592,
+        "mejora_max": 15.60119,
+        "valido": true,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3733"
+        ],
+        "produccion": 1.556154,
+        "produccion_max": 15.653752,
+        "mejora": 1.503592,
+        "mejora_max": 15.60119,
+        "valido": true,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3735"
+        ],
+        "produccion": 1.556154,
+        "produccion_max": 15.653752,
+        "mejora": 1.503592,
+        "mejora_max": 15.60119,
+        "valido": true,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2415"
+        ],
+        "produccion": 0.045318,
+        "produccion_max": 15.647636,
+        "mejora": -0.007244,
+        "mejora_max": 15.595074,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3736"
+        ],
+        "produccion": 1.556154,
+        "produccion_max": 15.653752,
+        "mejora": 1.503592,
+        "mejora_max": 15.60119,
+        "valido": true,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      },
+      {
+        "genes": [
+          "b1518"
+        ],
+        "produccion": 0.052562,
+        "produccion_max": 16.265919,
+        "mejora": 0.0,
+        "mejora_max": 16.213357,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3846"
+        ],
+        "produccion": 0.052153,
+        "produccion_max": 16.260941,
+        "mejora": -0.000409,
+        "mejora_max": 16.208379,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3734"
+        ],
+        "produccion": 1.556154,
+        "produccion_max": 15.653752,
+        "mejora": 1.503592,
+        "mejora_max": 15.60119,
+        "valido": true,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": true,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 9,
+    "tasa_mayor_base": 55.56,
+    "tasa_mayor_base_b": 100.0,
+    "dep_reversibilidad": 0.5556,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 1.556154,
+    "mejor_produccion_b": 16.265919,
+    "techo": 16.26593,
+    "porcentaje_techo": 100.0,
+    "linea_base_b": 16.26593,
+    "reproducibilidad": 0.1111,
+    "tiempo_s": 664.8484,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "Silvestre (criterio B)",
+    "escenario": "iml1515",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "iml1515 / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 1,
+    "tasa_mayor_base": null,
+    "tasa_mayor_base_b": 100.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "mejor_produccion_b": 16.26593,
+    "techo": 16.26593,
+    "porcentaje_techo": 100.0,
+    "linea_base_b": 16.26593,
+    "reproducibilidad": null,
+    "tiempo_s": 0.0,
+    "estado_notas": "l\u00ednea base B: silvestre sin knockouts con crecimiento >= mu_min"
+  }
+]
