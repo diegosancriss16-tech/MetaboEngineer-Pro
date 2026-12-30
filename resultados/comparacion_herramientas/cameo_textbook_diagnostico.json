@@ -1,0 +1,49 @@
+{
+  "versiones": {
+    "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+    "numpy": "2.6.0",
+    "cameo": "0.13.6",
+    "cobra": "0.29.1",
+    "optlang": "1.9.1",
+    "cplex": null,
+    "glpk": null
+  },
+  "corridas": [
+    {
+      "nombre": "run1_default_medio",
+      "disenos": [],
+      "n_df": 0,
+      "n_solutions": null
+    },
+    {
+      "nombre": "run2_anaerobio_comparar_script",
+      "disenos": [],
+      "n_df": 0,
+      "n_solutions": null
+    },
+    {
+      "nombre": "run3_max_evaluations_500",
+      "disenos": [],
+      "n_df": 0,
+      "n_solutions": null
+    },
+    {
+      "nombre": "run4_growth_coupled_True",
+      "disenos": [],
+      "n_df": 0,
+      "n_solutions": null
+    },
+    {
+      "nombre": "run5_plot_False",
+      "disenos": [],
+      "n_df": 0,
+      "n_solutions": null
+    },
+    {
+      "nombre": "run6_aerobio_default_medio",
+      "disenos": [],
+      "n_df": 0,
+      "n_solutions": null
+    }
+  ]
+}

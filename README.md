@@ -129,7 +129,8 @@ El hallazgo diagnóstico de **textbook** es el mismo patrón: StrainDesign devue
 🔗 Fuentes:
 - [`comparacion_20261229_172458.md`](resultados/comparacion_herramientas/comparacion_20261229_172458.md) — textbook / anaerobio.
 - [`comparacion_20261229_173745.md`](resultados/comparacion_herramientas/comparacion_20261229_173745.md) — iCN900 / cdmm_like y mdm.
-- [`comparacion_20261229_174922.md`](resultados/comparacion_herramientas/comparacion_20261229_174922.md) — iML1515 / anaerobio.
+- [`comparacion_20261229_202933.md`](resultados/comparacion_herramientas/comparacion_20261229_202933.md) — textbook / juez doble.
+- [`diagnostico_textbook.md`](resultados/comparacion_herramientas/diagnostico_textbook.md) — diagnóstico textbook (hipótesis).
 
 ## 🧫 C. difficile (iCN900): Producción y costo de crecimiento
 

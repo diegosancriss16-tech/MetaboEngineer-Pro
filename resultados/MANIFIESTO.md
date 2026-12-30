@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-29 19:22:15
+Generado: 2026-12-30 12:08:19
 
 ## Archivos rastreados
 
@@ -15,12 +15,18 @@ Generado: 2026-12-29 19:22:15
 | resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.json | 07ad86d9d8e12a4e77b48beb49cdc581de011aaa9af3e9f78e843b16bcc2db6c | 358136 |
 | resultados/cdifficile/sin_curacion/comparacion_medios_iCN900_EX_ac_e_20261226_234750.md | d366e0221d4971b1aa75739813c1cb6c0aa4bce8e0ce1396bcc94035a1daa00c | 1597 |
 | resultados/comparacion_herramientas/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
+| resultados/comparacion_herramientas/cameo_textbook_diagnostico.json | 3a24e3e17e495e93466a42837ab442c925869887fc68f3df32a3f4361de1cc98 | 1039 |
+| resultados/comparacion_herramientas/cameo_textbook_diagnostico.log | 877a93208dec89b19be7d0c64e2ad760d8a5a39971732e8169a8b159de155daf | 280861 |
+| resultados/comparacion_herramientas/cameo_textbook_diagnostico_corregido.log | 4080738265c712d27fdfc7b3a90c303b37dc89257fc53028c79f48f4bc1efec0 | 108260 |
 | resultados/comparacion_herramientas/comparacion_20261229_172458.json | 50b06cf1d857d4ff1d0cfd59610c06e1ef2f90cdbbd985d6c2aa694d3ac6312b | 17516 |
 | resultados/comparacion_herramientas/comparacion_20261229_172458.md | 75a01baf51f5d7068d44801be3d0f9ec54b865888a39d4e5b9c6842090829551 | 627 |
 | resultados/comparacion_herramientas/comparacion_20261229_173745.json | 629e8dbaf0eea41cde3e6001530216bbab75ac6f81369fa8c5651185ca4e860e | 42569 |
 | resultados/comparacion_herramientas/comparacion_20261229_173745.md | cdb6c814aac801cebdc9c8d24aea6e5144e9ff9f6b166da97aed5ecdabc8bb1e | 1955 |
 | resultados/comparacion_herramientas/comparacion_20261229_174922.json | 8191c24fa17c7efad6006c3e6506366b11e953fb3414700deddf16af13d4601e | 15529 |
 | resultados/comparacion_herramientas/comparacion_20261229_174922.md | a60ac08a972789098a94302115972cbd43d5f50b045993231782b4b7cc51412b | 704 |
+| resultados/comparacion_herramientas/comparacion_20261229_202933.json | b8fbbcd9dd642c0dbc853ad5f05cfd6e081d5eb5246c8bda4419226983fceb5f | 23600 |
+| resultados/comparacion_herramientas/comparacion_20261229_202933.md | f0eeb9e5ae75b4caa2c04bdd7680fa6aa5a887b04e3358e535a0ba00ac3ed3a7 | 762 |
+| resultados/comparacion_herramientas/diagnostico_textbook.md | 364990e928c5df5934456a0e401ac6291e076d9543915ff66d61da858b1705ff | 946 |
 | resultados/ecoli/.gitkeep | e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 | 0 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.json | da2ec6128e8e21deaadeea163b12e0cc136f948cca755414b1a3c2a717347a75 | 74950 |
 | resultados/ecoli/auditoria_iML1515_EX_succ_e_20261227_010934.md | 964d86582def0e3259848c37d7636f10689b741f58618e53b6029d3d1f54213d | 10431 |
@@ -35,4 +41,4 @@ Generado: 2026-12-29 19:22:15
 | modelos/iCN900.xml | fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f | 5677058 |
 | modelos/iML1515.xml | 9c772d44ca43350e40dc7ee86c7aa148796856be1eea45e5406c6df8f7dcde28 | 11412293 |
 
-Total: 28 archivos rastreados.
+Total: 34 archivos rastreados.
