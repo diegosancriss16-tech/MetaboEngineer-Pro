@@ -140,11 +140,14 @@ def test_no_interpretable_es_revision_manual_y_no_artefacto(monkeypatch, tmp_pat
     assert "no se confirma ni se descarta" in chk["detalle"]
 
 
-def test_sin_dato_se_sigue_tratando_con_cautela(monkeypatch, tmp_path):
+def test_sin_dato_es_no_verificado_y_no_artefacto(monkeypatch, tmp_path):
+    """Sin DG' no se afirma ni se descarta un artefacto: AVISO con 'no verificado' (nunca marcado ni limpio)."""
     monkeypatch.chdir(tmp_path)
     chk = _auditar_toy(monkeypatch, "sin_dato", None)
-    assert chk["estado"] == "AVISO" and chk["datos"]["disenos_marcados"] == 1 and chk["datos"]["disenos_revision_manual"] == 0
-    assert "posible artefacto" in chk["detalle"]
+    assert chk["estado"] == "AVISO"
+    assert chk["datos"]["disenos_marcados"] == 0 and chk["datos"]["disenos_revision_manual"] == 0
+    assert chk["datos"]["disenos_no_verificados"] == 1
+    assert "NO SE PUDO VERIFICAR" in chk["detalle"]
 
 
 def test_desfavorable_y_marginal_son_artefacto_probable(monkeypatch, tmp_path):
@@ -178,7 +181,7 @@ def _en_tmp(tmp_path, monkeypatch):
 
 @pytest.mark.skipif(not ICN900.exists(), reason="modelos/iCN900.xml no esta disponible")
 def test_icn900_la_auditoria_marca_la_acetamidasa_y_no_la_atp_sintasa(_en_tmp, monkeypatch):
-    monkeypatch.setattr(auditoria, "_verificar_direccion", lambda cfg, rid, flujo, cache: (None, "sin_dato"))   # determinista (sin eQuilibrator)
+    monkeypatch.setattr(auditoria, "_verificar_direccion", lambda cfg, rid, flujo, cache: (None, "desfavorable"))   # determinista (sin eQuilibrator)
     _copiar_modelo()
     res = auditoria.auditar("iCN900", "EX_ac_e", ambiente="anaerobio", semillas=2, generaciones=2, poblacion=6, mutaciones=2)
     chk = next(c for c in res["checks"] if c["nombre"].startswith("10."))

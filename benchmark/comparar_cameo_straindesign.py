@@ -141,11 +141,32 @@ def _resolver_genes(modelo, genes):
     return resueltos
 
 
-def evaluar_criterio_optimista(modelo, producto, biomasa, genes, mu_min):
-    """Criterio B: apaga los genes, fija crecimiento >= mu_min y maximiza la produccion.
+def _max_produccion_con_crecimiento(m, producto, biomasa, mu_min, fraccion_optimo):
+    """Dentro de un contexto de modelo (ya con knockouts): maximo de `producto` exigiendo crecimiento
+    >= max(mu_min, fraccion_optimo * crecimiento_maximo_del_propio_modelo). 0.0 si no es viable."""
+    m.objective = biomasa
+    m.objective_direction = "max"
+    sol_biomasa = m.optimize()
+    if not (sol_biomasa.status == "optimal" and sol_biomasa.objective_value is not None
+            and sol_biomasa.objective_value >= mu_min - 1e-9):
+        return 0.0
+    exigido = max(float(mu_min), float(fraccion_optimo) * float(sol_biomasa.objective_value))
+    m.reactions.get_by_id(biomasa).lower_bound = exigido
+    m.objective = producto
+    m.objective_direction = "max"
+    sol_prod = m.optimize()
+    if sol_prod.status == "optimal" and sol_prod.objective_value is not None:
+        return round(max(0.0, float(sol_prod.objective_value)), 6)
+    return 0.0
 
-    Devuelve el maximo de produccion alcanzable (0.0 si el mutante no es viable).
-    No modifica el criterio A existente (evaluar_bacteria / FVA-minimo garantizado).
+
+def evaluar_criterio_optimista(modelo, producto, biomasa, genes, mu_min, fraccion_optimo=1.0):
+    """Criterio B (optimista): apaga los genes y maximiza la produccion exigiendo que el mutante crezca
+    al menos `fraccion_optimo` de SU PROPIO crecimiento maximo (y nunca menos que mu_min).
+
+    Con fraccion_optimo=1.0 es la produccion maxima compatible con el crecimiento optimo del mutante:
+    siempre >= criterio A (FVA-minimo), y comparable con `linea_base_b` (mismo calculo sin knockouts).
+    Devuelve 0.0 si el mutante no es viable. No modifica el criterio A (evaluar_bacteria).
     """
     if isinstance(genes, str):
         genes = [genes]
@@ -153,25 +174,22 @@ def evaluar_criterio_optimista(modelo, producto, biomasa, genes, mu_min):
     genes = _resolver_genes(modelo, genes)
     if not genes:
         return 0.0
-    mu_min = float(mu_min or 0.0)
     try:
         with modelo as m:
             for g in genes:
                 m.genes.get_by_id(g).knock_out()
-            m.objective = biomasa
-            sol_biomasa = m.optimize()
-            if not (sol_biomasa.status == "optimal"
-                    and sol_biomasa.objective_value is not None
-                    and sol_biomasa.objective_value >= mu_min - 1e-9):
-                return 0.0
-            m.reactions.get_by_id(biomasa).lower_bound = mu_min
-            m.objective = producto
-            m.objective_direction = "max"
-            sol_prod = m.optimize()
-            if sol_prod.status == "optimal" and sol_prod.objective_value is not None:
-                return round(max(0.0, float(sol_prod.objective_value)), 6)
-            return 0.0
+            return _max_produccion_con_crecimiento(m, producto, biomasa, float(mu_min or 0.0), fraccion_optimo)
     except Exception:  # defensa del evaluador optimista: no viable => 0.0
+        return 0.0
+
+
+def linea_base_b(modelo, producto, biomasa, mu_min, fraccion_optimo=1.0):
+    """Linea base del criterio B: el MISMO calculo que `evaluar_criterio_optimista` sin ningun knockout
+    (silvestre). Un diseno solo mejora si supera este valor, no el techo ni la linea base de A."""
+    try:
+        with modelo as m:
+            return _max_produccion_con_crecimiento(m, producto, biomasa, float(mu_min or 0.0), fraccion_optimo)
+    except Exception:
         return 0.0
 
 
@@ -195,14 +213,17 @@ def calcular_techo(modelo, producto, mu_min):
     return 0.0
 
 
-def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
-    """Reevalua un diseno con me.evaluar_bacteria (criterio A) y criterio B (optimista)."""
+def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb, lb_b=None):
+    """Reevalua un diseno con me.evaluar_bacteria (criterio A) y criterio B (optimista).
+
+    `lb` es la linea base de A; `lb_b` la de B (por defecto, igual que `lb`, por compatibilidad)."""
+    lb_b = float(lb or 0.0) if lb_b is None else float(lb_b)
     if isinstance(genes, str):
         genes = [genes]
     genes = [str(g) for g in (genes or [])]
     genes = _resolver_genes(modelo, genes)
     registro = {"genes": genes, "produccion": 0.0, "produccion_max": 0.0, "mejora": 0.0 - float(lb or 0.0),
-                "mejora_max": 0.0 - float(lb or 0.0),
+                "mejora_max": 0.0 - lb_b,
                 "valido": False, "valido_max": False, "rev_artefacto": None, "rev_dependiente": False, "error": None}
     if not genes:
         return registro
@@ -216,7 +237,7 @@ def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     registro["produccion_max"] = round(produccion_max, 6)
     mejora = produccion - float(lb or 0.0)
     registro["mejora"] = round(mejora, 6)
-    mejora_max = produccion_max - float(lb or 0.0)
+    mejora_max = produccion_max - lb_b
     registro["mejora_max"] = round(mejora_max, 6)
     registro["valido"] = mejora > 1e-9
     registro["valido_max"] = mejora_max > 1e-9
@@ -230,10 +251,10 @@ def evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb):
     return registro
 
 
-def juez_unico(disenos, modelo, producto, biomasa, lb, mu_min):
+def juez_unico(disenos, modelo, producto, biomasa, lb, mu_min, lb_b=None):
     out = []
     for d in disenos:
-        out.append(evaluar_diseno(modelo, producto, biomasa, _genes_de_diseno(d), mu_min, lb))
+        out.append(evaluar_diseno(modelo, producto, biomasa, _genes_de_diseno(d), mu_min, lb, lb_b=lb_b))
     return out
 
 
@@ -251,7 +272,7 @@ def _reproducibilidad(runs):
 
 
 def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, producto, biomasa, mu_min, lb,
-          estado_notas="", techo=None):
+          estado_notas="", techo=None, lb_b=None):
     evaluados = []
     vistos = set()
     for run in runs:
@@ -261,7 +282,7 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
                 if clave in vistos:
                     continue
                 vistos.add(clave)
-                evaluados.append(evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb))
+                evaluados.append(evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb, lb_b=lb_b))
     n = len(evaluados)
     # "no se pudo comparar" => no hay metricas numericas honestas que reportar: "—" en lugar de ceros engañosos.
     sin_metricas = n == 0 or str(estado_notas or "").startswith("no se pudo comparar")
@@ -492,6 +513,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 mu_wt = float(lb or 0.0)
             mu_min = 0.1 * mu_wt if mu_wt > 0 else 0.0
             techo = calcular_techo(modelo, cfg["producto"], mu_min)
+            lb_b = linea_base_b(modelo, cfg["producto"], biomasa, mu_min)
             print(f"[Techo criterio B] {nombre}/{medio}/{cur}: {techo:.6f}", flush=True)
 
             # cameo OptGene
@@ -525,7 +547,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 estado_cameo = ""
             resultados.append(_fila("cameo", nombre, medio, cur, runs_cameo, t_cameo,
                                     modelo, cfg["producto"], biomasa, mu_min, lb,
-                                    estado_notas=estado_cameo, techo=techo))
+                                    estado_notas=estado_cameo, techo=techo, lb_b=lb_b))
             print("[Herramienta 4/4: cameo OptGene] OK", flush=True)
 
             # StrainDesign compute_strain_designs (se ejecuta sobre el modelo ya configurado: ambiente + medio + curacion)
@@ -544,7 +566,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 estado_sd_nota = ""
             res_sd = _fila("StrainDesign", nombre, medio, cur, [disenos_sd], t_sd,
                            modelo, cfg["producto"], biomasa, mu_min, lb,
-                           estado_notas=estado_sd_nota, techo=techo)
+                           estado_notas=estado_sd_nota, techo=techo, lb_b=lb_b)
             n_sd = res_sd["disenos_evaluados"]
             if estado_sd:
                 res_sd["estado_notas"] = "no se pudo comparar (StrainDesign fallo del solver: " + str(mensaje_sd) + ")"
@@ -591,7 +613,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             runs_me = [r for r in runs_me if r]
             resultados.append(_fila("MetaboEngineer-Pro", nombre, medio, cur, runs_me, t_me,
                                     modelo, cfg["producto"], biomasa, mu_min, lb,
-                                    techo=techo))
+                                    techo=techo, lb_b=lb_b))
             medio_disp = medio if medio is not None else "anaerobio"
             if nombre == "icn900":
                 escenario_medio = f"{nombre} / {medio_disp} ({'sin curacion' if not cur else cur})"
@@ -606,17 +628,17 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                 "disenos": [],
                 "disenos_evaluados": 1,
                 "tasa_mayor_base": None,
-                "tasa_mayor_base_b": 100.0,
-                "dep_reversibilidad": 0.0,
+                "tasa_mayor_base_b": None,   # el silvestre no es un diseno: no mejora a si mismo
+                "dep_reversibilidad": None,
                 "artefacto_probable": None,
                 "mejor_produccion": None,
-                "mejor_produccion_b": round(float(techo), 6),
+                "mejor_produccion_b": round(float(lb_b), 6),            # medido, no asumido
                 "techo": round(float(techo), 6),
-                "porcentaje_techo": 100.0,
-                "linea_base_b": round(float(techo), 6),
+                "porcentaje_techo": (round(100.0 * float(lb_b) / float(techo), 2) if float(techo) > 0 else None),
+                "linea_base_b": round(float(lb_b), 6),
                 "reproducibilidad": None,
                 "tiempo_s": 0.0,
-                "estado_notas": "línea base B: silvestre sin knockouts con crecimiento >= mu_min",
+                "estado_notas": "línea base B (medida): silvestre sin knockouts, produccion maxima a su crecimiento optimo",
             })
     return resultados
 

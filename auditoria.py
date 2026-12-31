@@ -28,7 +28,7 @@ from datetime import datetime
 
 import metabo_engineer as me
 DIRECTORIO_DATOS = me.DIRECTORIO_DATOS
-from verificacion_termodinamica import _verificar_direccion
+from verificacion_termodinamica import _verificar_direccion, clasificar_artefacto
 from cli_experto import evaluador_de
 import medios as _medios
 from medios import obtener_curacion, obtener_medio
@@ -474,17 +474,21 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
                     x["dg_prima_escrita"], x["veredicto"] = _verificar_direccion(cfg, x["reaccion"], x["flujo_wt"], cache)
                 else:
                     x["dg_prima_escrita"], x["veredicto"] = None, None
-            # Evidencia EN CONTRA (desfavorable/marginal) o falta de dato (sin_dato): se trata con cautela como posible artefacto.
-            r["artefacto_probable"] = any(x["veredicto"] is not None and x["veredicto"] not in ("favorable", "no_interpretable")
-                                          for x in r["reacciones"])
+            # True = evidencia EN CONTRA (desfavorable/marginal); None = NO VERIFICADO (sin DG'): nunca se lee como "no hay artefacto".
+            r["artefacto_probable"], r["verificacion"] = clasificar_artefacto(
+                [x["veredicto"] for x in r["reacciones"] if x["veredicto"] is not None])
             # 'no_interpretable' = reaccion entre compartimentos (p. ej. ATP sintasa): el DG' sin potencial de membrana no
             # dice nada ni a favor ni en contra. No es evidencia de artefacto: se informa como revision manual.
-            r["revision_manual"] = (not r["artefacto_probable"]) and any(x["veredicto"] == "no_interpretable" for x in r["reacciones"])
+            r["revision_manual"] = (r["artefacto_probable"] is False) and any(x["veredicto"] == "no_interpretable" for x in r["reacciones"])
+        vistos_f = {(f.get("lugar"), f.get("mensaje")) for f in ctx["fallos"]}
+        ctx["fallos"] = ctx["fallos"] + [f for f in cache.get("errores", []) if (f.get("lugar"), f.get("mensaje")) not in vistos_f]
         dependientes = [r for r in analisis if r["dependiente"]]
-        sospechosos = [r for r in analisis if r["artefacto_probable"]]
+        sospechosos = [r for r in analisis if r["artefacto_probable"] is True]
+        no_verificados = [r for r in dependientes if r["artefacto_probable"] is None]
         revision = [r for r in dependientes if r["revision_manual"]]
-        legitimos = [r for r in dependientes if not r["artefacto_probable"] and not r["revision_manual"]]
+        legitimos = [r for r in dependientes if r["artefacto_probable"] is False and not r["revision_manual"]]
         datos = {"disenos_analizados": len(analisis), "disenos_marcados": len(sospechosos), "disenos_dependientes": len(dependientes),
+                 "disenos_no_verificados": len(no_verificados),
                  "disenos_revision_manual": len(revision), "analisis": analisis,
                  "termodinamica_disponible": me.TERMODINAMICA_DISPONIBLE, "fallos": ctx["fallos"]}
 
@@ -499,11 +503,19 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
             if sin:
                 nota += " (Sin DG' para alguno: instala eQuilibrator o verifica a mano.)"
             det = f"{len(sospechosos)} de {len(analisis)} disenos dependen del sentido de una reaccion reversible: " + "; ".join(_txt(r) for r in sospechosos) + "." + nota
+            if no_verificados:
+                det += f" Ademas {len(no_verificados)} dependen de una reaccion reversible cuya termodinamica NO se pudo verificar."
             if revision:
                 det += (f" Ademas {len(revision)} dependen de una reaccion entre compartimentos (DG' no interpretable): revision manual: "
                         + "; ".join(_txt(r) for r in revision) + ".")
             if legitimos:
                 det += f" Ademas {len(legitimos)} dependen de un sentido termodinamicamente favorable (legitimo)."
+            return AVISO, det, datos
+        if no_verificados:
+            motivo = ctx["fallos"][0]["mensaje"] if ctx["fallos"] else "sin DG' para alguna reaccion"
+            det = (f"{len(no_verificados)} de {len(analisis)} disenos dependen del sentido de una reaccion reversible y NO SE PUDO VERIFICAR "
+                   f"su termodinamica ({motivo}). No se confirma ni se descarta un artefacto: "
+                   + "; ".join(_txt(r) for r in no_verificados) + ". Instala eQuilibrator o verifica a mano.")
             return AVISO, det, datos
         if revision:
             det = (f"{len(revision)} de {len(analisis)} disenos dependen del sentido de una reaccion reversible que cruza compartimentos "
