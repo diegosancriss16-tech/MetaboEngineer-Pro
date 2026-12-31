@@ -562,45 +562,38 @@ def obtener_genes_no_esenciales(modelo, gen_biomasa, fraccion=FRACCION_CRECIMIEN
 def agrupar_genes_equivalentes(modelo, genes_candidatos):
     """Agrupa genes que, al apagarse solos, bloquean exactamente el mismo conjunto
     no vacio de reacciones (lower==0 y upper==0). Devuelve {representante: [genes]}."""
-    grupos = {}
+    base = frozenset(
+        r.id for r in modelo.reactions if r.lower_bound == 0 and r.upper_bound == 0
+    )
     firma_por_gen = {}
     for gen in genes_candidatos:
-        m = modelo.copy()
-        try:
-            m.genes.get_by_id(gen).knock_out()
-        except Exception:
-            continue
-        bloqueadas = frozenset(
-            r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0
-        )
-        if not bloqueadas:
-            firma_por_gen[gen] = None
-            continue
-        firma_por_gen[gen] = bloqueadas
+        with modelo as m:
+            try:
+                m.genes.get_by_id(gen).knock_out()
+            except Exception:
+                continue
+            bloqueadas = frozenset(
+                r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0
+            ) - base
+            firma_por_gen[gen] = bloqueadas if bloqueadas else None
 
-    # agrupar por firma
     por_firma = {}
     for gen, firma in firma_por_gen.items():
         if firma is None:
             continue
         por_firma.setdefault(firma, []).append(gen)
 
+    grupos = {}
     for firma, genes in por_firma.items():
-        if len(genes) == 0:
+        if not genes:
             continue
         genes_sorted = sorted(genes)
-        rep = genes_sorted[0]
-        grupos[rep] = genes_sorted
+        grupos[genes_sorted[0]] = genes_sorted
 
-    # genes unicos (sin equivalente) tambien representantes de si mismos con un solo miembro?
-    # Solo grupos de equivalencia con >? Especificacion: agrupa genes que producen mismo conjunto.
-    # Incluimos grupos de un solo gen para que el mapa cubra todos los candidatos con firma no vacia.
     for gen, firma in firma_por_gen.items():
         if firma is None:
             continue
-        # si no esta en ningun grupo de >1, agregar singleton si no presente
-        ya = any(gen in v for v in grupos.values())
-        if not ya:
+        if not any(gen in v for v in grupos.values()):
             grupos[gen] = [gen]
     return grupos
 
