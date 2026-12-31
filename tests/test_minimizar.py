@@ -126,6 +126,7 @@ def entorno_icn(tmp_path, monkeypatch):
     (tmp_path / "modelos").mkdir()
     shutil.copy(ICN900, tmp_path / "modelos" / "iCN900.xml")
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(me, "DIRECTORIO_DATOS", tmp_path)
     return tmp_path
 
 
