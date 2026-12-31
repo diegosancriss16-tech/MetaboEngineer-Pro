@@ -1,6 +1,6 @@
 # Manifiesto de reproducibilidad
 
-Generado: 2026-12-30 17:44:51
+Generado: 2026-12-30 19:03:56
 
 ## Archivos rastreados
 
