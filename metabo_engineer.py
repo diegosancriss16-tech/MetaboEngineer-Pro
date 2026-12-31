@@ -618,6 +618,16 @@ def genes_esenciales_keio(modelo, gen_biomasa):
     return sorted(g for g in todos if g not in no_esenciales)
 
 
+def _validar_genes(modelo, genes):
+    for gen_id in genes:
+        if gen_id not in modelo.genes:
+            sugerencias = difflib.get_close_matches(gen_id, [g.id for g in modelo.genes], n=3, cutoff=0.6)
+            msg = f"El gen '{gen_id}' no existe en el modelo."
+            if sugerencias:
+                msg += f" Sugerencias: {', '.join(sugerencias)}."
+            raise ValueError(msg)
+
+
 def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _cache=None, mu_min=None, modo_fitness="estandar"):
     if modo_fitness not in ("estandar", "robusto_90"):
         raise ValueError(f"modo_fitness desconocido: {modo_fitness}")
@@ -627,9 +637,7 @@ def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _ca
         raise ValueError(f"El químico objetivo '{gen_objetivo}' no existe en el modelo.")
     if gen_biomasa not in modelo_base.reactions:
         raise ValueError(f"La reacción de biomasa '{gen_biomasa}' no existe en el modelo.")
-    for gen_id in genes_apagados:
-        if gen_id not in modelo_base.genes:
-            raise ValueError(f"El gen '{gen_id}' no existe en el modelo.")
+    _validar_genes(modelo_base, genes_apagados)
 
     clave = tuple(sorted(genes_apagados))
     if _cache is not None and clave in _cache:
@@ -689,6 +697,7 @@ def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO, gen_biomasa=None):
 
 
 def calcular_envolvente_produccion(modelo, quimico, genes_diseno, puntos=6):
+    _validar_genes(modelo, genes_diseno)
     modelo = modelo.copy()
     gen_biomasa = _detectar_gen_biomasa(modelo)
     for gen in genes_diseno:
@@ -714,6 +723,7 @@ def calcular_envolvente_produccion(modelo, quimico, genes_diseno, puntos=6):
 
 
 def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
+    _validar_genes(modelo, genes_diseno)
     modelo_orig = modelo.copy()
     gen_biomasa = _detectar_gen_biomasa(modelo_orig)
     # WT reference
@@ -744,6 +754,7 @@ def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
 
 
 def evaluar_acoplamiento_fva(modelo_base, genes_apagados, quimico, gen_biomasa, _cache=None, mu_min=None):
+    _validar_genes(modelo_base, genes_apagados)
     clave = tuple(sorted(genes_apagados))
     if _cache is not None and clave in _cache:
         return _cache[clave]
@@ -906,6 +917,7 @@ def balance_carbono(modelo, quimico, flujo_producto):
 
 def analisis_profundo(modelo, gen_biomasa, genes_a_mutar, quimico):
     """Imprime el analisis del diseno y devuelve sus metricas (dict) o None si no es viable / falla."""
+    _validar_genes(modelo, genes_a_mutar)
     console.print("\n[cyan]INFO[/cyan] Analisis Profundo de la Cepa...")
     metricas = None
     modelo_mut = modelo.copy()
@@ -1397,6 +1409,7 @@ def exportar_cepa_sbml(modelo, genes_diseno, ruta_salida, metadatos=None):
     notas (genes eliminados, medio, curacion, version y metadatos extra) y guarda
     el modelo resultante como SBML (.xml) con cobra.io.write_sbml_model."""
     genes_diseno = list(dict.fromkeys(genes_diseno))
+    _validar_genes(modelo, genes_diseno)
     m = modelo.copy()
     for g in genes_diseno:
         if g in m.genes:
