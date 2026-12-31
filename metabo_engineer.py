@@ -484,7 +484,8 @@ def _clasificar_esencialidad(modelo, gen_biomasa, fraccion, processes=1):
     """Ejecuta single_gene_deletion y clasifica genes segun un fraccion de mu(WT).
 
     Un gen se considera letal (esencial) si su crecimiento tras el knockout es None/NaN o
-    esta por debajo de `fraccion * mu(WT)`. Devuelve (set(esenciales), lista_no_esenciales).
+    esta por debajo de `fraccion * mu(WT)`. Devuelve una lista con los IDs de los genes
+    no esenciales (los que conservan al menos `fraccion` de mu(WT)).
 
     `processes` se pasa directamente a single_gene_deletion(..., processes=processes) para
     aprovechar varios nucleos en modelos grandes (p. ej. iML1515).
@@ -1728,7 +1729,7 @@ def main():
 
     while True:
         console.print(f"\n[bold]--- MENU (v{__version__}) ---[/bold]")
-        console.print("1. FBA | 2. IA | 3. Integral | 4. Historial | 5. Limpiar Cache | 6. Inyectar Cafeína | 7. Enumeración Exhaustiva (k≤2) | 8. Salir")
+        console.print("1. FBA | 2. IA | 3. Integral | 4. Historial | 5. Limpiar Cache | 6. Inyectar Cafeína | 7. Enumeración Exhaustiva (k≤3) | 8. Salir")
         try:
             op = Prompt.ask("\nSelecciona una opcion", choices=["1", "2", "3", "4", "5", "6", "7", "8"])
         except (EOFError, KeyboardInterrupt): break
