@@ -1547,11 +1547,32 @@ def _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_com
     return list(mejor_combo), mejor_fitness, "optknock_exacto"
 
 
+def _leer(d, clave, defecto):
+    """Lee `clave` de `d`, ya sea un dict u otro objeto, sin forzar `d.get`.
+
+    Si `d` es un dict se usa `d.get(clave, defecto)`; en cualquier otro objeto
+    se usa `getattr(d, clave, defecto)`. Esto evita el AttributeError que se
+    produce al evaluar `d.get` como valor por defecto de `getattr` sobre un
+    objeto que no es dict (p. ej. diseños de straindesign representados como
+    objetos en lugar de diccionarios).
+    """
+    if isinstance(d, dict):
+        return d.get(clave, defecto)
+    return getattr(d, clave, defecto)
+
+
 def _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time):
     """Busqueda exacta OptKnock/MCS con straindesign si esta instalado.
 
     Devuelve (genes_exactos, fitness_exacto, "straindesign") o lanza si straindesign
     no esta disponible / falla (el llamante cae a optknock_exacto).
+
+    Nota: la firma real de straindesign.compute_strain_designs es
+    `compute_strain_designs(model, **kwargs)`; el limite de tiempo se pasa con
+    `time_limit` (segundos). No existen los kwargs `target` / `objective` /
+    `product` / `max_time`. Como el resultado depende del solver y del modelo,
+    no se garantiza que aporte una referencia valida: ante cualquier fallo se
+    lanza y el llamante usa optknock_exacto registrando el motivo.
     """
     import straindesign as _sd
 
@@ -1559,22 +1580,28 @@ def _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time):
     if compute is None:
         raise RuntimeError("straindesign no expone compute_strain_designs")
 
-    diseños = None
-    for kwargs in ({"target": quimico, "max_time": max_time},
-                   {"objective": quimico, "max_time": max_time},
-                   {"product": quimico, "max_time": max_time}):
-        try:
-            diseños = compute(modelo, **kwargs)
-            break
-        except TypeError:
-            continue
-    if diseños is None:
-        diseños = compute(modelo, quimico, max_time)
+    try:
+        diseños = compute(modelo, time_limit=max_time, gene_kos=True,
+                          solution_approach="best")
+    except TypeError:
+        # Versiones de straindesign sin soporte de gene_kos/time_limit.
+        diseños = compute(modelo, time_limit=max_time)
+
+    # compute_strain_designs devuelve SDSolutions; aceptar tambien una lista
+    # ya materializada (util para pruebas con dobles de prueba).
+    crudos = None
+    if diseños is not None:
+        obtener = getattr(diseños, "get_strain_designs", None)
+        crudos = obtener() if callable(obtener) else diseños
 
     mejor = None
-    for d in diseños or []:
-        genes = list(getattr(d, "genes", d.get("genes", [])) if not isinstance(d, dict) else d.get("genes", []))
-        fitness = float(getattr(d, "fitness", d.get("fitness", -1e6)) if not isinstance(d, dict) else d.get("fitness", -1e6))
+    for d in crudos or []:
+        if isinstance(d, dict):
+            # straindesign devuelve {id_intervencion: -1/0/1}; -1 es knockout.
+            genes = [g for g, v in d.items() if float(v) == -1.0]
+        else:
+            genes = list(_leer(d, "genes", []))
+        fitness = float(_leer(d, "fitness", -1e6))
         if mejor is None or fitness > mejor[1]:
             mejor = (genes, fitness)
     if mejor is None:
@@ -1592,7 +1619,9 @@ def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_ti
        exacta en modelos pequeños (p. ej. textbook).
 
     Devuelve {"metodo_exacto", "genes_exactos", "fitness_exacto", "fitness_ga",
-    "brecha_optimalidad"} donde brecha_optimalidad = fitness_exacto - fitness_ga.
+    "brecha_optimalidad", "motivo_fallback"} donde brecha_optimalidad =
+    fitness_exacto - fitness_ga y motivo_fallback explica por que se dejo de
+    lado straindesign (None si se uso straindesign con exito).
     """
     if gen_biomasa is None:
         gen_biomasa = _detectar_gen_biomasa(modelo)
@@ -1613,11 +1642,14 @@ def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_ti
     if _sd is not None:
         try:
             genes_exactos, fitness_exacto, metodo = _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time)
+            motivo_fallback = None
         except Exception as e:
             logging.warning(f"straindens fallo ({e}): se usa optknock_exacto como referencia exacta.")
             genes_exactos, fitness_exacto, metodo = _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones)
+            motivo_fallback = f"straindesign fallo ({e}): se uso optknock_exacto como referencia exacta."
     else:
         genes_exactos, fitness_exacto, metodo = _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones)
+        motivo_fallback = "straindesign no instalado: se uso optknock_exacto como referencia exacta."
 
     brecha = round(float(fitness_exacto) - float(fitness_ga), 6)
     return {
@@ -1626,6 +1658,7 @@ def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_ti
         "fitness_exacto": round(float(fitness_exacto), 6),
         "fitness_ga": round(float(fitness_ga), 6),
         "brecha_optimalidad": brecha,
+        "motivo_fallback": motivo_fallback,
     }
 
 
