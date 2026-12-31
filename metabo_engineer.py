@@ -726,6 +726,7 @@ def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
     _validar_genes(modelo, genes_diseno)
     modelo_orig = modelo.copy()
     gen_biomasa = _detectar_gen_biomasa(modelo_orig)
+    mu_min = crecimiento_minimo(modelo_orig, gen_biomasa)
     # WT reference
     wt_modelo = modelo_orig.copy()
     # mutant
@@ -734,10 +735,13 @@ def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
         if gen in mut.genes:
             mut.genes.get_by_id(gen).knock_out()
     mut.reactions.get_by_id(quimico).bounds = (0, 1000.0)
-    # pFBA
-    mut.objective = quimico
-    mut.objective_direction = 'max'
-    sol_pfba = _pfba(mut)
+    # pFBA: exigir al menos mu_min de crecimiento para no reportar produccion
+    # con crecimiento cero.
+    pfba_modelo = mut.copy()
+    pfba_modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+    pfba_modelo.objective = quimico
+    pfba_modelo.objective_direction = 'max'
+    sol_pfba = _pfba(pfba_modelo)
     prod_pfba = float(sol_pfba.fluxes[quimico]) if sol_pfba is not None else 0.0
     # MOMA linear vs WT
     wt_modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
@@ -745,10 +749,11 @@ def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
     wt_sol = wt_modelo.optimize()
     try:
         moma_sol = _moma(mut, wt_sol, linear=True)
-        prod_moma = float(moma_sol.fluxes[quimico]) if moma_sol is not None else 0.0
-    except Exception:
-        # fallback: optimize mutant with MOMA not available
-        prod_moma = 0.0
+        prod_moma = float(moma_sol.fluxes[quimico]) if moma_sol is not None else None
+    except Exception as e:
+        # No usar 0.0 como si fuera un resultado: el fallo de MOMA debe ser visible.
+        logging.error("MOMA fallo para genes %s: %s", genes_diseno, e)
+        prod_moma = None
     return {"pfba": prod_pfba, "moma_lineal": prod_moma,
             "pfba_produccion": prod_pfba, "moma_lineal_produccion": prod_moma}
 
@@ -1459,43 +1464,6 @@ def disenar_cepa_ia(modelo, nombre_organismo, modelo_id, seed=None):
                             {"gens": gens, "mut": mutaciones})
 
 
-def optknock_algoritmo(modelo, nombre_organismo, modelo_id, seed=None):
-    rng = random.Random(seed)
-    quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
-    if quimico not in modelo.reactions: return
-
-    max_mutaciones = IntPrompt.ask("Genes a apagar?", default=3); generaciones = IntPrompt.ask("Generaciones?", default=15); pop_size = IntPrompt.ask("Poblacion?", default=30)
-    gen_biomasa = _detectar_gen_biomasa(modelo)
-    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
-
-    genes_candidatos = genes_candidatos_activos(modelo)
-    if len(genes_candidatos) < 2: return
-
-    mu_min = _anunciar_umbral(modelo, gen_biomasa)
-    _cache_eval = {}
-    mejor = _evolucionar(
-        genes_candidatos, max_mutaciones, generaciones, pop_size,
-        lambda g: evaluar_acoplamiento_fva(modelo, g, quimico, gen_biomasa, _cache=_cache_eval, mu_min=mu_min),
-        crossover_split=2,
-        rng=rng,
-    )
-
-    if mejor["fitness"] <= -1e5:
-        console.print("\n[red]ERROR[/red] Ningun diseno conservo el crecimiento minimo exigido (fitness = -1e6). Reduce los genes a apagar o revisa el medio.")
-        return mejor
-
-    if mejor["fitness"] > 0:
-        console.print(f"\n[green]OK[/green] OptKnock exitoso. Ratio FVA: {mejor['fitness']:.4f}")
-        try: _exportar_resultado_json(modelo_id, quimico, "optknock", mejor["genes"], mejor["fitness"], seed)
-        except Exception as e:
-            logging.warning(f"No se pudo exportar el resultado JSON: {e}")
-        analisis_profundo(modelo, gen_biomasa, mejor["genes"], quimico)
-    else:
-        console.print("\n[red]ERROR[/red] No se encontro acoplamiento.")
-        
-    return mejor
-
-
 def optknock_exacto(modelo, nombre_organismo, modelo_id, seed=None):
     """Enumeracion exhaustiva de combinaciones de k genes (no es un MILP). Tope estricto: k <= 3."""
     quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
@@ -1755,22 +1723,19 @@ def main():
         elif op == "8": break
 
 
-if __name__ == "__main__":
-    main()
-
-def _detectar_biomasa(modelo):
-    for r in modelo.reactions:
-        if "biomass" in r.id.lower() or "growth" in r.id.lower():
-            return r.id
-    return None
-
-
 def analizar_sensibilidad(modelo, quimico, genes_diseno, captaciones=(5.0, 10.0, 15.0),
                           fracciones_crecimiento=(0.05, 0.10, 0.25, 0.50),
                           factores_atpm=(0.5, 1.0, 1.5)):
+    """Analiza la produccion garantizada del diseno en distintas condiciones.
+
+    Cada escenario compara la produccion del diseno (con crecimiento >=
+    FRACCION_CRECIMIENTO_MIN de mu(WT) y cotas de producto 0-1000) contra la
+    linea base del WT en las mismas condiciones (misma captacion de carbono y
+    factor de ATPM), con tolerancia 1e-6.
+    """
     genes_diseno = list(genes_diseno)
     modelo0 = modelo.copy()
-    gen_biomasa = _detectar_biomasa(modelo0)
+    gen_biomasa = _detectar_gen_biomasa(modelo0)
     carbon_rxn = "EX_glc__D_e" if "EX_glc__D_e" in [r.id for r in modelo0.reactions] else None
     if carbon_rxn is None:
         cands = [r for r in modelo0.exchanges if r.lower_bound < 0]
@@ -1789,66 +1754,64 @@ def analizar_sensibilidad(modelo, quimico, genes_diseno, captaciones=(5.0, 10.0,
             sol = mc.optimize()
             return float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
 
+    def linea_base_escenario(carbon_val, atpm_factor):
+        mwb = modelo0.copy()
+        with mwb:
+            if carbon_rxn:
+                mwb.reactions.get_by_id(carbon_rxn).lower_bound = -carbon_val
+            if atpm_id:
+                r = mwb.reactions.get_by_id(atpm_id)
+                r.lower_bound = r.lower_bound * atpm_factor
+            mwb.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+            return linea_base_wt(mwb, quimico, gen_biomasa)
+
+    def evaluar(carbon_val, atpm_factor, mu_min):
+        mc = modelo0.copy()
+        with mc:
+            if carbon_rxn:
+                mc.reactions.get_by_id(carbon_rxn).lower_bound = -carbon_val
+            if atpm_id:
+                r = mc.reactions.get_by_id(atpm_id)
+                r.lower_bound = r.lower_bound * atpm_factor
+            for g in genes_diseno:
+                mc.genes.get_by_id(g).knock_out()
+            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+            mc.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+            mc.objective = quimico
+            mc.objective_direction = "min"
+            sol = mc.optimize()
+            return float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
+
     escenarios = []
     base_carbon = 10.0
     # captaciones
     for c in captaciones:
         mw = mu_wt(c, 1.0, modelo0)
-        mu_min = 0.10 * mw
-        mc = modelo0.copy()
-        with mc:
-            if carbon_rxn:
-                mc.reactions.get_by_id(carbon_rxn).lower_bound = -c
-            for g in genes_diseno:
-                mc.genes.get_by_id(g).knock_out()
-            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
-            mc.objective = quimico
-            mc.objective_direction = "min"
-            sol = mc.optimize()
-            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
-            escenarios.append({"tipo": "captacion_carbono", "captacion": c, "mu_wt": mw,
-                              "produccion_garantizada": round(max(0.0, prod), 6),
-                              "supera_linea_base": prod > 0})
+        mu_min = FRACCION_CRECIMIENTO_MIN * mw
+        prod = evaluar(c, 1.0, mu_min)
+        linea_base = linea_base_escenario(c, 1.0)
+        escenarios.append({"tipo": "captacion_carbono", "captacion": c, "mu_wt": mw,
+                          "produccion_garantizada": round(max(0.0, prod), 6),
+                          "supera_linea_base": prod > linea_base + 1e-6})
     # fracciones
     for f in fracciones_crecimiento:
         mw = mu_wt(base_carbon, 1.0, modelo0)
         mu_min = f * mw
-        mc = modelo0.copy()
-        with mc:
-            if carbon_rxn:
-                mc.reactions.get_by_id(carbon_rxn).lower_bound = -base_carbon
-            for g in genes_diseno:
-                mc.genes.get_by_id(g).knock_out()
-            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
-            mc.objective = quimico
-            mc.objective_direction = "min"
-            sol = mc.optimize()
-            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
-            escenarios.append({"tipo": "fraccion_crecimiento", "fraccion": f, "mu_wt": mw,
-                              "produccion_garantizada": round(max(0.0, prod), 6),
-                              "supera_linea_base": prod > 0})
+        prod = evaluar(base_carbon, 1.0, mu_min)
+        linea_base = linea_base_escenario(base_carbon, 1.0)
+        escenarios.append({"tipo": "fraccion_crecimiento", "fraccion": f, "mu_wt": mw,
+                          "produccion_garantizada": round(max(0.0, prod), 6),
+                          "supera_linea_base": prod > linea_base + 1e-6})
     # atpm
     for factor in factores_atpm:
         mw = mu_wt(base_carbon, factor, modelo0)
-        mu_min = 0.10 * mw
-        mc = modelo0.copy()
-        with mc:
-            if carbon_rxn:
-                mc.reactions.get_by_id(carbon_rxn).lower_bound = -base_carbon
-            if atpm_id:
-                r = mc.reactions.get_by_id(atpm_id); r.lower_bound = r.lower_bound * factor
-            for g in genes_diseno:
-                mc.genes.get_by_id(g).knock_out()
-            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
-            mc.objective = quimico
-            mc.objective_direction = "min"
-            sol = mc.optimize()
-            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
-            escenarios.append({"tipo": "atpm", "factor_atpm": factor, "mu_wt": mw,
-                              "produccion_garantizada": round(max(0.0, prod), 6),
-                              "supera_linea_base": prod > 0})
-    return {"escenarios": escenarios, "mu_wt": None, "mu_diseno": None,
-            "produccion_garantizada": None, "supera_linea_base": None}
+        mu_min = FRACCION_CRECIMIENTO_MIN * mw
+        prod = evaluar(base_carbon, factor, mu_min)
+        linea_base = linea_base_escenario(base_carbon, factor)
+        escenarios.append({"tipo": "atpm", "factor_atpm": factor, "mu_wt": mw,
+                          "produccion_garantizada": round(max(0.0, prod), 6),
+                          "supera_linea_base": prod > linea_base + 1e-6})
+    return {"escenarios": escenarios}
 
 def preflight_modelo(modelo, verificar_bloqueadas=True):
     """Chequeo 0: inspecciona el modelo sin modificarlo y devuelve dict de calidad."""
@@ -1905,3 +1868,7 @@ def preflight_modelo(modelo, verificar_bloqueadas=True):
         "resumen_estado": resumen,
         "mensajes": msgs,
     }
+
+
+if __name__ == "__main__":
+    main()
