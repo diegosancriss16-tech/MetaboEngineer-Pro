@@ -683,8 +683,12 @@ def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _ca
     return resultado
 
 
-def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO):
-    sol = modelo.optimize()
+def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO, gen_biomasa=None):
+    if gen_biomasa is None:
+        gen_biomasa = _detectar_gen_biomasa(modelo)
+    with modelo:
+        modelo.objective = gen_biomasa
+        sol = modelo.optimize()
     if sol.status != 'optimal' or sol.objective_value is None or sol.objective_value < UMBRAL_WT_VIABLE:
         raise ModeloNoViableError("El organismo salvaje no crece: no hay flujos activos de los que elegir genes candidatos.")
     activas = [r for r, v in sol.fluxes.items() if abs(v) > umbral and not r.startswith("EX_")]
@@ -1168,7 +1172,7 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None,
     # - "ninguna" usa todos los genes no esenciales y no aplica poda por flujo.
     no_esenciales = set(obtener_genes_no_esenciales(m, gen_biomasa))
     if poda == "activos":
-        pool = sorted(no_esenciales & set(genes_candidatos_activos(m)))
+        pool = sorted(no_esenciales & set(genes_candidatos_activos(m, gen_biomasa=gen_biomasa)))
         genes_descartados = len(no_esenciales) - len(pool)
         criterio_poda = "activos"
     elif poda == "ninguna":
@@ -1500,7 +1504,9 @@ def optknock_exacto(modelo, nombre_organismo, modelo_id, seed=None):
 
     mu_min = _anunciar_umbral(modelo, gen_biomasa)   # falla fuerte si el WT no crece
     console.print("\n[cyan]INFO[/cyan] Evaluando combinaciones entre los candidatos activos...")
-    sol_wt = modelo.optimize()
+    with modelo:
+        modelo.objective = gen_biomasa
+        sol_wt = modelo.optimize()
 
     reacciones_activas = [r for r, v in sol_wt.fluxes.items() if abs(v) > UMBRAL_ACTIVO and not r.startswith("EX_")]
     genes_activos = sorted({g.id for r in reacciones_activas if r in modelo.reactions for g in modelo.reactions.get_by_id(r).genes})
