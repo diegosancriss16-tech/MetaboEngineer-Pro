@@ -2,7 +2,7 @@ FROM python:3.11-slim
 
 LABEL maintainer="Diego San Miguel Crisantos"
 LABEL description="MetaboEngineer Pro - Suite de Ingenieria Metabolica"
-LABEL version="0.3.0"
+LABEL version="0.3.1"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \

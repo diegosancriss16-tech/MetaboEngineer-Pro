@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-MetaboEngineer Pro v0.3.0
+MetaboEngineer Pro v0.3.1
 [FIX-1] Hash del caché ahora incluye umbral de letalidad y versión del código.
 [FIX-2] RNG aislado + pool_genes ordenado (sorted). La reproducibilidad exacta
         está garantizada dentro de la misma combinación de versiones (Python,
@@ -42,7 +42,7 @@ from verificacion_termodinamica import analisis_reversibilidad  # noqa: F401 (re
 
 console = Console()
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 FRACCION_CRECIMIENTO_MIN = 0.10   # umbral del pool de candidatos del GA: ningun gen que reduzca el crecimiento por debajo del 10% de mu(WT) entra al pool de candidatos
 FRACCION_LETAL_KEIO = 0.05        # umbral de esencialidad para comparaciones con Keio y la auditoria: un gen es letal si mu(KO) < 5% de mu(WT). Independiente del pool del GA (que usa FRACCION_CRECIMIENTO_MIN).
@@ -53,7 +53,7 @@ UMBRAL_WT_VIABLE = 1e-6   # mu minimo para considerar que el organismo silvestre
 # Cualquier otra excepcion no se captura: debe propagar.
 EXCEPCIONES_SOLVER = (RuntimeError,)
 
-CACHE_SCHEMA = 2
+CACHE_SCHEMA = 3
 
 
 class ModeloNoViableError(RuntimeError):

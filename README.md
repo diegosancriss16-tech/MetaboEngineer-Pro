@@ -324,7 +324,7 @@ eQuilibrator: requiere conexión a internet para descargar compuestos.
 
 Margen de viabilidad: el núcleo de 4 genes tiene μ = 0.1071 (2.14× sobre el umbral de viabilidad de 0.05) y el de 2 genes μ = 0.0695 (1.4×). Con restricciones de glucosa severas (glucosa 5), el μ del núcleo de 4 genes cae a 0.0256.
 
-## 🗺️ Roadmap (v0.3.0 y más allá)
+## 🗺️ Roadmap (v0.3.1 y más allá)
 ☑ FBA + algoritmo genético
 ☑ OptKnock híbrido
 ☑ Termodinámica universal
