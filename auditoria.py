@@ -28,6 +28,7 @@ from datetime import datetime
 
 import metabo_engineer as me
 DIRECTORIO_DATOS = me.DIRECTORIO_DATOS
+from verificacion_termodinamica import _verificar_direccion
 from cli_experto import evaluador_de
 import medios as _medios
 from medios import obtener_curacion, obtener_medio
@@ -66,19 +67,6 @@ def _wilson(k, n, z=1.96):
     centro = (p + z * z / (2 * n)) / den
     mitad = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den
     return max(0.0, centro - mitad), min(1.0, centro + mitad)
-
-
-def _verificar_direccion(cfg, reaccion_id, flujo, cache):
-    """(DG' tal como esta escrita, veredicto del sentido de flujo). Sin eQuilibrator devuelve (None, 'sin_dato')."""
-    try:
-        import modulo_termodinamica_v2 as termo
-        if "cc" not in cache:
-            cache["cc"] = termo.crear_cc()
-        dg, _ = termo.dg_prima_reaccion(cfg, reaccion_id, cache["cc"])
-        multi = termo.es_multicompartimento(cfg.reactions.get_by_id(reaccion_id))
-        return dg, termo.clasificar_direccion(dg, flujo, multi)
-    except Exception:                                            # noqa: BLE001 - eQuilibrator es opcional
-        return None, "sin_dato"
 
 
 def _fraccion_mu(modelo, genes, gen_biomasa, mu_wt):
@@ -478,6 +466,7 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         if not disenos:
             return OMITIDO, "no hay disenos que analizar", {}
         analisis = [me.analisis_reversibilidad(cfg, quimico, bio, list(d), ctx["mu_min"]) for d in disenos]
+        ctx["fallos"] = [f for r in analisis for f in r.get("fallos", [])]
         cache = {}
         for r in analisis:
             for x in r["reacciones"]:
@@ -497,7 +486,7 @@ def auditar(modelo_id, quimico, ambiente="anaerobio", nombre_medio=None, semilla
         legitimos = [r for r in dependientes if not r["artefacto_probable"] and not r["revision_manual"]]
         datos = {"disenos_analizados": len(analisis), "disenos_marcados": len(sospechosos), "disenos_dependientes": len(dependientes),
                  "disenos_revision_manual": len(revision), "analisis": analisis,
-                 "termodinamica_disponible": me.TERMODINAMICA_DISPONIBLE}
+                 "termodinamica_disponible": me.TERMODINAMICA_DISPONIBLE, "fallos": ctx["fallos"]}
 
         def _txt(r):
             rx = min((x for x in r["reacciones"] if x["veredicto"] is not None), key=lambda x: x["persistencia"])
@@ -695,7 +684,8 @@ def _cerrar(modelo_id, quimico, ambiente, checks, ctx, parametros, nombre_medio)
         try:
             resultado["proveniencia"] = me.construir_proveniencia(modelo_id, ctx["cfg"], ambiente, ctx.get("nombre_medio"),
                                                                   ctx["bio"], None, parametros,
-                                                                  nombre_curacion=ctx.get("nombre_curacion"), curacion=ctx.get("curacion"))
+                                                                  nombre_curacion=ctx.get("nombre_curacion"), curacion=ctx.get("curacion"),
+                                                                  fallos=ctx.get("fallos"))
             if ctx.get("config_medios_usado"):
                 resultado["proveniencia"].setdefault("medio", {})["origen"] = f"yaml:{ctx['config_medios_usado']}"
         except Exception as e:                                # noqa: BLE001
@@ -740,7 +730,8 @@ def escribir_reporte(resultado, directorio="reportes"):
               f"- Modelo: {prov['modelo']['id']} (sha256 {str(prov['modelo']['sha256'])[:16]}...), {prov['modelo']['genes']} genes",
               f"- Medio: {prov['medio']['nombre']} ({len(prov['medio']['efectivo'])} intercambios con captacion)",
               f"- Crecimiento: mu(WT) = {prov['crecimiento']['mu_wt']:.4f}; minimo exigido a un diseno = "
-              f"{prov['crecimiento']['mu_minimo_exigido']:.4f} ({prov['crecimiento']['fraccion_minima']:.0%} del WT)", ""]
+              f"{prov['crecimiento']['mu_minimo_exigido']:.4f} ({prov['crecimiento']['fraccion_minima']:.0%} del WT)",
+              f"- Chequeos no verificados: {len(prov.get('fallos') or [])}", ""]
     L += ["## Chequeos", "", "| # | Chequeo | Estado | Detalle | Tiempo (s) |", "|---|---|---|---|---|"]
     for i, c in enumerate(resultado["checks"], 1):
         L.append(f"| {i} | {c['nombre']} | **{c['estado']}** | {c['detalle']} | {c['segundos']} |")

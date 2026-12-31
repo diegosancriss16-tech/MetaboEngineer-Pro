@@ -16,23 +16,91 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-    
+
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python-version }}
-        
+
     - name: Instalar librerías del sistema (GLPK y SWIG)
       run: |
         sudo apt-get update
         sudo apt-get install -y libglpk-dev glpk-utils swig
-        
+
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
         pip install -r requirements.txt
+        pip install equilibrator-api
         pip install pytest pytest-cov
-        
-    - name: Run tests
+
+    - name: Descargar modelo iCN900 (BiGG)
       run: |
-        pytest
+        mkdir -p modelos
+        curl -fL --retry 3 --retry-delay 2 -o modelos/iCN900.xml.gz https://bigg.ucsd.edu/static/models/iCN900.xml.gz
+        gunzip -f modelos/iCN900.xml.gz
+        test -s modelos/iCN900.xml
+        # SHA256 del modelo usado en los resultados (modelos/_index.json / MANIFIESTO.md).
+        echo "fc2589be96b96c851b8bf98f8223072032d68a41aefa86579651d39fd900872f  modelos/iCN900.xml" | sha256sum -c -
+
+    - name: Verificar equilibrator_api y iCN900
+      run: |
+        python -c "import equilibrator_api; print('equilibrator_api disponible')"
+        test -s modelos/iCN900.xml
+        echo "iCN900.xml presente"
+
+    - name: Ejecutar pruebas, guardar resumen y verificar omitidas
+      env:
+        CI: "true"
+        # Maximo documentado de pruebas omitidas en toda la suite. 0 en CI porque
+        # el workflow descarga iCN900.xml e instala equilibrator_api; cualquier
+        # omitida en CI seria una omision no justificada.
+        MAX_SKIPS_TOTAL: "0"
+      run: |
+        set -o pipefail
+        pytest -v --tb=short --color=no --junitxml=pytest_report.xml | tee pytest_summary.txt
+        python - <<'PY'
+        import os
+        import sys
+        import xml.etree.ElementTree as ET
+        from pathlib import Path
+
+        reporte = Path("pytest_report.xml")
+        if not reporte.exists():
+            print("FALLO: no se genero pytest_report.xml", file=sys.stderr)
+            sys.exit(1)
+
+        raiz = ET.parse(reporte).getroot()
+        suites = [raiz] if raiz.tag == "testsuite" else raiz.findall("testsuite")
+        omitidas_artefacto = 0
+        omitidas_totales = 0
+        for suite in suites:
+            for caso in suite.findall("testcase"):
+                if caso.find("skipped") is None:
+                    continue
+                omitidas_totales += 1
+                clase = caso.get("classname", "")
+                if clase == "tests.test_artefacto_reversibilidad_icn900" or clase.endswith(".test_artefacto_reversibilidad_icn900"):
+                    omitidas_artefacto += 1
+
+        maximo = int(os.environ.get("MAX_SKIPS_TOTAL", "0"))
+        print(f"Omitidas en tests/test_artefacto_reversibilidad_icn900.py: {omitidas_artefacto}")
+        print(f"Omitidas en toda la suite: {omitidas_totales} (maximo documentado: {maximo})")
+
+        if omitidas_artefacto != 0:
+            print("FALLO: la prueba del artefacto esta omitida en CI.", file=sys.stderr)
+            sys.exit(1)
+        if omitidas_totales > maximo:
+            print("FALLO: el total de omitidas excede el maximo documentado.", file=sys.stderr)
+            sys.exit(1)
+        PY
+
+    - name: Guardar resumen de pruebas como artefacto
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: pytest-summary-${{ matrix.python-version }}
+        path: |
+          pytest_summary.txt
+          pytest_report.xml
+        if-no-files-found: warn

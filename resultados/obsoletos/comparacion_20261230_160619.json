@@ -1,0 +1,143 @@
+[
+  {
+    "herramienta": "cameo",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "tasa_mayor_base_b": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "mejor_produccion_b": null,
+    "techo": 19.678304,
+    "porcentaje_techo": null,
+    "linea_base_b": 19.678304,
+    "reproducibilidad": null,
+    "tiempo_s": 0.0,
+    "estado_notas": "no se pudo comparar (cameo no esta instalado: ModuleNotFoundError(\"No module named 'cameo'\"))"
+  },
+  {
+    "herramienta": "StrainDesign",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 0,
+    "tasa_mayor_base": null,
+    "tasa_mayor_base_b": null,
+    "dep_reversibilidad": null,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "mejor_produccion_b": null,
+    "techo": 19.678304,
+    "porcentaje_techo": null,
+    "linea_base_b": 19.678304,
+    "reproducibilidad": null,
+    "tiempo_s": 0.0,
+    "estado_notas": "no se pudo comparar (StrainDesign no encontro soluciones en k<=3 con GLPK)"
+  },
+  {
+    "herramienta": "MetaboEngineer-Pro",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [
+      {
+        "genes": [
+          "b0729"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 19.678304,
+        "mejora": 0.0,
+        "mejora_max": 19.678304,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b2296"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 19.678304,
+        "mejora": 0.0,
+        "mejora_max": 19.678304,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3870"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 19.678304,
+        "mejora": 0.0,
+        "mejora_max": 19.678304,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      },
+      {
+        "genes": [
+          "b3734"
+        ],
+        "produccion": 0.0,
+        "produccion_max": 19.096093,
+        "mejora": 0.0,
+        "mejora_max": 19.096093,
+        "valido": false,
+        "valido_max": true,
+        "rev_artefacto": false,
+        "rev_dependiente": false,
+        "error": null
+      }
+    ],
+    "disenos_evaluados": 4,
+    "tasa_mayor_base": 0.0,
+    "tasa_mayor_base_b": 100.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": 0.0,
+    "mejor_produccion": 0.0,
+    "mejor_produccion_b": 19.678304,
+    "techo": 19.678304,
+    "porcentaje_techo": 100.0,
+    "linea_base_b": 19.678304,
+    "reproducibilidad": 0.0,
+    "tiempo_s": 16.7942,
+    "estado_notas": ""
+  },
+  {
+    "herramienta": "Silvestre (criterio B)",
+    "escenario": "textbook",
+    "medio": null,
+    "curacion": null,
+    "escenario_medio": "textbook / anaerobio",
+    "disenos": [],
+    "disenos_evaluados": 1,
+    "tasa_mayor_base": null,
+    "tasa_mayor_base_b": 100.0,
+    "dep_reversibilidad": 0.0,
+    "artefacto_probable": null,
+    "mejor_produccion": null,
+    "mejor_produccion_b": 19.678304,
+    "techo": 19.678304,
+    "porcentaje_techo": 100.0,
+    "linea_base_b": 19.678304,
+    "reproducibilidad": null,
+    "tiempo_s": 0.0,
+    "estado_notas": "l\u00ednea base B: silvestre sin knockouts con crecimiento >= mu_min"
+  }
+]
