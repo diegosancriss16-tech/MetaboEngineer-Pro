@@ -219,3 +219,35 @@ def test_reporte_muestra_dos_criterios(tmp_path):
     assert datos[0]["mejor_produccion_b"] == 2.5
     assert datos[0]["tasa_mayor_base"] == 60.0
     assert datos[0]["tasa_mayor_base_b"] == 100.0
+
+
+def test_linea_base_b_no_es_el_techo_y_se_calcula_igual_que_el_diseno(modelo_textbook, gen_biomasa_textbook):
+    """La linea base B debe ser la produccion del silvestre a SU crecimiento optimo (no el techo a mu_min),
+    de modo que el silvestre no alcance trivialmente el 100 % del techo ni todo diseno 'mejore' la base."""
+    import metabo_engineer as me
+
+    m = me.configurar_ambiente(modelo_textbook, "anaerobio") if hasattr(me, "configurar_ambiente") else modelo_textbook
+    producto = "EX_ac_e"
+    mu_wt = me.crecimiento_wt(m, gen_biomasa_textbook)
+    mu_min = 0.1 * mu_wt
+    techo = mod.calcular_techo(m, producto, mu_min)
+    base_b = mod.linea_base_b(m, producto, gen_biomasa_textbook, mu_min)
+    assert 0.0 <= base_b <= techo + 1e-6
+    # Un "diseno" sin knockouts efectivos (gen inexistente) vale 0; con la misma funcion sin knockouts da la base.
+    with m as mm:
+        assert mod._max_produccion_con_crecimiento(mm, producto, gen_biomasa_textbook, mu_min, 1.0) == pytest.approx(base_b)
+    # Con fraccion_optimo menor, la base solo puede subir (menos exigencia de crecimiento).
+    assert mod.linea_base_b(m, producto, gen_biomasa_textbook, mu_min, fraccion_optimo=0.5) >= base_b - 1e-6
+
+
+def test_criterio_b_usa_su_propia_linea_base_en_evaluar_diseno(modelo_textbook, gen_biomasa_textbook):
+    import metabo_engineer as me
+
+    m = me.configurar_ambiente(modelo_textbook, "anaerobio") if hasattr(me, "configurar_ambiente") else modelo_textbook
+    producto = "EX_ac_e"
+    mu_min = 0.1 * me.crecimiento_wt(m, gen_biomasa_textbook)
+    gen = me.obtener_genes_no_esenciales(m, gen_biomasa_textbook)[0]
+    r0 = mod.evaluar_diseno(m, producto, gen_biomasa_textbook, [gen], mu_min, 0.0, lb_b=0.0)
+    r1 = mod.evaluar_diseno(m, producto, gen_biomasa_textbook, [gen], mu_min, 0.0, lb_b=r0["produccion_max"] + 1.0)
+    assert r1["mejora_max"] == pytest.approx(-1.0) and r1["valido_max"] is False
+    assert r0["mejora_max"] == pytest.approx(r0["produccion_max"])

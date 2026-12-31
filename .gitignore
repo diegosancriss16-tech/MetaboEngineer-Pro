@@ -37,3 +37,8 @@ benchmark/results/*.json
 
 # Resultados (rastreados)
 !resultados/**
+
+# salidas de diagnostico locales
+diagnostico_salida.txt
+pytest_out.txt
+*_out.txt
