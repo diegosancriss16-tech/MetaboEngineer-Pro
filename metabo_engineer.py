@@ -1211,13 +1211,13 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None,
 
     resultados = []
     try:
-        from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn, ETAColumn
+        from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn, TimeRemainingColumn
         _rich = True
     except Exception:
         _rich = False
     total = n
     if _rich:
-        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), TextColumn("{task.percentage:>3.0f}%"), TimeElapsedColumn(), ETAColumn()) as progress:
+        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), TextColumn("{task.percentage:>3.0f}%"), TimeElapsedColumn(), TimeRemainingColumn()) as progress:
             task = progress.add_task("Escaneando parejas", total=total)
             for combo in itertools.combinations(pool, 2):
                 fitness = evaluar_bacteria(m, list(combo), quimico, gen_biomasa, mu_min=mu_min)
