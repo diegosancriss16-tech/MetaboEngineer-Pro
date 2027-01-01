@@ -1,6 +1,6 @@
 """La seccion de comparacion del README debe usar solo las corridas finales.
 
-Los JSON de 20261230_213623 (textbook), _220106 (iCN900) y _222131 (iML1515)
+Los JSON de 20261231_205932 (textbook), _212307 (iCN900) y _214131 (iML1515)
 son la unica fuente permitida para las tablas y las lecturas. Este test falla
 si el README conserva valores o corridas obsoletas.
 """
@@ -15,9 +15,9 @@ COMPARAS = ROOT / "resultados" / "comparacion_herramientas"
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 CORRAS_FINALES = {
-    "textbook": COMPARAS / "comparacion_20261230_213623.json",
-    "icn900": COMPARAS / "comparacion_20261230_220106.json",
-    "iml1515": COMPARAS / "comparacion_20261230_222131.json",
+    "textbook": COMPARAS / "comparacion_20261231_205932.json",
+    "icn900": COMPARAS / "comparacion_20261231_212307.json",
+    "iml1515": COMPARAS / "comparacion_20261231_214131.json",
 }
 
 ENCABEZADO_TABLA = "| Escenario / Medio | Herramienta |"

@@ -100,7 +100,7 @@ El reporte final incluye dos criterios: **A** (producción garantizada al 100 % 
 | textbook / anaerobio | MetaboEngineer-Pro | 6 | 33.33 | 33.33 | 0.3333 | 0.3333 | 17.888381 | 17.888381 | 19.678304 | 90.9 | 0.0 | 19.3956 |  |
 | textbook / anaerobio | Silvestre (criterio B) | 1 | - | - | - | - | - | 0.0 | 19.678304 | 0.0 | - | 0.0 | línea base B (medida): silvestre sin knockouts, produccion maxima a su crecimiento optimo |
 
-**Lectura de textbook.** En la corrida final 20261231_205932, StrainDesign devuelve 45 diseños, pero solo 1 (b1241+b0351, 17.758027 mmol/gDW/h) supera la base bajo FVA-mínimo (2.22 % = 1/45); los otros 44 no mantienen producción por encima de la base. cameo devuelve 1 diseño con producción garantizada 0.0 y 0.0 % > base. MetaboEngineer-Pro devuelve 6 diseños, 33.33 % > base, mejor producción garantizada 17.888381 y producción máxima 17.888381, con 90.9 % del techo, reproducibilidad 0.0 y 19.3956 s. La línea base B (Silvestre) es 0.0.
+**Lectura de textbook.** En la corrida final 20261231_205932, StrainDesign devuelve 45 diseños, pero solo 1 (b1241+b0351, 17.758027 mmol/gDW/h) supera la base bajo FVA-mínimo (2.22 % = 1/45); los otros 44 no mantienen producción por encima de la base. cameo devuelve 1 diseño que el juez no pudo evaluar (error de lectura de genes del benchmark, ya corregido; pendiente de regenerar), por lo que no hay cifra de cameo. MetaboEngineer-Pro devuelve 6 diseños, 33.33 % > base, mejor producción garantizada 17.888381 y producción máxima 17.888381, con 90.9 % del techo, reproducibilidad 0.0 y 19.3956 s. La línea base B (Silvestre) es 0.0.
 
 ### iCN900 (cdmm_like y mdm, acetato)
 
