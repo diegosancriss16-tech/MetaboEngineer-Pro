@@ -6,6 +6,7 @@ _TAXON_POR_MODELO = {
     "iCW773": "196627",   # Corynebacterium glutamicum
     "iMM904": "559292",   # Saccharomyces cerevisiae S288C
     "iEK1008": "1773",    # Mycobacterium tuberculosis
+    "iJN1463": "160488",  # Pseudomonas putida KT2440
     "iCN900": "272563",   # Clostridioides difficile 630 (NCBI Taxonomy)
 }
 _TAXON_DEFECTO = "83333"  # Escherichia coli K-12

@@ -9,7 +9,7 @@ def main():
     url = "https://raw.githubusercontent.com/opencobra/cobrapy/main/tests/data/ecoli_essential_genes.csv"
     
     try:
-        response = requests.get(url)
+        response = requests.get(url, timeout=30)
         response.raise_for_status()
         
         df = pd.read_csv(io.StringIO(response.text))

@@ -133,12 +133,38 @@ def test_comparar_con_metodo_exacto_textbook_k2(modelo_textbook):
 
     cmp_res = me.comparar_con_metodo_exacto(m, "EX_succ_e", genes_ga, k=2,
                                             mu_min=mu_min, gen_biomasa=gen_biomasa)
-    assert set(cmp_res) == {"metodo_exacto", "genes_exactos", "fitness_exacto", "fitness_ga", "brecha_optimalidad"}
+    assert set(cmp_res) == {"metodo_exacto", "genes_exactos", "fitness_exacto", "fitness_ga",
+                            "brecha_optimalidad", "motivo_fallback"}
     assert cmp_res["metodo_exacto"] == "optknock_exacto"   # straindesign no instalado en este entorno
+    assert cmp_res["motivo_fallback"] is not None          # motivo del fallback, no solo un log
     assert len(cmp_res["genes_exactos"]) == 2
     assert cmp_res["fitness_ga"] == pytest.approx(fitness_ga, abs=1e-6)
     assert cmp_res["fitness_exacto"] >= cmp_res["fitness_ga"] - 1e-6
     assert cmp_res["brecha_optimalidad"] >= -1e-6
+
+
+def test_leer_helper_lectura_segura_en_dict_y_objeto_no_dict():
+    """_leer lee claves de dicts y de objetos sin evaluar d.get sobre no-dicts.
+
+    Antes de la correccion, `getattr(d, "genes", d.get("genes", []))` evaluaba
+    `d.get` siempre y lanzaba AttributeError con objetos que no son dict.
+    """
+
+    class Diseno:
+        """Doble de diseno de straindesign (no es dict)."""
+
+        def __init__(self):
+            self.genes = ["g_a", "g_b"]
+            self.fitness = 7.5
+
+    assert me._leer({"genes": ["g1"], "fitness": 1.0}, "genes", []) == ["g1"]
+    assert me._leer({"genes": ["g1"]}, "fitness", -1e6) == -1e6
+    diseno = Diseno()
+    assert me._leer(diseno, "genes", []) == ["g_a", "g_b"]
+    assert me._leer(diseno, "fitness", -1e6) == 7.5
+    assert me._leer(diseno, "no_existe", ["por_defecto"]) == ["por_defecto"]
+    assert me._leer(42, "genes", []) == []
+    assert me._leer(None, "genes", []) == []
 
 
 def test_auditaria_incluye_comparacion_exacto(modelo_textbook):

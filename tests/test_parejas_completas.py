@@ -1,4 +1,5 @@
 """Escaneo exhaustivo de parejas completas (k=2) sobre el pool de genes no esenciales."""
+import inspect
 import json
 import math
 from pathlib import Path
@@ -7,6 +8,23 @@ import pytest
 
 import auditoria
 import metabo_engineer as me
+
+
+def test_rich_progreso_usa_time_remaining_column_sin_eta_column():
+    """rich.progress no expone ETAColumn; el escaneo importa TimeRemainingColumn.
+
+    La prueba falla si escanear_parejas_completas sigue importando ETAColumn
+    (inexistente en rich) o si el import real de TimeRemainingColumn falla.
+    """
+    fuente = inspect.getsource(me.escanear_parejas_completas)
+    assert "ETAColumn" not in fuente
+    assert "TimeRemainingColumn" in fuente
+
+    import rich.progress as rich_progreso
+
+    assert not hasattr(rich_progreso, "ETAColumn")
+    from rich.progress import TimeRemainingColumn  # este import debe funcionar
+    assert TimeRemainingColumn is not None
 
 
 @pytest.fixture

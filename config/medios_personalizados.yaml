@@ -38,7 +38,7 @@
 version: 1
 medios:
   - nombre: glucosa_limitada
-    descripcion: "Glucosa a -5 mmol/gDW/h (cenotico) con oxigeno ilimitado; medio definido por el usuario, no por el SBML."
+    descripcion: "Glucosa a -5 mmol/gDW/h (cetotico) con oxigeno ilimitado; medio definido por el usuario, no por el SBML."
     referencia: "Definido por el usuario (MetaboEngineer Pro, config/medios_personalizados.yaml). La tasa de captacion es un parametro de modelado, no un valor medido."
     limites:
       EX_glc__D_e: -5.0
@@ -52,7 +52,7 @@ medios:
 
 curaciones:
   - nombre: cs_irreversible
-    descripcion: "Citato sintasa (CS) solo en sentido de sintesis de citrato; bloquea el ciclo hacia atrás (escenario de sensibilidad)."
+    descripcion: "Sintasa de citrato (CS) solo en sentido de sintesis de citrato; bloquea el ciclo hacia atrás (escenario de sensibilidad)."
     referencia: "Ajuste de modelado (sensibilidad), no citado en la literatura. ID valido para E. coli core (textbook)."
     reacciones:
       CS: [0.0, 1000.0]

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-MetaboEngineer Pro v0.3.0
+MetaboEngineer Pro v0.3.1
 [FIX-1] Hash del caché ahora incluye umbral de letalidad y versión del código.
 [FIX-2] RNG aislado + pool_genes ordenado (sorted). La reproducibilidad exacta
         está garantizada dentro de la misma combinación de versiones (Python,
@@ -42,7 +42,7 @@ from verificacion_termodinamica import analisis_reversibilidad  # noqa: F401 (re
 
 console = Console()
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 FRACCION_CRECIMIENTO_MIN = 0.10   # umbral del pool de candidatos del GA: ningun gen que reduzca el crecimiento por debajo del 10% de mu(WT) entra al pool de candidatos
 FRACCION_LETAL_KEIO = 0.05        # umbral de esencialidad para comparaciones con Keio y la auditoria: un gen es letal si mu(KO) < 5% de mu(WT). Independiente del pool del GA (que usa FRACCION_CRECIMIENTO_MIN).
@@ -53,7 +53,7 @@ UMBRAL_WT_VIABLE = 1e-6   # mu minimo para considerar que el organismo silvestre
 # Cualquier otra excepcion no se captura: debe propagar.
 EXCEPCIONES_SOLVER = (RuntimeError,)
 
-CACHE_SCHEMA = 2
+CACHE_SCHEMA = 3
 
 
 class ModeloNoViableError(RuntimeError):
@@ -88,7 +88,8 @@ ORGANISMOS = {
     "5": {"nombre": "Otro (ingresar ID)", "id": None}
 }
 
-DIRECTORIO_DATOS = Path(__file__).resolve().parent
+import os
+DIRECTORIO_DATOS = (Path(os.environ["METABO_HOME"]).resolve() if os.environ.get("METABO_HOME") else (Path.cwd() if "site-packages" in str(Path(__file__).resolve()) else Path(__file__).resolve().parent))
 _RUTA_HISTORIAL_CSV = str(DIRECTORIO_DATOS / "reportes" / "historial.csv")
 _RUTA_CACHE_UNIPROT = str(DIRECTORIO_DATOS / "cache_uniprot.json")
 _RUTA_INDICE = str(DIRECTORIO_DATOS / "modelos" / "_index.json")
@@ -483,7 +484,8 @@ def _clasificar_esencialidad(modelo, gen_biomasa, fraccion, processes=1):
     """Ejecuta single_gene_deletion y clasifica genes segun un fraccion de mu(WT).
 
     Un gen se considera letal (esencial) si su crecimiento tras el knockout es None/NaN o
-    esta por debajo de `fraccion * mu(WT)`. Devuelve (set(esenciales), lista_no_esenciales).
+    esta por debajo de `fraccion * mu(WT)`. Devuelve una lista con los IDs de los genes
+    no esenciales (los que conservan al menos `fraccion` de mu(WT)).
 
     `processes` se pasa directamente a single_gene_deletion(..., processes=processes) para
     aprovechar varios nucleos en modelos grandes (p. ej. iML1515).
@@ -561,45 +563,38 @@ def obtener_genes_no_esenciales(modelo, gen_biomasa, fraccion=FRACCION_CRECIMIEN
 def agrupar_genes_equivalentes(modelo, genes_candidatos):
     """Agrupa genes que, al apagarse solos, bloquean exactamente el mismo conjunto
     no vacio de reacciones (lower==0 y upper==0). Devuelve {representante: [genes]}."""
-    grupos = {}
+    base = frozenset(
+        r.id for r in modelo.reactions if r.lower_bound == 0 and r.upper_bound == 0
+    )
     firma_por_gen = {}
     for gen in genes_candidatos:
-        m = modelo.copy()
-        try:
-            m.genes.get_by_id(gen).knock_out()
-        except Exception:
-            continue
-        bloqueadas = frozenset(
-            r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0
-        )
-        if not bloqueadas:
-            firma_por_gen[gen] = None
-            continue
-        firma_por_gen[gen] = bloqueadas
+        with modelo as m:
+            try:
+                m.genes.get_by_id(gen).knock_out()
+            except Exception:
+                continue
+            bloqueadas = frozenset(
+                r.id for r in m.reactions if r.lower_bound == 0 and r.upper_bound == 0
+            ) - base
+            firma_por_gen[gen] = bloqueadas if bloqueadas else None
 
-    # agrupar por firma
     por_firma = {}
     for gen, firma in firma_por_gen.items():
         if firma is None:
             continue
         por_firma.setdefault(firma, []).append(gen)
 
+    grupos = {}
     for firma, genes in por_firma.items():
-        if len(genes) == 0:
+        if not genes:
             continue
         genes_sorted = sorted(genes)
-        rep = genes_sorted[0]
-        grupos[rep] = genes_sorted
+        grupos[genes_sorted[0]] = genes_sorted
 
-    # genes unicos (sin equivalente) tambien representantes de si mismos con un solo miembro?
-    # Solo grupos de equivalencia con >? Especificacion: agrupa genes que producen mismo conjunto.
-    # Incluimos grupos de un solo gen para que el mapa cubra todos los candidatos con firma no vacia.
     for gen, firma in firma_por_gen.items():
         if firma is None:
             continue
-        # si no esta en ningun grupo de >1, agregar singleton si no presente
-        ya = any(gen in v for v in grupos.values())
-        if not ya:
+        if not any(gen in v for v in grupos.values()):
             grupos[gen] = [gen]
     return grupos
 
@@ -624,6 +619,16 @@ def genes_esenciales_keio(modelo, gen_biomasa):
     return sorted(g for g in todos if g not in no_esenciales)
 
 
+def _validar_genes(modelo, genes):
+    for gen_id in genes:
+        if gen_id not in modelo.genes:
+            sugerencias = difflib.get_close_matches(gen_id, [g.id for g in modelo.genes], n=3, cutoff=0.6)
+            msg = f"El gen '{gen_id}' no existe en el modelo."
+            if sugerencias:
+                msg += f" Sugerencias: {', '.join(sugerencias)}."
+            raise ValueError(msg)
+
+
 def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _cache=None, mu_min=None, modo_fitness="estandar"):
     if modo_fitness not in ("estandar", "robusto_90"):
         raise ValueError(f"modo_fitness desconocido: {modo_fitness}")
@@ -633,9 +638,7 @@ def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _ca
         raise ValueError(f"El químico objetivo '{gen_objetivo}' no existe en el modelo.")
     if gen_biomasa not in modelo_base.reactions:
         raise ValueError(f"La reacción de biomasa '{gen_biomasa}' no existe en el modelo.")
-    for gen_id in genes_apagados:
-        if gen_id not in modelo_base.genes:
-            raise ValueError(f"El gen '{gen_id}' no existe en el modelo.")
+    _validar_genes(modelo_base, genes_apagados)
 
     clave = tuple(sorted(genes_apagados))
     if _cache is not None and clave in _cache:
@@ -682,8 +685,12 @@ def evaluar_bacteria(modelo_base, genes_apagados, gen_objetivo, gen_biomasa, _ca
     return resultado
 
 
-def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO):
-    sol = modelo.optimize()
+def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO, gen_biomasa=None):
+    if gen_biomasa is None:
+        gen_biomasa = _detectar_gen_biomasa(modelo)
+    with modelo:
+        modelo.objective = gen_biomasa
+        sol = modelo.optimize()
     if sol.status != 'optimal' or sol.objective_value is None or sol.objective_value < UMBRAL_WT_VIABLE:
         raise ModeloNoViableError("El organismo salvaje no crece: no hay flujos activos de los que elegir genes candidatos.")
     activas = [r for r, v in sol.fluxes.items() if abs(v) > umbral and not r.startswith("EX_")]
@@ -691,6 +698,7 @@ def genes_candidatos_activos(modelo, umbral=UMBRAL_ACTIVO):
 
 
 def calcular_envolvente_produccion(modelo, quimico, genes_diseno, puntos=6):
+    _validar_genes(modelo, genes_diseno)
     modelo = modelo.copy()
     gen_biomasa = _detectar_gen_biomasa(modelo)
     for gen in genes_diseno:
@@ -716,8 +724,10 @@ def calcular_envolvente_produccion(modelo, quimico, genes_diseno, puntos=6):
 
 
 def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
+    _validar_genes(modelo, genes_diseno)
     modelo_orig = modelo.copy()
     gen_biomasa = _detectar_gen_biomasa(modelo_orig)
+    mu_min = crecimiento_minimo(modelo_orig, gen_biomasa)
     # WT reference
     wt_modelo = modelo_orig.copy()
     # mutant
@@ -726,10 +736,13 @@ def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
         if gen in mut.genes:
             mut.genes.get_by_id(gen).knock_out()
     mut.reactions.get_by_id(quimico).bounds = (0, 1000.0)
-    # pFBA
-    mut.objective = quimico
-    mut.objective_direction = 'max'
-    sol_pfba = _pfba(mut)
+    # pFBA: exigir al menos mu_min de crecimiento para no reportar produccion
+    # con crecimiento cero.
+    pfba_modelo = mut.copy()
+    pfba_modelo.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+    pfba_modelo.objective = quimico
+    pfba_modelo.objective_direction = 'max'
+    sol_pfba = _pfba(pfba_modelo)
     prod_pfba = float(sol_pfba.fluxes[quimico]) if sol_pfba is not None else 0.0
     # MOMA linear vs WT
     wt_modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
@@ -737,15 +750,17 @@ def validar_diseno_fisiologico(modelo, quimico, genes_diseno):
     wt_sol = wt_modelo.optimize()
     try:
         moma_sol = _moma(mut, wt_sol, linear=True)
-        prod_moma = float(moma_sol.fluxes[quimico]) if moma_sol is not None else 0.0
-    except Exception:
-        # fallback: optimize mutant with MOMA not available
-        prod_moma = 0.0
+        prod_moma = float(moma_sol.fluxes[quimico]) if moma_sol is not None else None
+    except Exception as e:
+        # No usar 0.0 como si fuera un resultado: el fallo de MOMA debe ser visible.
+        logging.error("MOMA fallo para genes %s: %s", genes_diseno, e)
+        prod_moma = None
     return {"pfba": prod_pfba, "moma_lineal": prod_moma,
             "pfba_produccion": prod_pfba, "moma_lineal_produccion": prod_moma}
 
 
 def evaluar_acoplamiento_fva(modelo_base, genes_apagados, quimico, gen_biomasa, _cache=None, mu_min=None):
+    _validar_genes(modelo_base, genes_apagados)
     clave = tuple(sorted(genes_apagados))
     if _cache is not None and clave in _cache:
         return _cache[clave]
@@ -908,6 +923,7 @@ def balance_carbono(modelo, quimico, flujo_producto):
 
 def analisis_profundo(modelo, gen_biomasa, genes_a_mutar, quimico):
     """Imprime el analisis del diseno y devuelve sus metricas (dict) o None si no es viable / falla."""
+    _validar_genes(modelo, genes_a_mutar)
     console.print("\n[cyan]INFO[/cyan] Analisis Profundo de la Cepa...")
     metricas = None
     modelo_mut = modelo.copy()
@@ -1167,7 +1183,7 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None,
     # - "ninguna" usa todos los genes no esenciales y no aplica poda por flujo.
     no_esenciales = set(obtener_genes_no_esenciales(m, gen_biomasa))
     if poda == "activos":
-        pool = sorted(no_esenciales & set(genes_candidatos_activos(m)))
+        pool = sorted(no_esenciales & set(genes_candidatos_activos(m, gen_biomasa=gen_biomasa)))
         genes_descartados = len(no_esenciales) - len(pool)
         criterio_poda = "activos"
     elif poda == "ninguna":
@@ -1196,13 +1212,13 @@ def escanear_parejas_completas(modelo, quimico, gen_biomasa=None, mu_min=None,
 
     resultados = []
     try:
-        from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn, ETAColumn
+        from rich.progress import Progress, SpinnerColumn, BarColumn, TextColumn, TimeElapsedColumn, TimeRemainingColumn
         _rich = True
     except Exception:
         _rich = False
     total = n
     if _rich:
-        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), TextColumn("{task.percentage:>3.0f}%"), TimeElapsedColumn(), ETAColumn()) as progress:
+        with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), TextColumn("{task.percentage:>3.0f}%"), TimeElapsedColumn(), TimeRemainingColumn()) as progress:
             task = progress.add_task("Escaneando parejas", total=total)
             for combo in itertools.combinations(pool, 2):
                 fitness = evaluar_bacteria(m, list(combo), quimico, gen_biomasa, mu_min=mu_min)
@@ -1399,6 +1415,7 @@ def exportar_cepa_sbml(modelo, genes_diseno, ruta_salida, metadatos=None):
     notas (genes eliminados, medio, curacion, version y metadatos extra) y guarda
     el modelo resultante como SBML (.xml) con cobra.io.write_sbml_model."""
     genes_diseno = list(dict.fromkeys(genes_diseno))
+    _validar_genes(modelo, genes_diseno)
     m = modelo.copy()
     for g in genes_diseno:
         if g in m.genes:
@@ -1448,43 +1465,6 @@ def disenar_cepa_ia(modelo, nombre_organismo, modelo_id, seed=None):
                             {"gens": gens, "mut": mutaciones})
 
 
-def optknock_algoritmo(modelo, nombre_organismo, modelo_id, seed=None):
-    rng = random.Random(seed)
-    quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
-    if quimico not in modelo.reactions: return
-
-    max_mutaciones = IntPrompt.ask("Genes a apagar?", default=3); generaciones = IntPrompt.ask("Generaciones?", default=15); pop_size = IntPrompt.ask("Poblacion?", default=30)
-    gen_biomasa = _detectar_gen_biomasa(modelo)
-    modelo.reactions.get_by_id(quimico).bounds = (0, 1000.0)
-
-    genes_candidatos = genes_candidatos_activos(modelo)
-    if len(genes_candidatos) < 2: return
-
-    mu_min = _anunciar_umbral(modelo, gen_biomasa)
-    _cache_eval = {}
-    mejor = _evolucionar(
-        genes_candidatos, max_mutaciones, generaciones, pop_size,
-        lambda g: evaluar_acoplamiento_fva(modelo, g, quimico, gen_biomasa, _cache=_cache_eval, mu_min=mu_min),
-        crossover_split=2,
-        rng=rng,
-    )
-
-    if mejor["fitness"] <= -1e5:
-        console.print("\n[red]ERROR[/red] Ningun diseno conservo el crecimiento minimo exigido (fitness = -1e6). Reduce los genes a apagar o revisa el medio.")
-        return mejor
-
-    if mejor["fitness"] > 0:
-        console.print(f"\n[green]OK[/green] OptKnock exitoso. Ratio FVA: {mejor['fitness']:.4f}")
-        try: _exportar_resultado_json(modelo_id, quimico, "optknock", mejor["genes"], mejor["fitness"], seed)
-        except Exception as e:
-            logging.warning(f"No se pudo exportar el resultado JSON: {e}")
-        analisis_profundo(modelo, gen_biomasa, mejor["genes"], quimico)
-    else:
-        console.print("\n[red]ERROR[/red] No se encontro acoplamiento.")
-        
-    return mejor
-
-
 def optknock_exacto(modelo, nombre_organismo, modelo_id, seed=None):
     """Enumeracion exhaustiva de combinaciones de k genes (no es un MILP). Tope estricto: k <= 3."""
     quimico = Prompt.ask("Quimico objetivo", default="EX_succ_e").strip()
@@ -1499,7 +1479,9 @@ def optknock_exacto(modelo, nombre_organismo, modelo_id, seed=None):
 
     mu_min = _anunciar_umbral(modelo, gen_biomasa)   # falla fuerte si el WT no crece
     console.print("\n[cyan]INFO[/cyan] Evaluando combinaciones entre los candidatos activos...")
-    sol_wt = modelo.optimize()
+    with modelo:
+        modelo.objective = gen_biomasa
+        sol_wt = modelo.optimize()
 
     reacciones_activas = [r for r, v in sol_wt.fluxes.items() if abs(v) > UMBRAL_ACTIVO and not r.startswith("EX_")]
     genes_activos = sorted({g.id for r in reacciones_activas if r in modelo.reactions for g in modelo.reactions.get_by_id(r).genes})
@@ -1566,11 +1548,32 @@ def _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_com
     return list(mejor_combo), mejor_fitness, "optknock_exacto"
 
 
+def _leer(d, clave, defecto):
+    """Lee `clave` de `d`, ya sea un dict u otro objeto, sin forzar `d.get`.
+
+    Si `d` es un dict se usa `d.get(clave, defecto)`; en cualquier otro objeto
+    se usa `getattr(d, clave, defecto)`. Esto evita el AttributeError que se
+    produce al evaluar `d.get` como valor por defecto de `getattr` sobre un
+    objeto que no es dict (p. ej. diseños de straindesign representados como
+    objetos en lugar de diccionarios).
+    """
+    if isinstance(d, dict):
+        return d.get(clave, defecto)
+    return getattr(d, clave, defecto)
+
+
 def _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time):
     """Busqueda exacta OptKnock/MCS con straindesign si esta instalado.
 
     Devuelve (genes_exactos, fitness_exacto, "straindesign") o lanza si straindesign
     no esta disponible / falla (el llamante cae a optknock_exacto).
+
+    Nota: la firma real de straindesign.compute_strain_designs es
+    `compute_strain_designs(model, **kwargs)`; el limite de tiempo se pasa con
+    `time_limit` (segundos). No existen los kwargs `target` / `objective` /
+    `product` / `max_time`. Como el resultado depende del solver y del modelo,
+    no se garantiza que aporte una referencia valida: ante cualquier fallo se
+    lanza y el llamante usa optknock_exacto registrando el motivo.
     """
     import straindesign as _sd
 
@@ -1578,22 +1581,28 @@ def _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time):
     if compute is None:
         raise RuntimeError("straindesign no expone compute_strain_designs")
 
-    diseños = None
-    for kwargs in ({"target": quimico, "max_time": max_time},
-                   {"objective": quimico, "max_time": max_time},
-                   {"product": quimico, "max_time": max_time}):
-        try:
-            diseños = compute(modelo, **kwargs)
-            break
-        except TypeError:
-            continue
-    if diseños is None:
-        diseños = compute(modelo, quimico, max_time)
+    try:
+        diseños = compute(modelo, time_limit=max_time, gene_kos=True,
+                          solution_approach="best")
+    except TypeError:
+        # Versiones de straindesign sin soporte de gene_kos/time_limit.
+        diseños = compute(modelo, time_limit=max_time)
+
+    # compute_strain_designs devuelve SDSolutions; aceptar tambien una lista
+    # ya materializada (util para pruebas con dobles de prueba).
+    crudos = None
+    if diseños is not None:
+        obtener = getattr(diseños, "get_strain_designs", None)
+        crudos = obtener() if callable(obtener) else diseños
 
     mejor = None
-    for d in diseños or []:
-        genes = list(getattr(d, "genes", d.get("genes", [])) if not isinstance(d, dict) else d.get("genes", []))
-        fitness = float(getattr(d, "fitness", d.get("fitness", -1e6)) if not isinstance(d, dict) else d.get("fitness", -1e6))
+    for d in crudos or []:
+        if isinstance(d, dict):
+            # straindesign devuelve {id_intervencion: -1/0/1}; -1 es knockout.
+            genes = [g for g, v in d.items() if float(v) == -1.0]
+        else:
+            genes = list(_leer(d, "genes", []))
+        fitness = float(_leer(d, "fitness", -1e6))
         if mejor is None or fitness > mejor[1]:
             mejor = (genes, fitness)
     if mejor is None:
@@ -1611,7 +1620,9 @@ def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_ti
        exacta en modelos pequeños (p. ej. textbook).
 
     Devuelve {"metodo_exacto", "genes_exactos", "fitness_exacto", "fitness_ga",
-    "brecha_optimalidad"} donde brecha_optimalidad = fitness_exacto - fitness_ga.
+    "brecha_optimalidad", "motivo_fallback"} donde brecha_optimalidad =
+    fitness_exacto - fitness_ga y motivo_fallback explica por que se dejo de
+    lado straindesign (None si se uso straindesign con exito).
     """
     if gen_biomasa is None:
         gen_biomasa = _detectar_gen_biomasa(modelo)
@@ -1632,11 +1643,14 @@ def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_ti
     if _sd is not None:
         try:
             genes_exactos, fitness_exacto, metodo = _straindesign_exacto(modelo, quimico, gen_biomasa, mu_min, max_time)
+            motivo_fallback = None
         except Exception as e:
             logging.warning(f"straindens fallo ({e}): se usa optknock_exacto como referencia exacta.")
             genes_exactos, fitness_exacto, metodo = _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones)
+            motivo_fallback = f"straindesign fallo ({e}): se uso optknock_exacto como referencia exacta."
     else:
         genes_exactos, fitness_exacto, metodo = _optknock_exacto_referencia(modelo, quimico, gen_biomasa, mu_min, k, max_combinaciones)
+        motivo_fallback = "straindesign no instalado: se uso optknock_exacto como referencia exacta."
 
     brecha = round(float(fitness_exacto) - float(fitness_ga), 6)
     return {
@@ -1645,6 +1659,7 @@ def comparar_con_metodo_exacto(modelo, quimico, genes_ga, k, mu_min=None, max_ti
         "fitness_exacto": round(float(fitness_exacto), 6),
         "fitness_ga": round(float(fitness_ga), 6),
         "brecha_optimalidad": brecha,
+        "motivo_fallback": motivo_fallback,
     }
 
 
@@ -1714,7 +1729,7 @@ def main():
 
     while True:
         console.print(f"\n[bold]--- MENU (v{__version__}) ---[/bold]")
-        console.print("1. FBA | 2. IA | 3. Integral | 4. Historial | 5. Limpiar Cache | 6. Inyectar Cafeína | 7. Enumeración Exhaustiva (k≤2) | 8. Salir")
+        console.print("1. FBA | 2. IA | 3. Integral | 4. Historial | 5. Limpiar Cache | 6. Inyectar Cafeína | 7. Enumeración Exhaustiva (k≤3) | 8. Salir")
         try:
             op = Prompt.ask("\nSelecciona una opcion", choices=["1", "2", "3", "4", "5", "6", "7", "8"])
         except (EOFError, KeyboardInterrupt): break
@@ -1742,22 +1757,19 @@ def main():
         elif op == "8": break
 
 
-if __name__ == "__main__":
-    main()
-
-def _detectar_biomasa(modelo):
-    for r in modelo.reactions:
-        if "biomass" in r.id.lower() or "growth" in r.id.lower():
-            return r.id
-    return None
-
-
 def analizar_sensibilidad(modelo, quimico, genes_diseno, captaciones=(5.0, 10.0, 15.0),
                           fracciones_crecimiento=(0.05, 0.10, 0.25, 0.50),
                           factores_atpm=(0.5, 1.0, 1.5)):
+    """Analiza la produccion garantizada del diseno en distintas condiciones.
+
+    Cada escenario compara la produccion del diseno (con crecimiento >=
+    FRACCION_CRECIMIENTO_MIN de mu(WT) y cotas de producto 0-1000) contra la
+    linea base del WT en las mismas condiciones (misma captacion de carbono y
+    factor de ATPM), con tolerancia 1e-6.
+    """
     genes_diseno = list(genes_diseno)
     modelo0 = modelo.copy()
-    gen_biomasa = _detectar_biomasa(modelo0)
+    gen_biomasa = _detectar_gen_biomasa(modelo0)
     carbon_rxn = "EX_glc__D_e" if "EX_glc__D_e" in [r.id for r in modelo0.reactions] else None
     if carbon_rxn is None:
         cands = [r for r in modelo0.exchanges if r.lower_bound < 0]
@@ -1776,66 +1788,64 @@ def analizar_sensibilidad(modelo, quimico, genes_diseno, captaciones=(5.0, 10.0,
             sol = mc.optimize()
             return float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
 
+    def linea_base_escenario(carbon_val, atpm_factor):
+        mwb = modelo0.copy()
+        with mwb:
+            if carbon_rxn:
+                mwb.reactions.get_by_id(carbon_rxn).lower_bound = -carbon_val
+            if atpm_id:
+                r = mwb.reactions.get_by_id(atpm_id)
+                r.lower_bound = r.lower_bound * atpm_factor
+            mwb.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+            return linea_base_wt(mwb, quimico, gen_biomasa)
+
+    def evaluar(carbon_val, atpm_factor, mu_min):
+        mc = modelo0.copy()
+        with mc:
+            if carbon_rxn:
+                mc.reactions.get_by_id(carbon_rxn).lower_bound = -carbon_val
+            if atpm_id:
+                r = mc.reactions.get_by_id(atpm_id)
+                r.lower_bound = r.lower_bound * atpm_factor
+            for g in genes_diseno:
+                mc.genes.get_by_id(g).knock_out()
+            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
+            mc.reactions.get_by_id(quimico).bounds = (0, 1000.0)
+            mc.objective = quimico
+            mc.objective_direction = "min"
+            sol = mc.optimize()
+            return float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
+
     escenarios = []
     base_carbon = 10.0
     # captaciones
     for c in captaciones:
         mw = mu_wt(c, 1.0, modelo0)
-        mu_min = 0.10 * mw
-        mc = modelo0.copy()
-        with mc:
-            if carbon_rxn:
-                mc.reactions.get_by_id(carbon_rxn).lower_bound = -c
-            for g in genes_diseno:
-                mc.genes.get_by_id(g).knock_out()
-            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
-            mc.objective = quimico
-            mc.objective_direction = "min"
-            sol = mc.optimize()
-            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
-            escenarios.append({"tipo": "captacion_carbono", "captacion": c, "mu_wt": mw,
-                              "produccion_garantizada": round(max(0.0, prod), 6),
-                              "supera_linea_base": prod > 0})
+        mu_min = FRACCION_CRECIMIENTO_MIN * mw
+        prod = evaluar(c, 1.0, mu_min)
+        linea_base = linea_base_escenario(c, 1.0)
+        escenarios.append({"tipo": "captacion_carbono", "captacion": c, "mu_wt": mw,
+                          "produccion_garantizada": round(max(0.0, prod), 6),
+                          "supera_linea_base": prod > linea_base + 1e-6})
     # fracciones
     for f in fracciones_crecimiento:
         mw = mu_wt(base_carbon, 1.0, modelo0)
         mu_min = f * mw
-        mc = modelo0.copy()
-        with mc:
-            if carbon_rxn:
-                mc.reactions.get_by_id(carbon_rxn).lower_bound = -base_carbon
-            for g in genes_diseno:
-                mc.genes.get_by_id(g).knock_out()
-            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
-            mc.objective = quimico
-            mc.objective_direction = "min"
-            sol = mc.optimize()
-            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
-            escenarios.append({"tipo": "fraccion_crecimiento", "fraccion": f, "mu_wt": mw,
-                              "produccion_garantizada": round(max(0.0, prod), 6),
-                              "supera_linea_base": prod > 0})
+        prod = evaluar(base_carbon, 1.0, mu_min)
+        linea_base = linea_base_escenario(base_carbon, 1.0)
+        escenarios.append({"tipo": "fraccion_crecimiento", "fraccion": f, "mu_wt": mw,
+                          "produccion_garantizada": round(max(0.0, prod), 6),
+                          "supera_linea_base": prod > linea_base + 1e-6})
     # atpm
     for factor in factores_atpm:
         mw = mu_wt(base_carbon, factor, modelo0)
-        mu_min = 0.10 * mw
-        mc = modelo0.copy()
-        with mc:
-            if carbon_rxn:
-                mc.reactions.get_by_id(carbon_rxn).lower_bound = -base_carbon
-            if atpm_id:
-                r = mc.reactions.get_by_id(atpm_id); r.lower_bound = r.lower_bound * factor
-            for g in genes_diseno:
-                mc.genes.get_by_id(g).knock_out()
-            mc.reactions.get_by_id(gen_biomasa).lower_bound = mu_min
-            mc.objective = quimico
-            mc.objective_direction = "min"
-            sol = mc.optimize()
-            prod = float(sol.objective_value) if sol.status == "optimal" and sol.objective_value is not None else 0.0
-            escenarios.append({"tipo": "atpm", "factor_atpm": factor, "mu_wt": mw,
-                              "produccion_garantizada": round(max(0.0, prod), 6),
-                              "supera_linea_base": prod > 0})
-    return {"escenarios": escenarios, "mu_wt": None, "mu_diseno": None,
-            "produccion_garantizada": None, "supera_linea_base": None}
+        mu_min = FRACCION_CRECIMIENTO_MIN * mw
+        prod = evaluar(base_carbon, factor, mu_min)
+        linea_base = linea_base_escenario(base_carbon, factor)
+        escenarios.append({"tipo": "atpm", "factor_atpm": factor, "mu_wt": mw,
+                          "produccion_garantizada": round(max(0.0, prod), 6),
+                          "supera_linea_base": prod > linea_base + 1e-6})
+    return {"escenarios": escenarios}
 
 def preflight_modelo(modelo, verificar_bloqueadas=True):
     """Chequeo 0: inspecciona el modelo sin modificarlo y devuelve dict de calidad."""
@@ -1892,3 +1902,7 @@ def preflight_modelo(modelo, verificar_bloqueadas=True):
         "resumen_estado": resumen,
         "mensajes": msgs,
     }
+
+
+if __name__ == "__main__":
+    main()

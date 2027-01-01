@@ -31,8 +31,4 @@ rich>=13.0.0
 # --- YAML (medios y curaciones editables en config/) ---
 pyyaml>=6.0
 
-# --- Interfaz web (opcional; instalar con: pip install metaboengineer[web]) ---
-
-# --- Testing (opcional, para tests/) ---
-pytest>=7.4.0
-pytest-cov>=4.1.0
+# Las dependencias de testing (pytest, pytest-cov) estan en el extra dev de pyproject.toml.
