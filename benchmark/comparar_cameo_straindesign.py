@@ -334,10 +334,11 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
 
 
 def _parsear_genes_cameo(v):
-    """Lista de IDs de gen a partir de una celda de cameo. cameo puede entregar una lista/tupla/conjunto
-    o un TEXTO como "('s0001', 'b3736')" (antes se tomaba el texto entero como un solo gen inexistente y
-    todo el diseno puntuaba 0.0)."""
+    """Lista PLANA de IDs de gen a partir de una celda de cameo. Acepta lista/tupla/conjunto, estructuras
+    ANIDADAS (cameo 0.13.6 entrega p. ej. (('CD630_31700',),): antes str(g) de la tupla interna daba
+    "('CD630_31700',)" como gen inexistente) y texto como "('s0001', 'b3736')"."""
     import re
+    vacios = ("nan", "none", "")
     if v is None:
         return []
     if isinstance(v, str):
@@ -346,9 +347,14 @@ def _parsear_genes_cameo(v):
             v = re.findall(r"""['"]([^'"]+)['"]""", txt)          # "('a', 'b')", "frozenset({'a'})", '["a"]'
         else:
             v = [t for t in re.split(r"[\s,;()\[\]{}]+", txt) if t]
+        # un texto que ya es un ID suelto es la hoja de la recursion
+        return [t for t in v if t.lower() not in vacios]
     if isinstance(v, (list, tuple, set, frozenset)):
-        return [str(g) for g in v if g is not None and str(g).lower() not in ("nan", "none", "")]
-    return [str(v)] if str(v).lower() not in ("nan", "none", "") else []
+        out = []
+        for g in v:
+            out.extend(_parsear_genes_cameo(g))
+        return out
+    return [str(v)] if str(v).lower() not in vacios else []
 
 
 def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=500, max_knockouts=4, biomasa=None, substrate=None):
@@ -599,7 +605,7 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
             elif n_sd == 0:
                 res_sd["estado_notas"] = (
                     f"no se pudo comparar (StrainDesign devolvio {len(disenos_sd)} "
-                    f"diseno(s) sin knockouts evaluables; 0 disenos evaluados)"
+                    f"diseno(s) sin knockouts evaluables; 0 disenos evaluados; crudo={str(disenos_sd[:2])[:160]})"
                 )
             elif res_sd["tasa_mayor_base"] == 0.0:
                 res_sd["estado_notas"] = f"{n_sd} disenos evaluados con FVA-minimo garantizado = 0.0 bajo el juez unico"

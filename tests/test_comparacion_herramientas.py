@@ -262,6 +262,9 @@ def test_criterio_b_usa_su_propia_linea_base_en_evaluar_diseno(modelo_textbook, 
     ({"b9"}, ["b9"]),
     (None, []),
     ("nan", []),
+    ((("CD630_31700",),), ["CD630_31700"]),
+    ((("a", "b"), ("c",)), ["a", "b", "c"]),
+    ([frozenset({"x"}), ["y"]], ["x", "y"]),
 ])
 def test_parsear_genes_cameo(celda, esperado):
     assert sorted(mod._parsear_genes_cameo(celda)) == sorted(esperado)
