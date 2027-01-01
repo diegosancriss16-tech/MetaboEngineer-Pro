@@ -284,6 +284,11 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
                 vistos.add(clave)
                 evaluados.append(evaluar_diseno(modelo, producto, biomasa, genes, mu_min, lb, lb_b=lb_b))
     n = len(evaluados)
+    con_error = [e for e in evaluados if e.get("error")]
+    if n and len(con_error) == n:    # un 0.0 por error del juez NO es una produccion de 0.0
+        estado_notas = f"no se pudo comparar (los {n} disenos no se pudieron evaluar: {con_error[0]['error']})"
+    elif con_error:
+        estado_notas = (str(estado_notas or "") + f" {len(con_error)} de {n} disenos con error de evaluacion").strip()
     # "no se pudo comparar" => no hay metricas numericas honestas que reportar: "—" en lugar de ceros engañosos.
     sin_metricas = n == 0 or str(estado_notas or "").startswith("no se pudo comparar")
     if not sin_metricas:
@@ -326,6 +331,24 @@ def _fila(herramienta, escenario, medio, curacion, runs, tiempo_s, modelo, produ
         "tiempo_s": round(float(tiempo_s), 4),
         "estado_notas": estado_notas,
     }
+
+
+def _parsear_genes_cameo(v):
+    """Lista de IDs de gen a partir de una celda de cameo. cameo puede entregar una lista/tupla/conjunto
+    o un TEXTO como "('s0001', 'b3736')" (antes se tomaba el texto entero como un solo gen inexistente y
+    todo el diseno puntuaba 0.0)."""
+    import re
+    if v is None:
+        return []
+    if isinstance(v, str):
+        txt = v.strip()
+        if "'" in txt or '"' in txt:
+            v = re.findall(r"""['"]([^'"]+)['"]""", txt)          # "('a', 'b')", "frozenset({'a'})", '["a"]'
+        else:
+            v = [t for t in re.split(r"[\s,;()\[\]{}]+", txt) if t]
+    if isinstance(v, (list, tuple, set, frozenset)):
+        return [str(g) for g in v if g is not None and str(g).lower() not in ("nan", "none", "")]
+    return [str(v)] if str(v).lower() not in ("nan", "none", "") else []
 
 
 def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=500, max_knockouts=4, biomasa=None, substrate=None):
@@ -380,8 +403,7 @@ def _ejecutar_cameo(modelo, producto, semilla, max_evaluations=500, max_knockout
                 for v in df[col]:
                     if v is None:
                         continue
-                    vs = v if isinstance(v, (list, tuple, set, frozenset)) else ([v] if isinstance(v, str) else v)
-                    genes = [str(g) for g in vs if g is not None and str(g).lower() not in ("nan", "none")]
+                    genes = _parsear_genes_cameo(v)
                     if genes:
                         disenos.append(genes)
         return disenos, None, None
@@ -598,17 +620,31 @@ def run_escenario(nombre, semillas, k_heur=4, k_exact=2):
                     genes = d.get("genes_minimos") if isinstance(d, dict) else None
                     if isinstance(genes, str):
                         genes = [genes]
-                    runs_me.append(genes if genes else d.get("genes_busqueda") if isinstance(d, dict) else None)
-                except Exception:
+                    genes = genes if genes else (d.get("genes_busqueda") if isinstance(d, dict) else None)
+                    # Cada corrida es una LISTA DE DISENOS (como en cameo/StrainDesign): [[g1, g2, ...]].
+                    # Antes se agregaba la lista plana de genes y _fila la partia en un diseno por gen.
+                    runs_me.append([list(genes)] if genes else None)
+                except Exception as e:
+                    logging.warning(f"MetaboEngineer semilla {s} fallo en {nombre}: {e!r}")
                     runs_me.append(None)
             try:
                 print("[Herramienta 3/4: MetaboEngineer Parejas]...", flush=True)
-                p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min, max_combinaciones=50000)
-                for d in (p or []):
-                    genes = d.get("genes_minimos") if isinstance(d, dict) else None
-                    runs_me.append(genes if genes else d.get("genes_busqueda") if isinstance(d, dict) else None)
-            except Exception:
-                pass
+                try:    # exhaustivo sobre todos los no esenciales; si son demasiadas, poda por flujo (y se dice)
+                    p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min,
+                                                      max_combinaciones=50000, poda="ninguna")
+                except ValueError as e_tope:
+                    print(f"[AVISO] parejas sin poda exceden el tope ({e_tope}); se usa poda='activos'.", flush=True)
+                    p = me.escanear_parejas_completas(modelo, cfg["producto"], gen_biomasa=biomasa, mu_min=mu_min,
+                                                      max_combinaciones=50000, poda="activos")
+                # escanear_parejas_completas devuelve un DICT ({"parejas": [...], "top10": [...], ...}); antes se
+                # iteraba el dict (= sus claves) y las parejas nunca entraban al benchmark.
+                parejas = [list(d["genes"]) for d in
+                           ((p or {}).get("parejas") or (p or {}).get("top10") or [])[:10] if d.get("genes")]
+                if parejas:
+                    runs_me.append(parejas)          # una corrida (la exhaustiva) con varios disenos
+            except Exception as e:
+                logging.warning(f"MetaboEngineer parejas fallo en {nombre}: {e!r}")
+                print(f"[AVISO] MetaboEngineer parejas no se pudo ejecutar ({e!r}); el resultado NO incluye parejas.", flush=True)
             t_me = time.time() - t0
             runs_me = [r for r in runs_me if r]
             resultados.append(_fila("MetaboEngineer-Pro", nombre, medio, cur, runs_me, t_me,

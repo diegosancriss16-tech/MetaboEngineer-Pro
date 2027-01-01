@@ -88,7 +88,6 @@ ORGANISMOS = {
     "5": {"nombre": "Otro (ingresar ID)", "id": None}
 }
 
-import os
 DIRECTORIO_DATOS = (Path(os.environ["METABO_HOME"]).resolve() if os.environ.get("METABO_HOME") else (Path.cwd() if "site-packages" in str(Path(__file__).resolve()) else Path(__file__).resolve().parent))
 _RUTA_HISTORIAL_CSV = str(DIRECTORIO_DATOS / "reportes" / "historial.csv")
 _RUTA_CACHE_UNIPROT = str(DIRECTORIO_DATOS / "cache_uniprot.json")

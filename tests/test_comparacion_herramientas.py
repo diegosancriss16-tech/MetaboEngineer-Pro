@@ -251,3 +251,37 @@ def test_criterio_b_usa_su_propia_linea_base_en_evaluar_diseno(modelo_textbook, 
     r1 = mod.evaluar_diseno(m, producto, gen_biomasa_textbook, [gen], mu_min, 0.0, lb_b=r0["produccion_max"] + 1.0)
     assert r1["mejora_max"] == pytest.approx(-1.0) and r1["valido_max"] is False
     assert r0["mejora_max"] == pytest.approx(r0["produccion_max"])
+
+
+@pytest.mark.parametrize("celda,esperado", [
+    ("('s0001', 'b3736')", ["s0001", "b3736"]),
+    ('["b0001", "b0002"]', ["b0001", "b0002"]),
+    ("b0001, b0002", ["b0001", "b0002"]),
+    ("frozenset({'b1'})", ["b1"]),
+    (("b1", "b2"), ["b1", "b2"]),
+    ({"b9"}, ["b9"]),
+    (None, []),
+    ("nan", []),
+])
+def test_parsear_genes_cameo(celda, esperado):
+    assert sorted(mod._parsear_genes_cameo(celda)) == sorted(esperado)
+
+
+def test_disenos_que_el_juez_no_puede_evaluar_no_se_reportan_como_cero(modelo_textbook, gen_biomasa_textbook):
+    import metabo_engineer as me
+    m = me.configurar_ambiente(modelo_textbook, "anaerobio") if hasattr(me, "configurar_ambiente") else modelo_textbook
+    fila = mod._fila("cameo", "textbook", "anaerobio", None, [[["gen_que_no_existe"]]], 0.0,
+                     m, "EX_ac_e", gen_biomasa_textbook, 0.02, 0.0)
+    assert fila["estado_notas"].startswith("no se pudo comparar")
+    assert fila["mejor_produccion"] is None
+
+
+def test_fila_no_parte_un_diseno_multigen_en_genes_sueltos(modelo_textbook, gen_biomasa_textbook):
+    """Una corrida es una lista de DISENOS; cada diseno de 2 genes se evalua como diseno de 2 genes."""
+    import metabo_engineer as me
+    m = me.configurar_ambiente(modelo_textbook, "anaerobio") if hasattr(me, "configurar_ambiente") else modelo_textbook
+    fila = mod._fila("MetaboEngineer-Pro", "textbook", "anaerobio", None, [[["b0351", "b1241"]]], 0.0,
+                     m, "EX_lac__D_e", gen_biomasa_textbook, 0.02, 0.0)
+    assert fila["disenos_evaluados"] == 1
+    assert sorted(fila["disenos"][0]["genes"]) == ["b0351", "b1241"]
+    assert fila["mejor_produccion"] == pytest.approx(17.758, abs=1e-2)

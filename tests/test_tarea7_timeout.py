@@ -2,7 +2,6 @@
 from unittest.mock import patch
 
 import pandas as pd
-import pytest
 
 import benchmark.fetch_keio as fetch_module
 
