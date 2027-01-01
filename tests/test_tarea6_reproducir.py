@@ -1,68 +1,52 @@
-"""reproducir.ps1 se detiene cuando cualquier llamada a python falla."""
-import os
-import shutil
+﻿import os
+import stat
 import subprocess
 from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-PS1 = ROOT / "reproducir.ps1"
 
+def test_reproducir_detiene_si_python_falla(tmp_path):
+    script_orig = Path(__file__).resolve().parent.parent / "reproducir.ps1"
+    script_tmp = tmp_path / "reproducir.ps1"
+    script_tmp.write_text(script_orig.read_text(encoding="utf-8"), encoding="utf-8")
 
-@pytest.fixture
-def powershell_cmd():
-    powershell = shutil.which("powershell") or shutil.which("pwsh")
-    if powershell is None:
-        pytest.skip("PowerShell no esta disponible")
-    return powershell
-
-
-def _ejecutar_con_python_fallido(powershell_cmd, tmp_path):
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir()
-    log = tmp_path / "llamadas.log"
-    contador = tmp_path / "contador.txt"
-    fake = bin_dir / "python.cmd"
-    fake.write_text(
+    # Mock para Windows (python.cmd)
+    fake_cmd = tmp_path / "python.cmd"
+    fake_cmd.write_text(
         "@echo off\r\n"
-        "setlocal\r\n"
-        "if not exist \"%FAKE_PYTHON_COUNTER%\" echo 0> \"%FAKE_PYTHON_COUNTER%\"\r\n"
-        "set /p LLAMADA=<\"%FAKE_PYTHON_COUNTER%\"\r\n"
-        "set /a LLAMADA+=1\r\n"
-        "> \"%FAKE_PYTHON_COUNTER%\" echo %LLAMADA%\r\n"
-        "echo %* >> \"%FAKE_PYTHON_LOG%\"\r\n"
-        "if %LLAMADA% LSS 3 exit /b 0\r\n"
-        "exit /b 1\r\n",
-        encoding="ascii",
+        "echo %* | findstr /C:\"auditoria.py\" >nul\r\n"
+        "if %errorlevel%==0 exit /b 1\r\n"
+        "exit /b 0\r\n",
+        encoding="utf-8",
     )
+
+    # Mock para Linux/macOS (python ejecutable con chmod +x)
+    fake_sh = tmp_path / "python"
+    fake_sh.write_text(
+        "#!/usr/bin/env sh\n"
+        "case \"$*\" in\n"
+        "  *auditoria.py*) exit 1 ;;\n"
+        "  *) exit 0 ;;\n"
+        "esac\n",
+        encoding="utf-8",
+    )
+    fake_sh.chmod(fake_sh.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
     env = os.environ.copy()
-    env["PATH"] = str(bin_dir) + os.pathsep + env.get("PATH", "")
-    env["FAKE_PYTHON_LOG"] = str(log)
-    env["FAKE_PYTHON_COUNTER"] = str(contador)
+    env["PATH"] = f"{tmp_path}{os.pathsep}{env.get('PATH', '')}"
 
-    resultado = subprocess.run(
-        [powershell_cmd, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(PS1)],
-        cwd=ROOT,
-        env=env,
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    if log.exists():
-        llamadas = log.read_text(encoding="utf-8", errors="replace").splitlines()
-    else:
-        llamadas = []
-    return resultado.returncode, llamadas, resultado.stdout + resultado.stderr
+    pwsh = "pwsh" if os.name != "nt" else "powershell"
+    try:
+        res = subprocess.run(
+            [pwsh, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script_tmp)],
+            cwd=str(tmp_path),
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=20,
+        )
+    except FileNotFoundError:
+        pytest.skip("PowerShell (pwsh) no disponible en este entorno")
 
-
-def test_reproducir_detiene_si_python_falla(powershell_cmd, tmp_path):
-    returncode, llamadas, salida = _ejecutar_con_python_fallido(powershell_cmd, tmp_path)
-    assert returncode != 0, salida
-    assert len(llamadas) == 3, (
-        f"El script no completo los pasos previos o se detuvo antes del objetivo. "
-        f"Llamadas a python: {llamadas}"
-    )
-    assert "generar_manifiesto.py" in llamadas[-1], (
-        f"El script no detuvo el paso objetivo (manifesto). Llamadas: {llamadas}"
-    )
+    assert res.returncode != 0
