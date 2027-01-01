@@ -1,6 +1,6 @@
 # Reportes obsoletos
 
-Esta carpeta contiene corridas anteriores o incompletas que no se usan en `README.md` ni en las tablas finales. Las corridas finales de 2026-12-30 están en `resultados/comparacion_herramientas/`:
+Esta carpeta contiene corridas anteriores o incompletas que no se usan en `README.md` ni en las tablas finales. Las corridas finales de 2026-12-31 están en `resultados/comparacion_herramientas/`:
 
 - `comparacion_20261230_213623.json` / `.md` — textbook / anaerobio.
 - `comparacion_20261230_220106.json` / `.md` — iCN900 / cdmm_like y mdm.
