@@ -1,6 +1,6 @@
 """La seccion de comparacion del README debe usar solo las corridas finales.
 
-Los JSON de 20261231_205932 (textbook), _212307 (iCN900) y _214131 (iML1515)
+Los JSON de 20261231_221327 (textbook), _225855 (iCN900) y _232503 (iML1515)
 son la unica fuente permitida para las tablas y las lecturas. Este test falla
 si el README conserva valores o corridas obsoletas.
 """
@@ -15,9 +15,9 @@ COMPARAS = ROOT / "resultados" / "comparacion_herramientas"
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 
 CORRAS_FINALES = {
-    "textbook": COMPARAS / "comparacion_20261231_205932.json",
-    "icn900": COMPARAS / "comparacion_20261231_212307.json",
-    "iml1515": COMPARAS / "comparacion_20261231_214131.json",
+    "textbook": COMPARAS / "comparacion_20261231_221327.json",
+    "icn900": COMPARAS / "comparacion_20261231_225855.json",
+    "iml1515": COMPARAS / "comparacion_20261231_232503.json",
 }
 
 ENCABEZADO_TABLA = "| Escenario / Medio | Herramienta |"
@@ -126,7 +126,7 @@ def test_tablas_lecturas_usan_solo_la_corrida_final(clave):
         None,
     )
     assert lectura is not None, f"{clave}: falta el parrafo de lectura"
-    for obsoleto in ("162630", "165931", "172402", "151833", "153607", "160619"):
+    for obsoleto in ("162630", "165931", "172402", "151833", "153607", "160619", "205932", "212307", "214131"):
         assert obsoleto not in lectura, f"{clave}: la lectura cita la corrida obsoleta {obsoleto}"
 
     # Tiempos y porcentajes del techo de MetaboEngineer-Pro deben coincidir con la tabla/JSON.
