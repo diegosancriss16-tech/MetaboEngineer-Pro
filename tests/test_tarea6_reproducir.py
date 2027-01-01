@@ -21,7 +21,7 @@ def test_reproducir_detiene_si_python_falla(tmp_path):
         encoding="utf-8",
     )
 
-    # Mock para Linux/macOS (python con chmod +x)
+    # Mock para Linux/macOS (python ejecutable con chmod +x)
     fake_sh = tmp_path / "python"
     fake_sh.write_text(
         "#!/usr/bin/env sh\n"
